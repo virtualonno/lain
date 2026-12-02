@@ -42,8 +42,9 @@ hold a node (an empty cell is never drawn), then five level models (`BuildLevelM
 `BuildLevelModels` takes a yaw for the text band but sets -227 over it. The models of the three levels are rebuilt
 when the level changes (`gRebuildLevelModels`), keeping each label band's angle.
 
-The cell models fill the start of `gCellModels`, four levels of 24 at most; slot 98 is the cursor highlight and
-slots 99 to 102 the flying cell and its pieces. `ProjectCellsToScreen` writes the screen position of each of the 72
+The cell models fill the start of `gCellModels`, four levels of 24 at most; slot 98 (`CELL_MODEL_CURSOR_HIGHLIGHT`)
+is the cursor highlight and slots 99 to 102 (`CELL_MODEL_FLIGHT` and its three split-piece slots) the flying cell
+and its pieces. `ProjectCellsToScreen` writes the screen position of each of the 72
 cells in view into its `GridCell`, which is where the caption goes.
 
 ### Cells and the cursor highlight

@@ -2,9 +2,8 @@
 #include <libsnd.h>
 
 #include "snd_int.h"
+#include "snd_vm_int.h"
 #include "vm/vm_seq.h"
-
-extern void _SsVmDamperOff(void);
 
 void _SsSndStop(short sep_no, short seq_no)
 {

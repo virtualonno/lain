@@ -2,6 +2,7 @@
 #include <sys/types.h>
 #include <kernel.h>
 #include <libapi.h>
+#include "mcrd_int.h"
 
 static long swIOE, swError, swTimeout, swNewcard;
 static long hwIOE, hwError, hwTimeout, hwNewcard;
@@ -9,8 +10,6 @@ static long hwIOE, hwError, hwTimeout, hwNewcard;
 /* The event callbacks set these latches asynchronously. */
 static volatile int swIOESeen, swErrorSeen, swTimeoutSeen, swNewcardSeen;
 static volatile int hwIOESeen, hwErrorSeen, hwTimeoutSeen, hwNewcardSeen;
-
-void _clr_card_event(void);
 
 long funcEvSpIOE(void)
 {

@@ -2,10 +2,7 @@
 #include <libsnd.h>
 
 #include "snd_int.h"
-
-extern int _SsVmKeyOff(short seq_sep_no, short vab_id, short program, unsigned short note);
-extern int _SsVmKeyOn(short seq_sep_no, short vab_id, short program, unsigned short note,
-                      unsigned short velocity, unsigned short pan);
+#include "snd_vm_int.h"
 
 void _SsNoteOn(short sep_no, short seq_no, unsigned char note, unsigned char velocity)
 {

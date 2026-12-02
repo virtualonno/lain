@@ -258,7 +258,7 @@ Proof: `src/grid_scene.c` (`InitGridScene`, `srand(0xa)` call; `ResetGridSceneTo
 
 ### Runtime Library 4.3 with an interim 4.3–4.4 `LIBPAD` and unoptimised `NITR-BS REV1.3`
 
-As detailed in [building.md](building.md), the game's 321 own routines were compiled with CC1PSX 2.8.0 at `-O2 -G8`, assembled with ASPSX 2.77 divide checks enabled, and contain zero GTE instructions, linking 15 of Sony's 16 libraries from Runtime Library 4.3 (embedding `sys.c` v1.140 dated `1998-01-12`, `bios.c` v1.86, and `intr.c` v1.75). `LIBPAD` is a later interim build between 4.3 and 4.4 (`PADENTRY`, `PADCMD`, `PADPORTD`, and `PADSEQD` match 4.4 identically; `PADMAIN` agrees with 4.4 on 883 of 884 words; `PADIF` sits between 4.3 and 4.4), and the custom MDEC bitstream library stamped `NITR-BS REV1.3` compiles `INIT.c` unoptimised at `-O0 -G0`.
+As detailed in [building.md](building.md), the game's 321 own routines were compiled with CC1PSX 2.8.0 at `-O2 -G8`, assembled with ASPSX 2.77 divide checks enabled, and contain zero GTE instructions. The link pulls seventeen libraries (`config/lain/SLPS.LNK`): sixteen Sony Runtime Library archives (fifteen release-identical stock Runtime Library 4.3 archives—embedding `sys.c` v1.140 dated `1998-01-12`, `bios.c` v1.86, and `intr.c` v1.75—plus `LIBPAD`, whose six non-stock members come from a later interim build between 4.3 and 4.4: `PADENTRY`, `PADCMD`, `PADPORTD`, and `PADSEQD` match 4.4 identically, `PADMAIN` agrees with 4.4 on 883 of 884 words, and `PADIF` sits between 4.3 and 4.4) and the custom MDEC bitstream library `NITRBS` (stamped `NITR-BS REV1.3`), which compiles `INIT.c` unoptimised at `-O0 -G0`.
 
 Proof: [building.md](building.md), `config/lain/stated.tsv`, `config/lain/libraries.tsv`, `src/lib/nitrbs/INIT.c`, `src/lib/nitrbs/DECODE.s` (`NITR-BS REV1.3`).
 
@@ -285,6 +285,12 @@ Proof: `src/clip.c` (`DecodeClipFrame`, end-of-frame timing and run-level update
 `InitText` (`src/text.c`) reads `BIN.BIN` part 1 (`gBinParts[1].size == 17,568` bytes) into `static u_long sFontTim[4384]` (17,536 bytes), writing 32 bytes past the end of `sFontTim` into the next static array in `.bss`, `sTextImage[3072]`. Both `PrepareCaptionSprites` and `UploadTextToVram` zero `sTextImage` with `memset` before drawing text.
 
 Proof: `src/text.c` (`sFontTim`, `sTextImage`, `InitText` `RequestFilePartRead` for part 1, `PrepareCaptionSprites`, `UploadTextToVram`), `src/file_parts.c` (`gBinParts[1]`).
+
+### `StepLineTrails` overflows `gPacketArea[1]` by ~13 KB into `gPointDeltas` and `gOtTags0`
+
+During the start screen's opening animation (`START_OPENING` in `RunStartScreen`, `src/kana_entry.c`), `StepLineTrails` (`src/line_effect.c`) advances sixteen trails to `TRAIL_DRAWN` (128 points, 127 segments each) and calls `GsSortGLine` (`src/lib/libgs/2d_lin1.c`, 24 bytes per `DrawGLine` packet) 2,032 times per frame: `2,032 * 24 = 48,768` bytes, plus ~280 bytes for the four textured quads and five sprites sorted on the same frame (~49,048 bytes total, observed directly as 2,032 `LINE_G2` primitives at frame 284 in the ordinary load-screen trace). Each buffer of `PACKET gPacketArea[2][36000]` (`src/graphics.c`) holds only 36,000 bytes. On even frames (`gActiveBuffer == 0`) the ~13 KB overflow runs into the inactive `gPacketArea[1]`; on odd frames (`gActiveBuffer == 1`) it runs past `gPacketArea` (`0x801C40C0`), overwriting all 2,048 bytes of `gPointDeltas` (unused on the start screen) and the first ~11 KB of the inactive ordering table `gOtTags0` (`0x801C48C0`), which `BeginFrame` re-clears with `GsClearOt` on the following frame. Reordering uninitialized `.bss` globals without `config/lain/commons.tsv` can therefore place live descriptors inside that ~13 KB overflow window.
+
+Proof: `src/line_effect.c` (`StepLineTrails`, `DrawLineTrail`), `src/kana_entry.c` (`RunStartScreen`, `START_OPENING`), `src/lib/libgs/2d_lin1.c` (`GsSortGLine`, 24-byte `DrawGLine`), `src/graphics.c` (`gPacketArea[2][36000]`), `config/lain/commons.tsv` (`gPacketArea`, `gPointDeltas`, `gOtTags0`), and the ordinary load-screen trace at frame 284 ([building.md](building.md#runtime-verification)).
 
 ### `EnsureSiteDisc` copies 100 entries from 69- and 57-entry disc tables
 

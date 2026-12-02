@@ -22,7 +22,6 @@ int _SsVmSetVol(int seq_sep_no, int vab_id, int prog, unsigned short volume, uns
 
     _SsVmVSetUp((short)vab_id, (short)prog);
     _svm_cur.seq_sep_no = seq_sep_no;
-    /* kept: the plain form compiles differently; cause not established */
     do {
         if (pan == 0) {
             pan = 1;
@@ -67,7 +66,6 @@ int _SsVmSetVol(int seq_sep_no, int vab_id, int prog, unsigned short volume, uns
             right = rvol;
             left = (lvol * (127 - balance)) / 63;
         }
-        /* kept: the plain form compiles differently; cause not established */
         do {
             do {
                 balance = _svm_pg[_svm_voice[voice].prog].mpan;

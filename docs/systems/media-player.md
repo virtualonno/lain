@@ -35,7 +35,8 @@ disc.
 `PlayMediaTrack` until the player asks to leave (`gPlayerExit`): a track that ends leaves the player on its screen,
 ready to play again. It returns `gPlayerResult` (`enum MediaPlayerResult` in `include/media_player.h`), which starts
 at `MEDIA_RESULT_NONE` (0) and becomes `MEDIA_RESULT_COMPLETE` (2) once a movie has run to its end or once an XA
-track has (from the drive's `CdlComplete`), and stores `gChosenWord`, the focused word's slot plus one when the player
+track has (when `PollXaPlayback` sees `CdlComplete` and `gXaSector` is past `gXaEndSector` or more than 300 sectors
+before `gXaStartSector`), and stores `gChosenWord`, the focused word's slot plus one when the player
 left by a word (0 otherwise), through `endRollOrWord`.
 
 `gEndRollState` (`enum EndRollState` in `include/media_player.h`) tracks the end roll:
@@ -62,7 +63,8 @@ three word plates with the node's words. Each frame then:
 - steps the caption (`UpdateCaption`, `src/text.c`) and the track image (`UpdateTrackImage`);
 - draws the progress bar's frame and, while a track plays, the bar itself from `gTrackProgress` (0 to 18);
 - for an XA track, draws the level meter, the three words and their focus lines, the animated image-corner mark,
-  the track image (`gTrackImage`, a `SpriteQuad`) and the system menu's tile grid (`DrawTileGrid`,
+  the track image (`gTrackImage`, a `TrackImage` union used as a `SpriteQuad` here and as a `GsSPRITE` in
+  `src/voice_screen.c`) and the system menu's tile grid (`DrawTileGrid`,
   `src/system_menu.c`);
 - draws the cube (`DrawMediaPlayerCube`), and ends with `VSync(5)`, or `VSync(0)` while a movie is under way.
 

@@ -26,6 +26,10 @@ typedef struct {
     SVECTOR rot;
 } RotatedCoordinatePair;
 
+/* Dedicated tail slots in gCellModels[103]; slots 1..96 hold visible grid cells, 99..102 hold the flight cell and its four split pieces. */
+#define CELL_MODEL_CURSOR_HIGHLIGHT 98
+#define CELL_MODEL_FLIGHT 99
+
 extern Model gModels[51];
 extern Model gCellModels[103];
 extern Model gLevelModels[21];

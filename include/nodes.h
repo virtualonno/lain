@@ -35,7 +35,27 @@ typedef struct {
     short unused;
 } Node;
 
-extern Node gNodes[716];
+#define NODE_COUNT 716
+
+/* Byte slice of Node persisted to the memory card: upper half of flags (bits 16..31) plus unlockedBy. */
+#define NODE_SAVE_STATE_OFFSET 34
+#define NODE_SAVE_STATE_SIZE 4
+
+/* Node.flags bit positions and masks. */
+#define NODE_FLAG_UPGRADE_SHIFT 16
+#define NODE_FLAG_UPGRADE_MASK 0xf
+#define NODE_FLAG_KIND_SHIFT 20
+#define NODE_FLAG_KIND_MASK 0xf
+#define NODE_FLAG_SHOWN_BIT 24
+#define NODE_FLAG_INITIAL_SHOWN_BIT 25
+#define NODE_FLAG_OPENED_BIT 26
+#define NODE_FLAG_END_ROLL_BIT 27
+#define NODE_FLAG_THRESHOLD_SHIFT 28
+#define NODE_FLAG_SHOWN (1U << NODE_FLAG_SHOWN_BIT)
+#define NODE_FLAG_OPENED (1U << NODE_FLAG_OPENED_BIT)
+#define NODE_FLAG_BYTE3_SHOWN 1
+
+extern Node gNodes[NODE_COUNT];
 
 extern int gHeadingYawEighths[16];
 

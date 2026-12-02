@@ -10,6 +10,7 @@
 
 #include "graphics.h"
 #include "libgs_int.h"
+#include "tim_data_5.h"
 #include "tmd_data_5.h"
 
 int gActiveBuffer;
@@ -648,23 +649,6 @@ int ApplyPointDeltas(SVECTOR *points)
     }
     return --gPointDeltaStepsLeft;
 }
-
-extern u_long gLainIconTim[];
-extern u_long gLainDarkIconTim[];
-extern u_long gToukoIconTim[];
-extern u_long gLabIconTim[];
-extern u_long gSaiseikunIconTim[];
-extern u_long gTransferIconTim[];
-extern u_long gMovieIconTim[];
-extern u_long gPsychiatryIconTim[];
-extern u_long gOpenedLainIconTim[];
-extern u_long gOpenedLainDarkIconTim[];
-extern u_long gOpenedToukoIconTim[];
-extern u_long gOpenedLabIconTim[];
-extern u_long gOpenedSaiseikunIconTim[];
-extern u_long gOpenedTransferIconTim[];
-extern u_long gOpenedMovieIconTim[];
-extern u_long gOpenedPsychiatryIconTim[];
 
 GsSPRITE gClipFrameSprites[4] = {
     {

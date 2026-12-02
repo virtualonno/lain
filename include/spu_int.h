@@ -91,6 +91,7 @@ extern void _spu_FsetRXX(long reg, unsigned long value, long mode);
 extern unsigned long _spu_FsetRXXa(long reg, unsigned long value);
 extern unsigned long _spu_FgetRXXa(long reg, long mode);
 extern void _spu_FsetPCR(long high_priority);
+extern void _SpuCallback(SpuIRQCallbackProc callback);
 extern void _SpuDataCallback(void (*func)(void));
 extern unsigned long _SpuSetAnyVoice(long on_off, unsigned long voice_bit, long reg_lo, long reg_hi);
 extern long _SpuIsInAllocateArea(unsigned long addr);

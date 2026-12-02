@@ -1,6 +1,6 @@
 	opt	c+
 #include <hilo.h>
-#include <kernel_call.h>
+#include <kernel_call.inc>
 #include <r3000.h>
 
 	xref	EnterCriticalSection

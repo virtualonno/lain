@@ -1,10 +1,9 @@
-# Lain
+# Serial Experiments Lain
 
-A matching decompilation of **Serial Experiments Lain** (Pioneer LDC, 1998, Sony PlayStation) in C and MIPS
-assembly. The game ships on two discs that boot the same executable, so one tree builds it, identical byte for
-byte to the retail one, with the tools of SN Systems' PsyQ kit for Sony's Runtime Library 4.3: CC1PSX at
-`-O2 -G8`, ASPSX, ASMPSX and PSYLINK. Every Runtime Library module the game links, and its startup object, is
-decompiled here too.
+A matching decompilation of **Serial Experiments Lain** (Pioneer LDC, 1998, PlayStation) in C and MIPS
+assembly. Both discs boot the same resident executable, built byte for byte from one source tree with Sony's
+PsyQ Runtime Library 4.3 toolchain; Sony's Runtime Library modules and the startup object are decompiled in the
+tree alongside the game's own code and NITR-BS decoder.
 
 ![Matching progress](https://github.com/virtualonno/lain/blob/pages/assets/progress.png?raw=true)
 
@@ -12,10 +11,10 @@ decompiled here too.
 
 ## Builds
 
-| Disc | Region | Serial | Executable | Size | Executable SHA-256 |
-| --- | --- | --- | --- | ---: | --- |
-| 1 | NTSC-J | SLPS-01603 | `SLPS_016.03` | 618,496 B | `33e8e8f8ae7eea1a94d392dc851f639090633bcfb037de164ac5c3a39ef02f95` |
-| 2 | NTSC-J | SLPS-01604 | `SLPS_016.04` | 618,496 B | `33e8e8f8ae7eea1a94d392dc851f639090633bcfb037de164ac5c3a39ef02f95` |
+| Disc | Region | Serial | Executable | Size | Routines | Executable SHA-256 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| 1 | NTSC-J | SLPS-01603 | `SLPS_016.03` | 618,496 B | 1,186 | `33e8e8f8ae7eea1a94d392dc851f639090633bcfb037de164ac5c3a39ef02f95` |
+| 2 | NTSC-J | SLPS-01604 | `SLPS_016.04` | 618,496 B | 1,186 | `33e8e8f8ae7eea1a94d392dc851f639090633bcfb037de164ac5c3a39ef02f95` |
 
 The discs differ only in the data they carry. Each is one MODE2/2352 data track:
 
@@ -26,16 +25,25 @@ The discs differ only in the data they carry. Each is one MODE2/2352 data track:
 
 ## State
 
-- **The game's code is all source.** Its 46 units (39 in C, 7 of data in assembly), the startup and the
-  NITR-BS decoder, built with the tools above and linked with Sony's libraries, give the retail executable byte
-  for byte. Only the game's pictures and models built into the executable (113 arrays, 106,624 bytes) are not
-  in the tree: the source includes them from the reader's own executable.
+- **The game's code is all source.** Its 46 units (39 in C, 7 of data in assembly), the startup
+  (`src/lib/obj/2MBYTE.s`) and the NITR-BS decoder (`src/lib/nitrbs/INIT.c` and hand-written assembly
+  `src/lib/nitrbs/DECODE.s`), built with the PsyQ 4.3 tools and linked with Sony's libraries, give the retail
+  executable byte for byte. Only the game's pictures and models built into the executable (113 arrays, 106,624
+  bytes) are not in the tree: the source includes them from the reader's own executable. Four calibrated headless
+  PlayStation replay scenarios (6,450 frames covering XA playback, load screen, memory card save/reload round trip,
+  and Disc 2 disc-identity check) match retail display, GPU primitive counts, SPU register-write digest and
+  sound-RAM hash, CD reads, and virtual memory card outputs within explicit bounds
+  ([docs/building.md](docs/building.md#runtime-verification)).
 - **Sony's libraries are source too, checked another way.** Sony compiled Runtime Library 4.3, LIBSN apart,
-  with a GNU C 2.7.2 and an assembler that no kit ships. All 445 modules the game links from the kit's libraries
-  are decompiled in `src/lib`. Each was checked against the kit's archive (six of LIBPAD's against the
-  executable) with a GNU C 2.7.2 built from its released source, LIBSN's with the DOS tools of earlier kits.
-  No tool of the 4.3 kit can repeat that check, so a build from period tools links the kit's own archives, as
-  the game's authors did.
+  with a GNU C 2.7.2 and an assembler that no kit ships. Across the sixteen Sony library archives named in
+  `config/lain/SLPS.LNK`, the tree contains 445 Sony module sources in `src/lib`: 302 C modules (no compiled-C
+  module remains in assembly) and 143 hand-written MIPS assembly and static data modules (BIOS stubs, GTE
+  coprocessor wrappers and fast-TMD loops, MDEC VLC, LIBSN host traps, and SPU reverb tables); the linker selects
+  only the archive members the game references, alongside the separate `NITRBS` library. Each source module was
+  checked against its archive member (or, for six non-stock LIBPAD modules, against the executable) with a GNU C
+  2.7.2 built from its released source, LIBSN's with the DOS tools of earlier kits—an archive-object check distinct
+  from what the linker places in `SLPS`. No tool of the 4.3 kit can repeat that check, so a build from period tools
+  links the kit's own archives, as the game's authors did.
 - **One link input is not source:** the order in which the linker placed the uninitialized globals
   (`config/lain/commons.tsv`). It follows the authors' names, which are lost.
 - **What matching means here.** The executable matches when the tools turn this source into the bytes the
@@ -44,6 +52,22 @@ The discs differ only in the data they carry. Each is one MODE2/2352 data track:
   ([docs/names.md](docs/names.md)).
 - **Only the executable is rebuilt.** Everything else on the discs (clips, images, movies, sound, voice) is data
   the game reads, described in [docs/formats.md](docs/formats.md).
+
+## Architectural Highlights
+
+- **716-node cylindrical site graph:** 716 entries live in one 40-byte `Node` table (`gNodes`: 453 Site A and 263
+  Site B, with ten off-grid `Env` entries at `gridPos == 0`); the on-grid entries occupy 22 Site A and 13 Site B
+  three-row levels driven by `RunGridMenu`'s state machines rather than a script VM
+  ([docs/program-map.md](docs/program-map.md), [docs/systems/nodes.md](docs/systems/nodes.md)).
+- **Two distinct media clocks:** streamed `.STR` movies unpack custom `NITR-BS REV1.3` frames from a 32-sector
+  ring through the MDEC slice callback into VRAM, while XA tracks stream via `CdlSetfilter` with sector polling in
+  vertical blank and `SpuReadDecodedData` driving the 15-bar level meter ([docs/systems/media-player.md](docs/systems/media-player.md)).
+- **Masked `LAPKS.BIN` clip compositing:** Lain's animations on the grid decode frame by frame from `LAPKS.BIN`
+  with per-frame transparency masks and composite as 16-bit sprites inside the 3D cylinder scene
+  ([docs/systems/clips.md](docs/systems/clips.md), [docs/systems/grid.md](docs/systems/grid.md)).
+- **Shared two-disc memory card format:** both discs save and reload `BISLPS-01603LAINdata` in 28 pages of 128
+  bytes—a 512-byte Shift-JIS header, 27-page XOR checksums, and a 4-byte state slice per node (upper half of
+  `flags` plus `unlockedBy`) ([docs/systems/memory-card.md](docs/systems/memory-card.md)).
 
 ## The build
 
@@ -69,10 +93,9 @@ on Windows they run directly (from Git Bash, for one), elsewhere `WIN32_RUNNER` 
 one. `sh build.sh --help` lists every variable and option. A run that reproduces the retail executable ends
 with `Verified 1 executable(s) cleanly.`; any input or result whose SHA-256 differs stops it with an error.
 
-`.github/workflows/verify.yml` runs the same script on a hosted Linux runner at each push to `master` and
-publishes the executable's match report once its SHA-256 check passes. It runs the kit's Win32 tools with
-`wibo`, a freely available runner checked by SHA-256: one way to run `build.sh` off Windows. The kit and the
-retail executable are not in this repository; a fork without them builds nothing.
+[`.github/workflows/verify.yml`](.github/workflows/verify.yml) triggers on pushes to the repository and runs
+`build.sh` when build inputs are configured; without configured inputs, non-fork runs publish the committed
+report without CI compilation, and unconfigured forks skip build and upload.
 
 ## Layout
 
@@ -88,19 +111,13 @@ retail executable are not in this repository; a fork without them builds nothing
 
 ## Documents
 
-- [docs/building.md](docs/building.md): the tools and what the game's code shows of them, Sony's library
-  recipes, the stated modules, the declared commons order, and what `build.sh` does and proves.
-- [docs/program-map.md](docs/program-map.md): how the program is organised, from the start screen to the grid,
-  its memory layout, and the source by subsystem.
-- [docs/formats.md](docs/formats.md): the files on the discs, how the game finds them, and every format it reads,
-  with the routine that reads each.
-- [docs/names.md](docs/names.md): how the names were chosen, the few the image spells, and the program's words.
-- [docs/kept-constructs.md](docs/kept-constructs.md): the constructs the source keeps in an unusual form because
-  the original's bytes need it, by file.
-- [docs/findings.md](docs/findings.md): what the shipped executable and discs hold that play does not reach—unreachable
-  routines and branches, unreferenced table rows and archive parts, rare events and their odds, and build facts,
-  each with its source or disc proof.
-- [docs/systems/](docs/systems/): fourteen system documents covering the engine and game subsystems in detail.
+- [docs/building.md](docs/building.md): period tools, compiler flags, library recipes, link inputs, runtime verification, and `build.sh`.
+- [docs/program-map.md](docs/program-map.md): program organisation, memory layout, end-to-end node trace, and subsystem index.
+- [docs/formats.md](docs/formats.md): disc file layout and binary formats with the routines that read each.
+- [docs/names.md](docs/names.md): original image strings, naming conventions, and program vocabulary.
+- [docs/kept-constructs.md](docs/kept-constructs.md): compiler-required constructs retained in source, indexed by file.
+- [docs/findings.md](docs/findings.md): unreachable code, unused data, rare events, and verified build quirks.
+- [docs/systems/](docs/systems/): fourteen subsystem documents covering the engine and game logic.
 
 ## Licence
 

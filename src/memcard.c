@@ -452,7 +452,7 @@ int PackCardSaveBlock(CardSaveBlock *block)
         break;
     }
     block->contents.save.signature = CARD_SAVE_SIGNATURE;
-    memcpy(block->bytes + 516, gPlayerName, sizeof(block->contents.save.name));
+    memcpy(block->bytes + CARD_SAVE_NAME_OFFSET, gPlayerName, sizeof(block->contents.save.name));
     loadCount = &block->contents.save.loadCount;
     *loadCount = gLoadCount;
     counts = &block->contents.save.currentDisc;
@@ -465,31 +465,32 @@ int PackCardSaveBlock(CardSaveBlock *block)
     *counts++ = gCursorRow;
     *counts++ = gOtherDiscCursorColumn;
     *counts++ = gOtherDiscCursorRow;
-    pages = sizeof(block->contents.header) / 128;
-    first = block->bytes + 558;
+    pages = sizeof(block->contents.header) / CARD_PAGE_SIZE;
+    /* Copy each node's 4-byte persisted slice (upper half of flags + unlockedBy) into save.nodes. */
+    first = block->contents.save.nodes[0].state;
     i = 0;
     nodes = (const u_char *)gNodes;
     offset = 0;
-    last = block->bytes + 561;
-    for (; i < 716; i++) {
+    last = &block->contents.save.nodes[0].state[CARD_NODE_STATE_SIZE - 1];
+    for (; i < NODE_COUNT; i++) {
         const u_char *node = (const u_char *)(offset + (unsigned long)nodes);
-        node += 34;
+        node += NODE_SAVE_STATE_OFFSET;
         *first = node[0];
-        first += 4;
-        (last + i * 4)[-2] = node[1];
-        (last + i * 4)[-1] = node[2];
-        (last + i * 4)[0] = node[3];
+        first += CARD_NODE_STATE_SIZE;
+        (last + i * CARD_NODE_STATE_SIZE)[-2] = node[1];
+        (last + i * CARD_NODE_STATE_SIZE)[-1] = node[2];
+        (last + i * CARD_NODE_STATE_SIZE)[0] = node[3];
         offset += sizeof(gNodes[0]);
     }
-    pages += (sizeof(block->contents.save) + 127) / 128;
+    pages += (sizeof(block->contents.save) + CARD_PAGE_SIZE - 1) / CARD_PAGE_SIZE;
     i = 0;
     if (i < pages) {
-        checksums = (u_char *)((pages * 128) + (unsigned long)block->bytes);
+        checksums = (u_char *)((pages * CARD_PAGE_SIZE) + (unsigned long)block->bytes);
         do {
-            u_char *page = (u_char *)((i * 128) + (unsigned long)block->bytes);
+            u_char *page = (u_char *)((i * CARD_PAGE_SIZE) + (unsigned long)block->bytes);
             int checksum = 0;
             int nextChecksum;
-            j = 127;
+            j = CARD_PAGE_SIZE - 1;
             do {
                 nextChecksum = checksum ^ *page++;
                 checksum = nextChecksum;
@@ -515,22 +516,23 @@ int UnpackCardSaveBlock(CardSaveBlock *block)
     u_char *nodes;
     short *counts;
 
-    pages = sizeof(block->contents.header) / 128 + (sizeof(block->contents.save) + 127) / 128;
+    pages = sizeof(block->contents.header) / CARD_PAGE_SIZE +
+            (sizeof(block->contents.save) + CARD_PAGE_SIZE - 1) / CARD_PAGE_SIZE;
     i = 0;
-    checksums = block->bytes + pages * 128;
+    checksums = block->bytes + pages * CARD_PAGE_SIZE;
     page = block->bytes;
     do {
         u_char *cursor = page;
         u_char expected = checksums[i];
         int checksum = 0;
-        j = 127;
+        j = CARD_PAGE_SIZE - 1;
         do {
             checksum ^= *cursor++;
         } while (--j >= 0);
         if (expected != (checksum & 0xff)) {
             return 0;
         }
-        page += 128;
+        page += CARD_PAGE_SIZE;
     } while (++i < pages);
 
     if (block->contents.save.signature != CARD_SAVE_SIGNATURE) {
@@ -548,20 +550,21 @@ int UnpackCardSaveBlock(CardSaveBlock *block)
     gCursorRow = *counts++;
     gOtherDiscCursorColumn = *counts++;
     gOtherDiscCursorRow = *counts++;
-    first = block->bytes + 558;
+    /* Restore each node's 4-byte persisted slice (upper half of flags + unlockedBy) from save.nodes. */
+    first = block->contents.save.nodes[0].state;
     i = 0;
     nodes = (u_char *)gNodes;
     offset = 0;
-    last = block->bytes + 561;
-    for (; i < 716; i++) {
+    last = &block->contents.save.nodes[0].state[CARD_NODE_STATE_SIZE - 1];
+    for (; i < NODE_COUNT; i++) {
         u_char *node = (u_char *)(offset + (unsigned long)nodes);
-        node += 34;
+        node += NODE_SAVE_STATE_OFFSET;
         node[0] = *first;
-        first += 4;
-        node[1] = (last + i * 4)[-2];
+        first += CARD_NODE_STATE_SIZE;
+        node[1] = (last + i * CARD_NODE_STATE_SIZE)[-2];
         offset += sizeof(gNodes[0]);
-        node[2] = (last + i * 4)[-1];
-        node[3] = (last + i * 4)[0];
+        node[2] = (last + i * CARD_NODE_STATE_SIZE)[-1];
+        node[3] = (last + i * CARD_NODE_STATE_SIZE)[0];
     }
     if ((unsigned int)gLoadCount < 9999) {
         gLoadCount++;

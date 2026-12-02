@@ -4,9 +4,7 @@
 #include <libsnd.h>
 
 #include "snd_int.h"
-
-extern void _SsVmDamperOn(void);
-extern void _SsVmDamperOff(void);
+#include "snd_vm_int.h"
 
 void _SsContDamper(short sep_no, short seq_no, unsigned char value)
 {

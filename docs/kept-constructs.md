@@ -5,7 +5,7 @@ because the original's bytes need it: written in its plain form, it compiles to 
 first list says what each is and why; the second keeps the few where the cause, or whether the
 authors wrote it so, is not established.
 
-58 constructs in 38 routines: 53 whose cause is established and 5 whose cause is not; 17 more in 1 routine written so in a published source.
+59 constructs in 40 routines: 56 whose cause is established and 3 whose cause is not; 17 more in 1 routine written so in a published source.
 
 ## What the original has, and why
 
@@ -68,11 +68,18 @@ A jump the original takes where every loop and conditional tried compiles differ
 - `src/grid_menu.c`, `RunGridMenu`: `goto exit;` (3 places)
   The menu loop's three exits jump with goto exit to the single clear-screen and StopGridMusic tail after the endless loop, as the original does; a done flag makes the loop test it, and a return at each exit leaves a copy of the tail inside the loop.
 - `src/kana_entry.c`, `RunStartScreen`: `goto exit;` (2 places)
-  Both goto exit sites, the save-load wait in state 5's sub-state 3 and a confirmed name entry in state 11, leave the frame loop from nested switches straight to the shared VRAM and heap cleanup after the loop, skipping the frame's VSync tail; a loop-exit flag adds a test on every frame, and duplicating the cleanup with return at each site places the merged cleanup inside the loop.
+  Both goto exit sites (states 5 and 11) jump directly to the shared VRAM and heap cleanup after the frame loop, and the live choosing == 0 check at line 469 shares its tail with line 394 via cross-jumping so no instruction carries line 469 alone.
 - `src/lib/c2/sprintf.c`, `sprintf`: `goto do_dec;`; `goto do_hex;`; `goto done;`; `goto reswitch;` (3 places)
   The six gotos (reswitch 3 times, do_dec, do_hex, done) are this Macintosh-lineage formatter's jumps within and out of the conversion switch, and every structured form tried compiles differently.
 - `src/upgrade.c`, `RunUpgradeScreen`: `goto done;`
   The phase switch's case 4 leaves the frame loop with goto done because the original's five-entry jump table sends case 4 straight to the closing clear after the loop while the default branch and cases 0 to 3 reach the single frame tail after the switch; every structured form tried changes the jump table, the block placement, or register allocation.
+
+A test or loop the compiler removes whose presence still shapes the code around it. (2)
+
+- `src/kana_entry.c`, `RomanizeKanaText`: `if (c >= 49 && c < 70) { c -= 49; if (c % 5 == 1 && i + 1 < entry->count && entry->text[i + 1] >= 46 && entry->text[i + 1] < 49) { gPlayerName[n++] = gRomajiVoi`
+  The voiced-katakana branch if (c >= 49 && c < 70) is live code executed for kana indices 49..69. GCC 2.8.0 folds the range test into the surrounding else-if chain without attributing an instruction to line 1451; dropping either bound changes 12 instructions and taking either arm alone changes 83 or 85 instructions.
+- `src/kana_entry.c`, `RunStartScreen`: `if (choosing == 0) { j = 0; if (choice == 0) { sub = MEMCARD_LOAD_ACCEPT; state++; } else { state = START_LOAD_CLOSE; } }`
+  Both goto exit sites (states 5 and 11) jump directly to the shared VRAM and heap cleanup after the frame loop, and the live choosing == 0 check at line 469 shares its tail with line 394 via cross-jumping so no instruction carries line 469 alone.
 
 A declaration nothing uses whose presence still changes how the compiler lays out the routine. (4)
 
@@ -84,6 +91,11 @@ A declaration nothing uses whose presence still changes how the compiler lays ou
   The 2-byte local unused, declared before level and never read, holds the frame slot that puts level where the original keeps it; the library builds this routine without optimisation, so every declared local gets its own slot in declaration order, and without it 6 instructions differ.
 - `src/media_player.c`, `PlayIdleAudio`: `RECT rect;`
   The RECT rect, never read, holds the 8 bytes before the SpuCommonAttr inside inlined SetCommonVolume that put it where the original keeps it; its sibling PlayIdleMovie declares the same RECT and uses it to clear the screen, a step PlayIdleAudio does not have.
+
+An operation and its inverse that compute nothing, which the original's code still reflects. (1)
+
+- `src/lib/gpu/sys.c`, `PutDispEnv`: `*(volatile u_long *)&GEnv.disp.isinter`
+  PutDispEnv compares the four flag bytes of volatile GEnv.disp (isinter, isrgb24, pad0, pad1) in one 32-bit word load via *(volatile u_long *)&GEnv.disp.isinter. Dropping the volatile qualifier from the cast lets GCC 2.7.2 reorder the load and changes 2 instructions.
 
 A declaration or form the original's code needs: each plainer one tried compiles differently. (8)
 
@@ -100,9 +112,9 @@ A declaration or form the original's code needs: each plainer one tried compiles
 
 ## Kept with the cause not established
 
-Each construct below is in the source because the original's bytes need it: every plainer form tried compiles differently, and why the compiler needs this one is not established. It stays as written until its cause is found. (5)
+Each construct below is in the source because the original's bytes need it: every plainer form tried compiles differently, and why the compiler needs this one is not established. It stays as written until its cause is found. (3)
 
-- `src/lib/snd/vm_vol.c`, `_SsVmSetVol`: `do {` (2 places); `do { do { balance = _svm_pg[_svm_voice[voice].prog].mpan; } while (0); } while (0);`; `do { if (pan == 0) { pan = 1; } } while (0);`; `initial_gain = _svm_voice[voice].vol * volume / 127;`
+- `src/lib/snd/vm_vol.c`, `_SsVmSetVol`: `do { do { balance = _svm_pg[_svm_voice[voice].prog].mpan; } while (0); } while (0);`; `do { if (pan == 0) { pan = 1; } } while (0);`; `initial_gain = _svm_voice[voice].vol * volume / 127;`
   The do/while(0) around pan's default and the two nested around the mpan read are stand-ins whose original source construct is not established: the compiler counts register uses inside loop notes at higher weight, which raises pan ahead of count and voice ahead of the /63 constant, while the dead gain copy inside the channel-volume check pairs the /127 and /16129 constants during loop hoisting.
 
 ## Written so in a published source

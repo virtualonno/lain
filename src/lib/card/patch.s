@@ -1,5 +1,5 @@
 #include <asm.h>
-#include <kernel_call.h>
+#include <kernel_call.inc>
 
 #define PATCH_RAM        0xdf80
 #define RESUME_PC_RAM    0xdffc

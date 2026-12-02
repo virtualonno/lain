@@ -183,7 +183,7 @@ void RunVoiceScreen(void)
         UploadTimBuffer(576, 264);
     }
     DrawSync(0);
-    InitSprite((GsSPRITE *)gTrackImage, 32, 0, 256, 240,
+    InitSprite(&gTrackImage.sprite, 32, 0, 256, 240,
                   GetTPage(2, 1, 320, 256), 0, 0, 0, 0, 0x5a000020, 0, 0);
 
     gVramRect.x = 576;
@@ -191,7 +191,7 @@ void RunVoiceScreen(void)
     gVramRect.w = 20;
     gVramRect.h = 8;
     MoveImage(&gVramRect, 443, 412);
-    gDecodedAudio = AllocHeapBlock(0x1000);
+    gDecodedAudio = (SpuDecodedData *)AllocHeapBlock(sizeof(*gDecodedAudio));
     SpuSetTransferCallback(SwapSpuIrqAddr);
     gDecodedDataFlag = 5;
     SpuSetIRQCallback(ReadDecodedAudio);
@@ -212,7 +212,7 @@ void RunVoiceScreen(void)
             if (gHasEndRollSpheres == 1) {
                 StepAndSortEndRollSpheres(3);
             }
-            GsSortFastSprite((GsSPRITE *)gTrackImage, &gOt[gActiveBuffer], 350);
+            GsSortFastSprite(&gTrackImage.sprite, &gOt[gActiveBuffer], 350);
             DrawSync(0);
         }
         EndSceneFrame();

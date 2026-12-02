@@ -45,6 +45,22 @@ The game:
 - [The screens the grid runs](systems/scenes.md): About, the upgrade screen, the gate screen, the end roll's
   spheres, the continue prompt.
 
+## End-to-end node-to-screen trace
+
+The grid is data driven by cooperating state machines rather than a script interpreter. On a new game,
+`BuildNodeGrid` (`src/grid_nodes.c`) maps each visible `Node` in `gNodes` (for example row 57, `Cou001`, Site A,
+column 6, row 10) into its `GridCell` (`gGridCells[3][14]`), pairing it with its kind's 3D cell model in
+`src/grid_scene.c`. When the player confirms the cell under the cursor in `RunGridMenu` (`src/grid_menu.c`), the
+menu queues a `LAPKS.BIN` opening clip (`src/lapks_player.c`, `src/clip.c`) and hands `SCENE_CMD_CELL_FLIGHT` to
+`UpdateGridScene` (`src/grid_scene.c`). Once the flight finishes, `RunGridMenu` dispatches the node's `track` to
+`RunMediaPlayer` (`src/media_player.c`), which follows one of two media clocks: streamed `.STR` movies unpack
+NITR-BS frames from the 32-sector `StSetRing` buffer through the MDEC slice callback into VRAM
+(`DecodeNextMovieFrame` / `LoadDecodedSlice`), whereas XA tracks (`gTrackXaFile != 0`, such as `Cou001` on
+`XA/LAIN01.XA`) configure `CdlSetfilter` / `CdlReadS` and advance sector progress from `PollXaPlayback` inside the
+vertical-blank handler (`HandleVSync`, `src/main.c`). Both paths converge on `MEDIA_RESULT_COMPLETE`, returning to
+`RunGridMenu` to set `NODE_FLAG_OPENED` via `MarkNodeOpened`, unlock any child nodes naming it in `unlockedBy`, and
+rebuild the cell with its opened model.
+
 ## Where to find things
 
 | To find | Look at |

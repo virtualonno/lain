@@ -1,7 +1,7 @@
 ; Redirect the controller enable and disable entries and clear the BIOS reset sequence.
 	opt	c+
 #include <hilo.h>
-#include <kernel_call.h>
+#include <kernel_call.inc>
 
 	xref	EnterCriticalSection
 	xref	FlushCache

@@ -13,11 +13,18 @@ typedef union {
     } title;
 } CardHeader;
 
+/* Memory card page size in bytes (28 pages of 128 B are read/written per save). */
+#define CARD_PAGE_SIZE 128
+#define CARD_SAVE_NAME_OFFSET 516
+
 /* CardSaveData.signature: the bytes "NIAL" in memory, "LAIN" read as a word */
 #define CARD_SAVE_SIGNATURE 0x4C41494E
 
+/* 4-byte per-node slice saved from Node offset 34 (upper half of flags + unlockedBy). */
+#define CARD_NODE_STATE_SIZE 4
+
 typedef struct {
-    u_char state[4];
+    u_char state[CARD_NODE_STATE_SIZE];
 } CardNodeState;
 
 typedef struct {

@@ -17,6 +17,7 @@ extern void ChangeClearRCnt(long counter, long flag);
 
 extern void (*InterruptCallback(int irq, void (*f)()))();
 extern void *DMACallback(int ch, void (*f)());
+extern int VSyncCallbacks(int ch, void (*f)());
 extern int GetIntrMask(void);
 extern int SetIntrMask(int mask);
 

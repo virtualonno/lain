@@ -6,6 +6,8 @@
 #include <libgpu.h>
 #include <libgs.h>
 #include <libcd.h>
+#include <libspu.h>
+#include "sprite_quad.h"
 
 enum MediaPlayerResult {
     MEDIA_RESULT_NONE,
@@ -79,7 +81,7 @@ extern unsigned char gTrackXaFile;
 extern u_char gTrackImageScaleDisabled;
 extern unsigned char gEndRollState;
 extern short gDecodedDataFlag;
-extern void *gDecodedAudio;
+extern SpuDecodedData *gDecodedAudio;
 extern short gTrackDone;
 extern int gSpuIrqAddr;
 extern u_char gCompletedFrameIndex;
@@ -95,7 +97,14 @@ extern u_char gWordRing[30][2];
 extern short gIdleTrackImageParts[2][10][3];
 extern EndRollSegment gEndRollSegments[57];
 extern GsLINE gFocusLines[2];
-extern char gTrackImage[80];
+/* Shared 80-byte display storage: SpriteQuad in media_player.c, GsSPRITE in voice_screen.c. */
+typedef union {
+    SpriteQuad quad;
+    GsSPRITE sprite;
+    char bytes[80];
+} TrackImage;
+
+extern TrackImage gTrackImage;
 
 int RunMediaPlayer(int track, short *endRollOrWord, short *imageParts);
 int PlayMediaTrack(void);
@@ -103,7 +112,7 @@ void LoadDecodedSlice(void);
 MovieFrame *GetMovieFrame(MovieDecoder *dec);
 int StartXaTrack(int channel);
 void PollXaPlayback(void);
-void DecodeNextMovieFrame();
+void DecodeNextMovieFrame(void);
 void StartMovie(int sector);
 void PlayIdleMovie(void);
 void PlayIdleAudio(void);

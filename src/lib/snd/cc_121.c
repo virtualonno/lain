@@ -4,8 +4,7 @@
 #include <libsnd.h>
 
 #include "snd_int.h"
-
-extern void _SsVmDamperOff(void);
+#include "snd_vm_int.h"
 
 enum { MIDI_CHANNEL_VOLUME_MAX = 127, MIDI_PAN_CENTER = 64 };
 

@@ -8,21 +8,46 @@
 #include <stdio.h>
 
 PACKET *GsTMDfastF3L(), *GsTMDfastF3LFG(), *GsTMDfastF3NL(), *GsTMDfastNF3();
-PACKET *GsTMDdivF3L(), *GsTMDdivF3LFG(), *GsTMDdivF3NL(), *GsTMDdivNF3();
 PACKET *GsTMDfastG3L(), *GsTMDfastG3LFG(), *GsTMDfastG3NL(), *GsTMDfastNG3();
-PACKET *GsTMDdivG3L(), *GsTMDdivG3LFG(), *GsTMDdivG3NL(), *GsTMDdivNG3();
 PACKET *GsTMDfastTF3L(), *GsTMDfastTF3LFG(), *GsTMDfastTF3NL(), *GsTMDfastTNF3();
-PACKET *GsTMDdivTF3L(), *GsTMDdivTF3LFG(), *GsTMDdivTF3NL(), *GsTMDdivTNF3();
 PACKET *GsTMDfastTG3L(), *GsTMDfastTG3LFG(), *GsTMDfastTG3NL(), *GsTMDfastTNG3();
-PACKET *GsTMDdivTG3L(), *GsTMDdivTG3LFG(), *GsTMDdivTG3NL(), *GsTMDdivTNG3();
 PACKET *GsTMDfastF4L(), *GsTMDfastF4LFG(), *GsTMDfastF4NL(), *GsTMDfastNF4();
-PACKET *GsTMDdivF4L(), *GsTMDdivF4LFG(), *GsTMDdivF4NL(), *GsTMDdivNF4();
 PACKET *GsTMDfastG4L(), *GsTMDfastG4LFG(), *GsTMDfastG4NL(), *GsTMDfastNG4();
-PACKET *GsTMDdivG4L(), *GsTMDdivG4LFG(), *GsTMDdivG4NL(), *GsTMDdivNG4();
 PACKET *GsTMDfastTF4L(), *GsTMDfastTF4LFG(), *GsTMDfastTF4NL(), *GsTMDfastTNF4();
-PACKET *GsTMDdivTF4L(), *GsTMDdivTF4LFG(), *GsTMDdivTF4NL(), *GsTMDdivTNF4();
 PACKET *GsTMDfastTG4L(), *GsTMDfastTG4LFG(), *GsTMDfastTG4NL(), *GsTMDfastTNG4();
-PACKET *GsTMDdivTG4L(), *GsTMDdivTG4LFG(), *GsTMDdivTG4NL(), *GsTMDdivTNG4();
+
+PACKET *GsTMDdivF3L(TMD_P_F3 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_F3 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON3 *divp);
+PACKET *GsTMDdivF3LFG(TMD_P_F3 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_F3 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON3 *divp);
+PACKET *GsTMDdivF3NL(TMD_P_F3 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_F3 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON3 *divp);
+PACKET *GsTMDdivNF3(TMD_P_NF3 *prim, SVECTOR *vertices, POLY_F3 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON3 *divp);
+PACKET *GsTMDdivG3L(TMD_P_G3 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_G3 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON3 *divp);
+PACKET *GsTMDdivG3LFG(TMD_P_G3 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_G3 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON3 *divp);
+PACKET *GsTMDdivG3NL(TMD_P_G3 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_G3 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON3 *divp);
+PACKET *GsTMDdivNG3(TMD_P_NG3 *prim, SVECTOR *vertices, POLY_G3 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON3 *divp);
+PACKET *GsTMDdivTF3L(TMD_P_TF3 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_FT3 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON3 *divpTop);
+PACKET *GsTMDdivTF3LFG(TMD_P_TF3 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_FT3 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON3 *divpTop);
+PACKET *GsTMDdivTF3NL(TMD_P_TF3 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_FT3 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON3 *divpTop);
+PACKET *GsTMDdivTNF3(TMD_P_TNF3 *prim, SVECTOR *vertices, POLY_FT3 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON3 *divp);
+PACKET *GsTMDdivTG3L(TMD_P_TG3 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_GT3 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON3 *divp);
+PACKET *GsTMDdivTG3LFG(TMD_P_TG3 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_GT3 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON3 *divp);
+PACKET *GsTMDdivTG3NL(TMD_P_TG3 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_GT3 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON3 *divp);
+PACKET *GsTMDdivTNG3(TMD_P_TNG3 *prim, SVECTOR *vertices, POLY_GT3 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON3 *divp);
+PACKET *GsTMDdivF4L(TMD_P_F4 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_F4 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON4 *divp);
+PACKET *GsTMDdivF4LFG(TMD_P_F4 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_F4 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON4 *divp);
+PACKET *GsTMDdivF4NL(TMD_P_F4 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_F4 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON4 *divp);
+PACKET *GsTMDdivNF4(TMD_P_NF4 *polyList, SVECTOR *vertices, POLY_F4 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON4 *divp);
+PACKET *GsTMDdivG4L(TMD_P_G4 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_G4 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON4 *divp);
+PACKET *GsTMDdivG4LFG(TMD_P_G4 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_G4 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON4 *divp);
+PACKET *GsTMDdivG4NL(TMD_P_G4 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_G4 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON4 *divp);
+PACKET *GsTMDdivNG4(TMD_P_NG4 *prim, SVECTOR *vertexTable, POLY_G4 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON4 *divp);
+PACKET *GsTMDdivTF4L(TMD_P_TF4 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_FT4 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON4 *divp);
+PACKET *GsTMDdivTF4LFG(TMD_P_TF4 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_FT4 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON4 *divp);
+PACKET *GsTMDdivTF4NL(TMD_P_TF4 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_FT4 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON4 *divp);
+PACKET *GsTMDdivTNF4(TMD_P_TNF4 *prim, SVECTOR *vertices, POLY_FT4 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON4 *divp);
+PACKET *GsTMDdivTG4L(TMD_P_TG4 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_GT4 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON4 *divp);
+PACKET *GsTMDdivTG4LFG(TMD_P_TG4 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_GT4 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON4 *divp);
+PACKET *GsTMDdivTG4NL(TMD_P_TG4 *prim, SVECTOR *vertices, SVECTOR *normals, POLY_GT4 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON4 *divp);
+PACKET *GsTMDdivTNG4(TMD_P_TNG4 *prim, SVECTOR *vertices, POLY_GT4 *packet, u_long count, u_long shift, GsOT *ot, DIVPOLYGON4 *divp);
 
 static _GsFCALL GsFCALL4 = {
     {{GsTMDfastF3L, GsTMDfastF3LFG, GsTMDfastF3NL}, {GsTMDdivF3L, GsTMDdivF3LFG, GsTMDdivF3NL}},

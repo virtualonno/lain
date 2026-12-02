@@ -57,11 +57,6 @@ elsewhere a third variable names the command that runs one (`sh build.sh --help`
 report `config/lain/reports/SLPS_016.03.json` there once the SHA-256 has passed. A successful run ends with
 `Verified 1 executable(s) cleanly.`
 
-On pushes to `master`, `.github/workflows/verify.yml` runs the same `build.sh --report` step on a hosted Linux
-runner with `wibo` (checked by SHA-256), removes the build inputs before uploading, and publishes
-`SLPS_016.03_report` once the executable's SHA-256 passes. The kit and the retail executable are not in this
-repository.
-
 ### What it proves, and what it does not
 
 A pass proves that the game's 46 units, its startup and the NITR-BS decoder, built from this tree with the period
@@ -108,29 +103,35 @@ by that kit's CC1PSX; that no other build of the compiler would reproduce them i
 
 ## Sony's libraries: built with tools Sony never shipped
 
-Every module the game links from the sixteen kit libraries is decompiled in `src/lib/<library>/`, one file per
-module, with each library's member list (`<LIBRARY>.LST`) in archive order. But the kit's own compiler is not
-the one that built them. Sony compiled Runtime Library 4.3 with a GNU C 2.7.2 and a MIPS assembler of its own,
-neither of which any PsyQ kit ships, and with options of its own (`config/lain/flags.tsv`):
+Across the sixteen Runtime Library archives named in `config/lain/SLPS.LNK`, the tree contains 445 Sony module
+sources in `src/lib/<library>/`, one file per module, with each library's member list (`<LIBRARY>.LST`) in archive
+order; the linker selects only the archive members the executable references (alongside the game's own `NITRBS`
+library). But the kit's own compiler is not the one that built them. Sony compiled Runtime Library 4.3 with a GNU
+C 2.7.2 and a MIPS assembler of its own, neither of which any PsyQ kit ships, and with options of its own
+(`config/lain/flags.tsv`):
 
 | Libraries | Compiler and flags | Assembler | Divide checks |
 | --- | --- | --- | --- |
-| LIBAPI, LIBC2, LIBCARD, LIBDS, LIBETC, LIBGTE, LIBMATH, LIBMCRD, LIBPRESS, LIBSPU | GNU C 2.7.2 (Sony's), `-O2 -G0 -fsigned-char -mmips-as` | Sony's MIPS assembler | yes |
-| LIBCD, LIBPAD, LIBSND, LIBGS | the same, with `-mhard-float` | the same | yes |
+| LIBAPI, LIBC2, LIBCARD, LIBDS, LIBETC, LIBGTE, LIBMATH, LIBPRESS, LIBSPU | GNU C 2.7.2 (Sony's), `-O2 -G0 -fsigned-char -mmips-as` | Sony's MIPS assembler | yes |
+| LIBCD, LIBMCRD, LIBPAD, LIBSND, LIBGS | the same, with `-mhard-float` | the same | yes |
 | LIBGPU | the same, with `-fno-builtin -mhard-float` | the same | yes |
 | LIBSN | CC1PSX 2.6.0, `-O2 -G0` | ASPSX 2.21 | yes |
 | NITRBS (the game's own) | CC1PSX 2.8.0, `-O0 -G0` | ASPSX 2.77 (ASMPSX for `DECODE.s`) | yes |
 
 `-G0` is why no library global lives in small data. The options are those each library's modules reproduce
-with; LIBGS, for one, needs `-mhard-float`: without it its `GsSortObject4` allocates its registers otherwise.
+with; LIBGS and LIBMCRD, for two, need `-mhard-float`: without it LIBGS's `GsSortObject4` allocates its
+registers otherwise and LIBMCRD's file-handling routines spill differently.
 
 No kit holds the compiler that built these libraries, so their source could not be checked the way the game's
 is. It was checked module by module instead. Each module was compiled from the source here by a GNU C 2.7.2
 built from its released source and adjusted where Sony's build behaves differently, and assembled in the forms
 Sony's assembler writes; the object was then compared with the member of the kit's archive, or, for the six
-modules of LIBPAD, with the bytes in the executable. LIBSN's modules were built with the DOS tools the table
-names. All 445 modules the game links from the sixteen libraries reproduce. (CC1PSX 2.7.2 of the 4.1 kit, the
-nearest compiler that ships, does not reproduce most of them.)
+non-stock modules of LIBPAD, with the bytes in the executable. LIBSN's modules were built with the DOS tools the
+table names. All 445 Sony module sources in `src/lib` reproduce their archive objects (or executable slices for
+LIBPAD): 302 in C (all compiled-C library modules) and 143 in hand-written MIPS assembly or static data. An
+archive member reproducing its object is an archive-level check and does not imply every module in the tree is
+linked into `SLPS`. (CC1PSX 2.7.2 of the 4.1 kit, the nearest compiler that ships, does not reproduce most of
+them.)
 
 That compiler is not a period tool and is not in this tree, so the reader cannot repeat the check from a kit
 alone. What `build.sh` shows is the other half: the game's source, linked with the kit's own archives as its
@@ -194,4 +195,40 @@ read from the reader's executable, and states those by hash:
 | `config/lain/headers.sha256` | The 51 Runtime Library 4.3 headers by SHA-256. |
 | `config/lain/reports/SLPS_016.03.json` | Per-executable match report copied out by `build.sh --report` once the SHA-256 passes. |
 
-`build.sh` is generated from these tables and reads them as it runs.
+`build.sh` is generated from these tables and reads them as it runs. [`.github/workflows/verify.yml`](../.github/workflows/verify.yml) triggers on pushes and runs `build.sh` when build inputs are configured; without configured inputs, non-fork runs publish the committed report without CI compilation, and unconfigured forks skip build and upload.
+
+## Runtime verification
+
+Verification covers byte-exact executable relinking of `SLPS_016.03` / `SLPS_016.04` and replay on authenticated
+retail discs: the rebuilt executable is compared frame by frame against the retail executable on a deterministic
+headless PlayStation machine across four calibrated NTSC-J scenarios (6,450 frames total, all matching retail bit
+for bit across display framebuffers, GPU primitive counts, SPU register-write digest and sound-RAM hash, CD reads,
+and virtual memory card bytes):
+
+| Scenario | Disc / Program | Frames | Calibrated witnesses |
+| --- | --- | ---: | --- |
+| Disc 1 media playback | Disc 1 (`SLPS_016.03`) | 2,000 | Boot TIM load completion (`gTimLoadStep` 24→25), new-game Site A cursor `(6, 10)`, grid entry (`GRID_MENU_ENTER`→`GRID_MENU_REST`), opening `Cou001` (`gTrackIndex` 0→57, `gTrackXaFile` 0→1, `SITEA.BIN` read), confirming Play inside the media player (`gXaReading` 0→1, `XA/LAIN01.XA` streaming, `gTrackProgress` 0→1), ≥40,000 GP0 polys, ≥400 distinct frames |
+| Disc 1 load screen | Disc 1 (`SLPS_016.03`) | 750 | Boot TIM load completion (`gTimLoadStep` 24→25), start-screen Load navigation (`PAD_EVENT_DOWN`, `PAD_EVENT_CIRCLE`), `BIN.BIN` / `LAPKS.BIN` / `SND.BIN` reads, blank-card open and no-save message window, ≥1,000 GP0 polys, ≥300 distinct frames |
+| Disc 1 memory card save and reload | Disc 1 (`SLPS_016.03`) | 2,700 | Site A grid → system menu (`GRID_MENU_SYSTEM_MENU`) → Save (`MENU_SAVE`, `MEMCARD_SAVE_CREATE` → `MEMCARD_SAVE_DONE`, virtual card modified with `BISLPS-01603LAINdata`) → navigate to Load (`MENU_LOAD`, `MEMCARD_LOAD_DONE`, `UnpackCardSaveBlock` checksum pass raising `gLoadCount` 0→1) → grid re-entry, ≥350,000 GP0 polys, ≥1,200 distinct frames |
+| Disc 2 disc-identity check | Disc 2 (`SLPS_016.04`) | 1,000 | Boot TIM load completion (`gTimLoadStep` 24→25), new-game Site A setup (`(6, 10)`), `EnsureSiteDisc` / `IdentifyDisc` detecting `LAIN_2.INF` mismatch and entering the wrong-disc prompt (`gDiscPollStarted` 0→1) without entering the Site A grid or reading `SITEB.BIN`, ≥10,000 GP0 polys, ≥200 distinct frames |
+
+Together these four scenarios execute 630 of 1,186 catalogued routines (193 of 321 game routines and 437 of 865
+library routines), 97 of 440 tracked states, and 5 of 114 disc files (`BIN.BIN`, `LAPKS.BIN`, `SND.BIN`,
+`SITEA.BIN`, `XA/LAIN01.XA`). **Untested runtime boundaries:** streamed `.STR` MDEC movie decoding (`Dc*` nodes),
+Site B grid traversal (which requires a live disc swap or a pre-seeded Site B save), the voice screen (`TaK*`
+nodes), and the 24-bit end roll are verified by byte-exact compilation and relinking rather than headless gameplay
+replay.
+
+### Relocation and layout bounds
+
+No relocated-base execution receipt is retained alongside these recordings, so arbitrary load-base relocation is
+not claimed as verified here. Two concrete layout constraints are already established by the committed source and
+build tables:
+
+1. The six `LIBPAD` modules patched by `build.sh` from `config/lain/stated.tsv` are raw unrelocated bytes cut from
+   the retail executable; a relocated link requires relocatable objects compiled from `src/lib/libpad/*.c` instead.
+2. Reordering `.bss` commons without `config/lain/commons.tsv` is constrained by an existing retail buffer overflow
+   on the start screen: `StepLineTrails` sorts 2,032 `DrawGLine` packets per frame (`48,768` bytes before sprites
+   and quads) into a `36,000`-byte half of `gPacketArea[2][36000]`, overflowing `gPacketArea[1]` by ~13 KB into
+   `gPointDeltas` and inactive `gOtTags0`
+   ([findings.md](findings.md#steplinetrails-overflows-gpacketarea1-by-13-kb-into-gpointdeltas-and-gottags0)).

@@ -168,8 +168,7 @@ DVECTOR gJumpToSpritePositions[7] = {
 };
 short gJumpToSlideStep;
 
-void CopyCellNodeText(level, cell)
-int level, cell;
+void CopyCellNodeText(int level, int cell)
 {
     int i;
     int nodeIndex = gGridCells[level][cell].nodeIndex;
@@ -1225,7 +1224,8 @@ int RunGridMenu(void)
                     }
                     FreeIdleClips();
                     InitTileGrid("", 351);
-                    endRollOrWord = (gNodes[gGridCells[level][cell].nodeIndex].flags >> 27) & 1;
+                    /* In: bit 27 signals an end-roll node; out: 1-based chosen word slot (0 if none). */
+                    endRollOrWord = (gNodes[gGridCells[level][cell].nodeIndex].flags >> NODE_FLAG_END_ROLL_BIT) & 1;
                     playResult = RunMediaPlayer(gNodes[gGridCells[level][cell].nodeIndex].track, &endRollOrWord, gNodes[gGridCells[level][cell].nodeIndex].imageParts);
                     gSkipInputFrames = 2;
                     gOpeningNode = 0;
@@ -1293,7 +1293,7 @@ int RunGridMenu(void)
                         gOpeningNode = 0;
                     }
                 } else {
-                    int itemKind = (gNodes[gGridCells[level][cell].nodeIndex].flags >> 20) & 0xf;
+                    int itemKind = (gNodes[gGridCells[level][cell].nodeIndex].flags >> NODE_FLAG_KIND_SHIFT) & NODE_FLAG_KIND_MASK;
                     switch (itemKind) {
                     case NODE_KIND_UPGRADE:
                         if (RunUpgradeScreen() != 0) {

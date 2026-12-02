@@ -31,4 +31,13 @@ extern signed char _svm_auto_kof_mode;
 extern short _svm_stereo_mono;
 extern short _svm_damper;
 
+extern void _SsVmDamperOff(void);
+extern void _SsVmDamperOn(void);
+extern unsigned char _SsVmAlloc(short ignored);
+extern int _SsVmKeyOn(short seq_sep_no, short vabId, short prog, unsigned short note,
+                      unsigned short vol, unsigned short pan);
+extern int _SsVmKeyOff(short seq_sep_no, short vabId, short prog, unsigned short note);
+extern int _SsVmSelectToneAndVag(unsigned char *tones, unsigned char *vags);
+extern void vmNoiseOff(unsigned char voice);
+
 #endif /* SND_VM_INT_H */

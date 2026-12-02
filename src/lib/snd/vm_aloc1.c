@@ -6,7 +6,7 @@ extern long _snd_vmask;
 
 #define NO_VOICE 99
 
-unsigned char _SsVmAlloc(void)
+unsigned char _SsVmAlloc(short ignored)
 {
     unsigned char selected = NO_VOICE;
     unsigned short quietest = 0xffff;

@@ -6,7 +6,7 @@
 
 #include <stdarg.h>
 
-/* putchar.s */
+/* putchar.c */
 void _putchar(int ch);
 void _putchar_flash(void);
 

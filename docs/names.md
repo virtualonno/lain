@@ -15,21 +15,34 @@ The order of the uninitialized globals in the executable follows the authors' na
 
 ## What the image spells
 
-A few strings in the executable name the code that prints them, and the tree keeps or follows them:
+The executable carries no symbol table or debug records. Only one in-game helper prints a C-like identifier of its
+own; the remaining strings are original diagnostic vocabulary, format templates, data names, and library revision
+stamps that inform—but do not literally spell—the descriptive names chosen here:
 
-- **`PurgeIdle`**: the clip player's routine that frees idle clips to make room prints its own name
-  (`FntPrint("PurgeIdle\n")`, `src/lapks_player.c`), and keeps it.
-- **`malloc::` and `free::`**: the heap's messages (`src/heap.c`) begin with these. The game also links LIBC2,
-  which defines `malloc` and `free` (`src/lib/c2/malloc.s`), so the tree's routines are `AllocHeapBlock` and
-  `FreeHeapBlock`. The log line
-  `left memory %d` (`src/main.c`) gives the heap's `GetLeftMemory`.
-- **The host log**: `main` passes `OpenHostLog` (`src/host_log.c`, where every routine is empty) the path
-  `d:\usr\tmp\psx.log`, on the development PC, and the system
-  menu's version line is `Application Version %d.0` (`RenderMenuText`).
+- **Self-printed helper (`PurgeIdle`)**: the inlined clip-player helper (`src/lapks_player.c`) prints its own
+  diagnostic string `PurgeIdle\n` (executable file offset `+0x9C0`, loaded `0x800101C0`) via `FntPrint`, and keeps
+  that spelling.
+- **Diagnostic prefixes and log strings (not recovered C symbol names)**: the heap diagnostics in `src/heap.c`
+  begin with `malloc::` and `free::` (`malloc::magic field corrupt`, `free::magic field corrupt(next)`,
+  `allocate fault`, `WARNING:This block may be damaged!`), and `src/main.c` prints `1left memory %d` and
+  `2left memory %d`. Because LIBC2 already exports `malloc` and `free` (`src/lib/c2/malloc.s`), the tree's
+  descriptive names `AllocHeapBlock`, `FreeHeapBlock`, and `GetLeftMemory` are chosen here from that diagnostic
+  vocabulary rather than literally spelled by the binary. Likewise `main` passes `d:\usr\tmp\psx.log` (`+0x800`) to
+  the empty host-log stub (`OpenHostLog`, `src/host_log.c`), `RenderMenuText` (`src/system_menu.c`) formats
+  `Application Version %d.0` (`+0x9EC`), and `src/lapks_player.c` / `src/media_player.c` print `MEMORY TOO FEW`.
+- **Speech WAV filename formats**: `BuildSpeechPcm` (`src/speech.c`) formats voice archive entries with `%c.WAV`,
+  `%s.WAV`, and the compound templates `%c_%c.WAV` (`+0x222C`) and `%c_%s.WAV` (`+0x2238`). These templates are
+  original literal data; the C routine and buffer names in `src/speech.c` are descriptive.
 - **The game's data names itself**: every node of `gNodes` (`src/nodes.c`) carries a name the game shows
   (`Cou001`, `Dc1001`, `GaTE01`, ...), the save file is `BISLPS-01603LAINdata`, and the disc's file names
   (`LAPKS.BIN`, `SITEA.BIN`, ...) give the routines and tables that read them their words (`gLapksParts`,
   `gSiteAParts`).
+- **Decoder and SDK revision stamps**: the image carries the bitstream decoder stamp `NITR-BS REV1.3` (`+0x3864`)
+  and three Sony Runtime Library 4.3 RCS stamps—`$Id: sys.c,v 1.140 1998/01/12 07:52:27 noda Exp yos $` (`+0x29B4`,
+  `src/lib/gpu/sys.c`), `$Id: bios.c,v 1.86 1997/03/28 07:42:42 makoto Exp yos $` (`+0x318C`, `src/lib/cd/bios.c`),
+  and `$Id: intr.c,v 1.75 1997/02/07 09:00:36 makoto Exp $` (`+0x3474`, `src/lib/etc/intr.c`). These establish
+  decoder and SDK provenance ([findings.md](findings.md#runtime-library-43-with-an-interim-4344-libpad-and-unoptimised-nitr-bs-rev13));
+  none of them names a game source file (`INIT.c` and `DECODE.s` under `src/lib/nitrbs/` are chosen module names).
 
 ## Conventions of the descriptive names
 

@@ -127,7 +127,7 @@ int RunMediaPlayer(int track, short *endRollOrWord, short *imageParts)
     }
     if (gEndRollState == END_ROLL_PENDING) {
         if (gTrackXaFile == 0) {
-            gNodes[track].flags |= 0x4000000;
+            gNodes[track].flags |= NODE_FLAG_OPENED;
         }
         PlayEndRoll();
         gTrackIndex = 733;
@@ -175,7 +175,7 @@ int gSubIndex;
 int gScratch;
 int gMeterCellClutY;
 u_char gTrackCancelled; /* 1 byte; set to 1 on user exit in PlayMediaTrack and PlayIdleAudio, nothing reads it */
-void *gDecodedAudio;
+SpuDecodedData *gDecodedAudio;
 u_short gPlayerTPage;
 short gTrackDone;
 int gSpuIrqAddr;
@@ -256,7 +256,7 @@ int PlayMediaTrack(void)
         StartMovie(gDiscFiles[track->source].sector);
     } else {
         gNextTrackImage = 1;
-        gDecodedAudio = AllocHeapBlock(0x1000);
+        gDecodedAudio = (SpuDecodedData *)AllocHeapBlock(sizeof(*gDecodedAudio));
         gFocusedWord = 0;
         gDecodedDataFlag = 5;
         SpuSetTransferCallback(SwapSpuIrqAddr);
@@ -397,7 +397,7 @@ int PlayMediaTrack(void)
                 gImageCornerFrame = 0;
             }
             gImageCornerSprite.u = gImageCornerFrame * 24;
-            SortRotatedSpriteQuad((SpriteQuad *)gTrackImage, &gOt[buf], 350);
+            SortRotatedSpriteQuad(&gTrackImage.quad, &gOt[buf], 350);
         }
         if (gMovieStartPending == 1 && gCaptionMoving == 0) {
             gMovieState = MOVIE_PLAYING;
@@ -795,6 +795,7 @@ void PollXaPlayback(void)
         gXaReading = 0;
         gTrackProgress = 0;
         gNextTrackImage = 1;
+        /* status is CdlComplete (2), which numerically matches END_ROLL_PENDING and MEDIA_RESULT_COMPLETE. */
         if (gEndRollState != status) {
             SeekXaFile();
             ShowTrackImage(0);
@@ -822,7 +823,7 @@ void PollXaPlayback(void)
     CdControlF(CdlGetlocP, 0);
 }
 
-void DecodeNextMovieFrame()
+void DecodeNextMovieFrame(void)
 {
     RECT rect;
 
@@ -1024,7 +1025,7 @@ void PlayIdleAudio(void)
         GsClearOt(0, 0, &gOt[gActiveBuffer]);
         UpdateTrackImage();
         DrawTileGrid();
-        SortRotatedSpriteQuad((SpriteQuad *)gTrackImage, &gOt[gActiveBuffer], 350);
+        SortRotatedSpriteQuad(&gTrackImage.quad, &gOt[gActiveBuffer], 350);
         GsSortClear(0, 0, 0, &gOt[gActiveBuffer]);
         GsDrawOt(&gOt[gActiveBuffer]);
         VSync(5);
@@ -1066,9 +1067,9 @@ int PlayEndRoll(void)
     gUnusedEndRollFlag = 0;
     gCompletedFrameIndex = 0;
     movieCount = 0;
-    for (i = 0; i < 716; i++) {
-        if ((((u_int)gNodes[i].flags >> 20) & 0xf) == NODE_KIND_DC) {
-            flag = ((u_int)gNodes[i].flags >> 26) & 1;
+    for (i = 0; i < NODE_COUNT; i++) {
+        if ((((u_int)gNodes[i].flags >> NODE_FLAG_KIND_SHIFT) & NODE_FLAG_KIND_MASK) == NODE_KIND_DC) {
+            flag = ((u_int)gNodes[i].flags >> NODE_FLAG_OPENED_BIT) & 1;
             if (flag == 1) {
                 gEndRollSegments[movieCount].showStill = 0;
             } else {
@@ -1163,7 +1164,7 @@ void ShowTrackImage(int frame)
     short cornerX, cornerY;
     short x, y;
 
-    quad = (SpriteQuad *)gTrackImage;
+    quad = &gTrackImage.quad;
     paletteX = 320;
     index = frame;
     paletteY = index + 201;
@@ -1186,7 +1187,7 @@ void ShowTrackImage(int frame)
         quad->tpage = GetTPage(1, 0, 320, 256);
         quad->u = 0;
     }
-    output = (SpriteQuad *)gTrackImage;
+    output = &gTrackImage.quad;
     finalSizes = sTrackImageSizes;
     finalSize = finalSizes[(short)originalFrame];
     corner = &gImageCornerSprite;
@@ -1261,20 +1262,20 @@ int LoadTrackImages(void)
     y = (240 - sTrackImageSizes[0][1]) / 2;
     tpage = GetTPage(1, 0, 320, 0);
     clut = GetClut(320, 201);
-    ((SpriteQuad *)gTrackImage)->x = x;
-    ((SpriteQuad *)gTrackImage)->y = y;
-    ((SpriteQuad *)gTrackImage)->tpage = tpage;
-    ((SpriteQuad *)gTrackImage)->u = 0;
-    ((SpriteQuad *)gTrackImage)->v = 0;
-    ((SpriteQuad *)gTrackImage)->clut = clut;
-    ((SpriteQuad *)gTrackImage)->r = 128;
-    ((SpriteQuad *)gTrackImage)->g = 128;
-    ((SpriteQuad *)gTrackImage)->b = 128;
-    ((SpriteQuad *)gTrackImage)->attribute = 0x1000040;
-    ((SpriteQuad *)gTrackImage)->scale[0] = 4096;
-    ((SpriteQuad *)gTrackImage)->scale[1] = 4096;
-    ((SpriteQuad *)gTrackImage)->w = sTrackImageSizes[0][0];
-    ((SpriteQuad *)gTrackImage)->h = sTrackImageSizes[0][1];
+    gTrackImage.quad.x = x;
+    gTrackImage.quad.y = y;
+    gTrackImage.quad.tpage = tpage;
+    gTrackImage.quad.u = 0;
+    gTrackImage.quad.v = 0;
+    gTrackImage.quad.clut = clut;
+    gTrackImage.quad.r = 128;
+    gTrackImage.quad.g = 128;
+    gTrackImage.quad.b = 128;
+    gTrackImage.quad.attribute = 0x1000040;
+    gTrackImage.quad.scale[0] = 4096;
+    gTrackImage.quad.scale[1] = 4096;
+    gTrackImage.quad.w = sTrackImageSizes[0][0];
+    gTrackImage.quad.h = sTrackImageSizes[0][1];
     cornerX = (320 - sTrackImageSizes[0][0]) / 2 + 5;
     cornerY = (240 - sTrackImageSizes[0][1]) / 2 + 5;
     gImageCornerSprite.tpage = GetTPage(0, 0, 448, 0);
@@ -1330,7 +1331,7 @@ void UpdateTrackImage(void)
     if (gTrackProgress >= gNextImageProgress) {
         switch (gImageChangeStep) {
         case IMAGE_CHANGE_SQUASH:
-            quad = (SpriteQuad *)gTrackImage;
+            quad = &gTrackImage.quad;
             scale = quad->scale[1];
             if (scale != 0 && gTrackImageScaleDisabled == 0) {
                 quad->scale[1] = scale - 1024;
@@ -1350,7 +1351,7 @@ void UpdateTrackImage(void)
             gImageChangeStep++;
             break;
         case IMAGE_CHANGE_GROW:
-            quad = (SpriteQuad *)gTrackImage;
+            quad = &gTrackImage.quad;
             scale = quad->scale[1];
             if (scale < 4096 && gTrackImageScaleDisabled == 0) {
                 quad->scale[1] = scale + 1024;
@@ -1381,7 +1382,7 @@ int StartStreamRead(u_char *location)
 void ReadDecodedAudio(void)
 {
     SpuSetIRQ(SPU_OFF);
-    SpuReadDecodedData((SpuDecodedData *)gDecodedAudio, gDecodedDataFlag);
+    SpuReadDecodedData(gDecodedAudio, gDecodedDataFlag);
 }
 
 void SwapSpuIrqAddr(void)
@@ -1560,6 +1561,7 @@ void UnmuteCdAudio(void)
     SpuSetCommonAttr(&attr);
 }
 
+/* Scan the inactive half-buffer (0..255 or 256..511, trimming the last 50 samples) of cd_left for peak level 0..7. */
 int GetCdPeakLevel(void)
 {
     short peak = 0;
@@ -1568,13 +1570,13 @@ int GetCdPeakLevel(void)
 
     if (gSpuIrqAddr == 0) {
         start = 0;
-        end = 256;
+        end = SPU_DECODEDDATA_SIZE / 2;
     } else {
-        start = 256;
-        end = 512;
+        start = SPU_DECODEDDATA_SIZE / 2;
+        end = SPU_DECODEDDATA_SIZE;
     }
     for (i = start; i < end - 50; i++) {
-        sample = ((short *)gDecodedAudio)[i];
+        sample = gDecodedAudio->cd_left[i];
         if (sample < 0) {
             sample = -sample;
         }
@@ -1593,13 +1595,13 @@ short GetCdPeakLevel5(void)
 
     if (gSpuIrqAddr == 0) {
         start = 0;
-        end = 256;
+        end = SPU_DECODEDDATA_SIZE / 2;
     } else {
-        start = 256;
-        end = 512;
+        start = SPU_DECODEDDATA_SIZE / 2;
+        end = SPU_DECODEDDATA_SIZE;
     }
     for (i = start; i < end - 50; i++) {
-        sample = ((short *)gDecodedAudio)[i];
+        sample = gDecodedAudio->cd_left[i];
         if (sample < 0) {
             sample = -sample;
         }
@@ -2734,4 +2736,4 @@ GsLINE gFocusLines[2] = {
     { 0x40000000, 103, 0, 103, 240, 255, 255, 255 },
 };
 
-char gTrackImage[80];
+TrackImage gTrackImage;

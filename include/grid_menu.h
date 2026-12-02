@@ -21,7 +21,7 @@ extern short gPreviousCursorRow;
 extern short gCursorOnNode;
 extern int gLoadCount;
 
-void CopyCellNodeText();
+void CopyCellNodeText(int level, int cell);
 int SnapNextCursorToNode(int columnMode, int rowMode);
 int MoveGridCursor(int dx, int dy);
 void UpdateCursorDuringMove(int commit);

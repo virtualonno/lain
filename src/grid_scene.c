@@ -21,6 +21,7 @@
 #include "text.h"
 #include "band_tmd.h"
 #include "media_cube_tmd.h"
+#include "tim_data_5.h"
 #include "tmd_data_5.h"
 #include "media_cube.h"
 
@@ -68,24 +69,8 @@ extern u_long gEvenLevelTensTim[2];
 extern u_long gEvenLevelOnesTim[2];
 extern u_long gOddLevelTensTim[2];
 extern u_long gOddLevelOnesTim[2];
-extern u_long gLainIconTim[2];
-extern u_long gLainDarkIconTim[2];
-extern u_long gToukoIconTim[2];
-extern u_long gLabIconTim[2];
-extern u_long gSaiseikunIconTim[2];
-extern u_long gTransferIconTim[2];
-extern u_long gMovieIconTim[2];
-extern u_long gPsychiatryIconTim[2];
 extern u_long gFlyingCellTim;
 extern u_long gCursorHighlightTim[2];
-extern u_long gOpenedLainIconTim[2];
-extern u_long gOpenedLainDarkIconTim[2];
-extern u_long gOpenedToukoIconTim[2];
-extern u_long gOpenedLabIconTim[2];
-extern u_long gOpenedSaiseikunIconTim[2];
-extern u_long gOpenedTransferIconTim[2];
-extern u_long gOpenedMovieIconTim[2];
-extern u_long gOpenedPsychiatryIconTim[2];
 enum { HIGHLIGHT_LEVEL, HIGHLIGHT_CELL };
 
 void InitGridScene(void)
@@ -1051,11 +1036,11 @@ void SortGridScene(void)
         }
     }
     if (gCellFlying != 0 || gFlightEnding != 0) {
-        SortModel(&gCellModels[99], gOt[gActiveBuffer]);
+        SortModel(&gCellModels[CELL_MODEL_FLIGHT], gOt[gActiveBuffer]);
         if (gCellSplit != 0) {
-            SortModel(&gCellModels[100], gOt[gActiveBuffer]);
-            SortModel(&gCellModels[101], gOt[gActiveBuffer]);
-            SortModel(&gCellModels[102], gOt[gActiveBuffer]);
+            SortModel(&gCellModels[CELL_MODEL_FLIGHT + 1], gOt[gActiveBuffer]);
+            SortModel(&gCellModels[CELL_MODEL_FLIGHT + 2], gOt[gActiveBuffer]);
+            SortModel(&gCellModels[CELL_MODEL_FLIGHT + 3], gOt[gActiveBuffer]);
         }
     }
     gRebuildLevelModels = 0;
@@ -1238,17 +1223,17 @@ void SortCursorHighlight(void)
 
     slot = gGridCells[gHighlightSelection[HIGHLIGHT_LEVEL]][gHighlightSelection[HIGHLIGHT_CELL]].modelIndex;
     gCellModels[slot + 1].object.attribute |= 0x80000000;
-    InitModelCoordinate(&gCellModels[98]);
-    SetModelTmd(gCursorHighlightTmd, &gCellModels[98]);
-    LinkModelObjects(&gCellModels[98], &gModels[5].coord);
+    InitModelCoordinate(&gCellModels[CELL_MODEL_CURSOR_HIGHLIGHT]);
+    SetModelTmd(gCursorHighlightTmd, &gCellModels[CELL_MODEL_CURSOR_HIGHLIGHT]);
+    LinkModelObjects(&gCellModels[CELL_MODEL_CURSOR_HIGHLIGHT], &gModels[5].coord);
 
     cell = gHighlightSelection[HIGHLIGHT_CELL];
-    gCellModels[98].coord.coord.t[0] = gCellPositions[cell].vx;
-    gCellModels[98].coord.coord.t[1] = gCellPositions[cell].vy + 100 - gHighlightSelection[HIGHLIGHT_LEVEL] * 900;
-    gCellModels[98].coord.coord.t[2] = gCellPositions[cell].vz;
-    gCellModels[98].rot.vy += (cell * 45 + 22.5 - (unsigned int)gHighlightSelection[HIGHLIGHT_CELL] * 360) * 4096 / 360;
-    gCellModels[98].object.attribute = 0x50000000;
-    UpdateModelMatrix(&gCellModels[98]);
+    gCellModels[CELL_MODEL_CURSOR_HIGHLIGHT].coord.coord.t[0] = gCellPositions[cell].vx;
+    gCellModels[CELL_MODEL_CURSOR_HIGHLIGHT].coord.coord.t[1] = gCellPositions[cell].vy + 100 - gHighlightSelection[HIGHLIGHT_LEVEL] * 900;
+    gCellModels[CELL_MODEL_CURSOR_HIGHLIGHT].coord.coord.t[2] = gCellPositions[cell].vz;
+    gCellModels[CELL_MODEL_CURSOR_HIGHLIGHT].rot.vy += (cell * 45 + 22.5 - (unsigned int)gHighlightSelection[HIGHLIGHT_CELL] * 360) * 4096 / 360;
+    gCellModels[CELL_MODEL_CURSOR_HIGHLIGHT].object.attribute = 0x50000000;
+    UpdateModelMatrix(&gCellModels[CELL_MODEL_CURSOR_HIGHLIGHT]);
 
     GsGetTimInfo(gCellTims[gGridCells[gHighlightSelection[HIGHLIGHT_LEVEL]][gHighlightSelection[HIGHLIGHT_CELL]].modelType] + 1, &image);
     pixels.x = image.px;
@@ -1258,7 +1243,7 @@ void SortCursorHighlight(void)
     GsGetTimInfo(gCursorHighlightTimFlags, &image);
     MoveImage(&pixels, image.px, image.py);
     DrawSync(0);
-    SortModel(&gCellModels[98], gOt[gActiveBuffer]);
+    SortModel(&gCellModels[CELL_MODEL_CURSOR_HIGHLIGHT], gOt[gActiveBuffer]);
 }
 
 void StartCellFlight(void)
@@ -1289,17 +1274,17 @@ void StartCellFlight(void)
         selectedModel = gGridCells[gFlightLevel][gFlightCell].modelIndex;
         GsGetLws(&gCellModels[selectedModel + 1].coord, &localWorld, &localScreen);
         gCellModels[selectedModel + 1].object.attribute |= 0x80000000;
-        InitModelCoordinate(&gCellModels[99]);
-        SetModelTmd(gEmptyCellTmd, &gCellModels[99]);
-        LinkModelObjects(&gCellModels[99], &gModels[5].coord);
+        InitModelCoordinate(&gCellModels[CELL_MODEL_FLIGHT]);
+        SetModelTmd(gEmptyCellTmd, &gCellModels[CELL_MODEL_FLIGHT]);
+        LinkModelObjects(&gCellModels[CELL_MODEL_FLIGHT], &gModels[5].coord);
 
         cell = gFlightCell;
-        gCellModels[99].coord.coord.t[0] = gCellPositions[cell].vx;
-        gCellModels[99].coord.coord.t[1] = gCellPositions[cell].vy + 100 - gFlightLevel * 900;
-        gCellModels[99].coord.coord.t[2] = gCellPositions[cell].vz;
-        gCellModels[99].rot.vy += (cell * 45 + 22.5 - (unsigned int)gFlightCell * 360) * 4096 / 360;
-        gCellModels[99].object.attribute = 0x50000000;
-        UpdateModelMatrix(&gCellModels[99]);
+        gCellModels[CELL_MODEL_FLIGHT].coord.coord.t[0] = gCellPositions[cell].vx;
+        gCellModels[CELL_MODEL_FLIGHT].coord.coord.t[1] = gCellPositions[cell].vy + 100 - gFlightLevel * 900;
+        gCellModels[CELL_MODEL_FLIGHT].coord.coord.t[2] = gCellPositions[cell].vz;
+        gCellModels[CELL_MODEL_FLIGHT].rot.vy += (cell * 45 + 22.5 - (unsigned int)gFlightCell * 360) * 4096 / 360;
+        gCellModels[CELL_MODEL_FLIGHT].object.attribute = 0x50000000;
+        UpdateModelMatrix(&gCellModels[CELL_MODEL_FLIGHT]);
 
         GsGetTimInfo(gCursorHighlightTimFlags, &image);
         pixels.x = image.px;
@@ -1349,7 +1334,7 @@ void StartCellFlight(void)
         gSavedPointDeltas[0] = gPointDeltas[0];
         gSavedPointDeltaStepsLeft = gPointDeltaStepsLeft;
         gSavedPointDeltaMode = gPointDeltaMode;
-        info = *gCellModels[99].objects;
+        info = *gCellModels[CELL_MODEL_FLIGHT].objects;
         for (i = 0; i < info.vern; i++) {
             gFlyingCellPoints[i] = gFlatCellPoints[i];
             SetTmdVertex(i, &gFlatCellPoints[i], &info);
@@ -1378,17 +1363,17 @@ void StepCellFlight(void)
     if (gFlightStep <= gFlightStepCounts[gFlightClipSet]) {
         if (gPointDeltaStepsLeft > 0 && gPointDeltaMode == POINT_DELTA_CELL_FLIGHT) {
             ApplyPointDeltas(gFlyingCellPoints);
-            info = *gCellModels[99].objects;
+            info = *gCellModels[CELL_MODEL_FLIGHT].objects;
             for (i = 0; i < info.vern; i++) {
                 SetTmdVertex(i, &gFlyingCellPoints[i], &info);
             }
         }
         EvalBezier(3, gWeightedBezierPoints, pos, gFlightStep / gFlightStepCounts[gFlightClipSet]);
-        gCellModels[99].coord.coord.t[0] = pos[0];
-        gCellModels[99].coord.coord.t[1] = pos[1];
-        gCellModels[99].coord.coord.t[2] = pos[2];
-        gCellModels[99].rot.vy = gGridHeading * 512;
-        UpdateModelMatrix(&gCellModels[99]);
+        gCellModels[CELL_MODEL_FLIGHT].coord.coord.t[0] = pos[0];
+        gCellModels[CELL_MODEL_FLIGHT].coord.coord.t[1] = pos[1];
+        gCellModels[CELL_MODEL_FLIGHT].coord.coord.t[2] = pos[2];
+        gCellModels[CELL_MODEL_FLIGHT].rot.vy = gGridHeading * 512;
+        UpdateModelMatrix(&gCellModels[CELL_MODEL_FLIGHT]);
         gFlightStep += 1.0;
     } else {
         gPointDeltas[0] = gSavedPointDeltas[0];
@@ -1433,7 +1418,7 @@ void StepCellFlight(void)
             gCellFlying = 0;
             break;
         }
-        info = *gCellModels[99].objects;
+        info = *gCellModels[CELL_MODEL_FLIGHT].objects;
         for (i = 0; i < info.norn; i++) {
             SetTmdNormal(i, &gCellFaceNormals[i], &info);
         }
@@ -1471,9 +1456,9 @@ void StepCellFlightEnd(void)
             v.vy = gClipSet0FlightEndPath[10 - gFlightEndStep].vy;
             v.vz = gClipSet0FlightEndPath[10 - gFlightEndStep].vz;
             ApplyRotMatrix(&v, &out);
-            gCellModels[99].coord.coord.t[0] = out.vx;
-            gCellModels[99].coord.coord.t[1] = out.vy - gGridLevel * 900;
-            gCellModels[99].coord.coord.t[2] = out.vz;
+            gCellModels[CELL_MODEL_FLIGHT].coord.coord.t[0] = out.vx;
+            gCellModels[CELL_MODEL_FLIGHT].coord.coord.t[1] = out.vy - gGridLevel * 900;
+            gCellModels[CELL_MODEL_FLIGHT].coord.coord.t[2] = out.vz;
             PopMatrix();
             gFlightEndStep--;
         } else {
@@ -1481,13 +1466,13 @@ void StepCellFlightEnd(void)
             v.vy = 0;
             v.vz = 150;
             ApplyRotMatrix(&v, &out);
-            gCellModels[99].coord.coord.t[0] -= out.vx;
-            gCellModels[99].coord.coord.t[2] -= out.vz;
+            gCellModels[CELL_MODEL_FLIGHT].coord.coord.t[0] -= out.vx;
+            gCellModels[CELL_MODEL_FLIGHT].coord.coord.t[2] -= out.vz;
             PopMatrix();
-            gCellModels[99].rot.vy += 45;
-            gCellModels[99].rot.vz += 45;
+            gCellModels[CELL_MODEL_FLIGHT].rot.vy += 45;
+            gCellModels[CELL_MODEL_FLIGHT].rot.vz += 45;
         }
-        UpdateModelMatrix(&gCellModels[99]);
+        UpdateModelMatrix(&gCellModels[CELL_MODEL_FLIGHT]);
         if (--gFlightEndFramesLeft == 11) {
             PlaySound(13);
         }
@@ -1513,18 +1498,18 @@ void StepCellFlightEnd(void)
             v.vy = gClipSet1FlightEndPath[15 - gFlightEndStep].vy;
             v.vz = gClipSet1FlightEndPath[15 - gFlightEndStep].vz;
             ApplyRotMatrix(&v, &out);
-            gCellModels[99].coord.coord.t[0] = out.vx;
-            gCellModels[99].coord.coord.t[1] = out.vy - gGridLevel * 900;
-            gCellModels[99].coord.coord.t[2] = out.vz;
+            gCellModels[CELL_MODEL_FLIGHT].coord.coord.t[0] = out.vx;
+            gCellModels[CELL_MODEL_FLIGHT].coord.coord.t[1] = out.vy - gGridLevel * 900;
+            gCellModels[CELL_MODEL_FLIGHT].coord.coord.t[2] = out.vz;
             PopMatrix();
-            gCellModels[99].rot.vy += 45;
-            gCellModels[99].rot.vz += 45;
+            gCellModels[CELL_MODEL_FLIGHT].rot.vy += 45;
+            gCellModels[CELL_MODEL_FLIGHT].rot.vz += 45;
             gFlightEndStep--;
-            UpdateModelMatrix(&gCellModels[99]);
+            UpdateModelMatrix(&gCellModels[CELL_MODEL_FLIGHT]);
         }
         if (gFlightEndStep < 5 && gPointDeltaStepsLeft > 0 && gPointDeltaMode == POINT_DELTA_CELL_FLIGHT) {
             ApplyPointDeltas(gFlyingCellPoints);
-            info = *gCellModels[99].objects;
+            info = *gCellModels[CELL_MODEL_FLIGHT].objects;
             for (i = 0; i < info.vern; i++) {
                 SetTmdVertex(i, &gFlyingCellPoints[i], &info);
             }
@@ -1535,7 +1520,7 @@ void StepCellFlightEnd(void)
         }
         if (gFlightEndFramesLeft == 13) {
             PlaySound(15);
-            GsGetLws(&gCellModels[99].coord, &lw, &ls);
+            GsGetLws(&gCellModels[CELL_MODEL_FLIGHT].coord, &lw, &ls);
             gCellSplitX = lw.t[0];
             gCellSplitY = lw.t[1];
             gCellSplitZ = lw.t[2];
@@ -1546,17 +1531,17 @@ void StepCellFlightEnd(void)
             RotMatrix(&ang, &m);
             SetRotMatrix(&m);
             for (i = 0; i < 4; i++) {
-                InitModelCoordinate(&gCellModels[99 + i]);
-                SetModelTmd(gCellPieceTmds[i], &gCellModels[99 + i]);
-                LinkModelObjects(&gCellModels[99 + i], &gModels[5].coord);
+                InitModelCoordinate(&gCellModels[CELL_MODEL_FLIGHT + i]);
+                SetModelTmd(gCellPieceTmds[i], &gCellModels[CELL_MODEL_FLIGHT + i]);
+                LinkModelObjects(&gCellModels[CELL_MODEL_FLIGHT + i], &gModels[5].coord);
                 v.vx = gClipSet1FlightEndPath[14].vx;
                 v.vy = gClipSet1FlightEndPath[14].vy;
                 v.vz = gClipSet1FlightEndPath[14].vz;
                 ApplyRotMatrix(&v, &out);
-                gCellModels[99 + i].coord.coord.t[0] = out.vx;
-                gCellModels[99 + i].coord.coord.t[1] = out.vy - gGridLevel * 900;
-                gCellModels[99 + i].coord.coord.t[2] = out.vz;
-                UpdateModelMatrix(&gCellModels[99 + i]);
+                gCellModels[CELL_MODEL_FLIGHT + i].coord.coord.t[0] = out.vx;
+                gCellModels[CELL_MODEL_FLIGHT + i].coord.coord.t[1] = out.vy - gGridLevel * 900;
+                gCellModels[CELL_MODEL_FLIGHT + i].coord.coord.t[2] = out.vz;
+                UpdateModelMatrix(&gCellModels[CELL_MODEL_FLIGHT + i]);
                 gCellSplit = 255;
             }
             PopMatrix();
@@ -1575,11 +1560,11 @@ void StepCellFlightEnd(void)
                 v.vy = gCellPieceSteps[i].vy;
                 v.vz = gCellPieceSteps[i].vz;
                 ApplyRotMatrix(&v, &out);
-                gCellModels[99 + i].coord.coord.t[0] -= out.vx;
-                gCellModels[99 + i].coord.coord.t[2] -= out.vz;
-                gCellModels[99 + i].rot.vy += 45;
-                gCellModels[99 + i].rot.vz += 45;
-                UpdateModelMatrix(&gCellModels[99 + i]);
+                gCellModels[CELL_MODEL_FLIGHT + i].coord.coord.t[0] -= out.vx;
+                gCellModels[CELL_MODEL_FLIGHT + i].coord.coord.t[2] -= out.vz;
+                gCellModels[CELL_MODEL_FLIGHT + i].rot.vy += 45;
+                gCellModels[CELL_MODEL_FLIGHT + i].rot.vz += 45;
+                UpdateModelMatrix(&gCellModels[CELL_MODEL_FLIGHT + i]);
             }
             PopMatrix();
         }
@@ -1634,7 +1619,7 @@ void StepCellFlightEnd(void)
             gFlightEndFramesLeft--;
         }
         if (gFlightEndFramesLeft < 6) {
-            gCellModels[99].object.attribute |= 0x80000000;
+            gCellModels[CELL_MODEL_FLIGHT].object.attribute |= 0x80000000;
         } else {
             if (gFlightEndFramesLeft == 12) {
                 i = 0;
@@ -1647,14 +1632,14 @@ void StepCellFlightEnd(void)
                 GsGetTimInfo(gFlyingCellTimFlags, &image);
                 MoveImage(&rect, image.px, image.py);
                 DrawSync(0);
-                info = *gCellModels[99].objects;
+                info = *gCellModels[CELL_MODEL_FLIGHT].objects;
                 for (; i < info.norn; i++) {
                     SetTmdNormal(i, &gCellFaceNormals[i], &info);
                 }
                 PlaySound(17);
             }
             if (gFlightEndFramesLeft < 12) {
-                GsGetLws(&gCellModels[99].coord, &lw, &ls);
+                GsGetLws(&gCellModels[CELL_MODEL_FLIGHT].coord, &lw, &ls);
                 for (i = 0; i < 5; i++) {
                     InitChildCoordinatePair(&gFlightLines[i], &gModels[5].coord);
                     PushMatrix();
@@ -1692,9 +1677,9 @@ void StepCellFlightEnd(void)
                     }
                 }
             }
-            gCellModels[99].rot.vy += 91;
-            gCellModels[99].rot.vz += 91;
-            UpdateModelMatrix(&gCellModels[99]);
+            gCellModels[CELL_MODEL_FLIGHT].rot.vy += 91;
+            gCellModels[CELL_MODEL_FLIGHT].rot.vz += 91;
+            UpdateModelMatrix(&gCellModels[CELL_MODEL_FLIGHT]);
         }
         if (gFlightEndFramesLeft == 0) {
             gGridBusy = 0;
@@ -1707,7 +1692,7 @@ void StepCellFlightEnd(void)
         break;
     case OPEN_CLIP_REFUSE_RETURN:
         if (--gFlightEndFramesLeft == 6) {
-            GsGetLws(&gCellModels[99].coord, &lw, &ls);
+            GsGetLws(&gCellModels[CELL_MODEL_FLIGHT].coord, &lw, &ls);
             PushMatrix();
             ang.vx = 0;
             ang.vz = 0;
@@ -1740,11 +1725,11 @@ void StepCellFlightEnd(void)
         }
         if (gFlightEndFramesLeft < 6) {
             EvalBezier(3, gWeightedBezierPoints, pos, gFlightEndStep / 6.0);
-            gCellModels[99].coord.coord.t[0] = pos[0];
-            gCellModels[99].coord.coord.t[1] = pos[1];
-            gCellModels[99].coord.coord.t[2] = pos[2];
-            gCellModels[99].rot.vy = gGridHeading * 512;
-            UpdateModelMatrix(&gCellModels[99]);
+            gCellModels[CELL_MODEL_FLIGHT].coord.coord.t[0] = pos[0];
+            gCellModels[CELL_MODEL_FLIGHT].coord.coord.t[1] = pos[1];
+            gCellModels[CELL_MODEL_FLIGHT].coord.coord.t[2] = pos[2];
+            gCellModels[CELL_MODEL_FLIGHT].rot.vy = gGridHeading * 512;
+            UpdateModelMatrix(&gCellModels[CELL_MODEL_FLIGHT]);
             gFlightEndStep++;
         }
         if (gFlightEndFramesLeft == 12 || gFlightEndFramesLeft == 8) {
@@ -1771,7 +1756,7 @@ void StepCellFlightEnd(void)
             }
         }
         if (gFlightEndFramesLeft < 37) {
-            gCellModels[99].object.attribute |= 0x80000000;
+            gCellModels[CELL_MODEL_FLIGHT].object.attribute |= 0x80000000;
         }
         if (gFlightEndFramesLeft == 53 || gFlightEndFramesLeft == 49 || gFlightEndFramesLeft == 45 || gFlightEndFramesLeft == 41) {
             PlaySound(18);
