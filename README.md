@@ -1,4 +1,4 @@
-# Serial Experiments Lain
+# Lain
 
 A matching decompilation of **Serial Experiments Lain** (Pioneer LDC, 1998, PlayStation) in C and MIPS
 assembly. Both discs boot the same resident executable, built byte for byte from one source tree with Sony's
