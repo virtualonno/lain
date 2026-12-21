@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speech and the voice screen — Serial Experiments Lain</title>
+<meta name="description" content="Speech and the voice screen — Serial Experiments Lain">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Speech and the voice screen — Serial Experiments Lain">
+<meta property="og:description" content="Speech and the voice screen — Serial Experiments Lain">
+<meta property="og:image" content="../assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Speech and the voice screen — Serial Experiments Lain">
+<meta name="twitter:description" content="Speech and the voice screen — Serial Experiments Lain">
+<meta name="twitter:image" content="../assets/social-preview.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" aria-label="Table of contents">
+<div class="sidebar-head">
+<a class="brand" href="../index.html">Serial Experiments Lain</a>
+</div>
+<details class="nav-drawer" open>
+<summary class="nav-toggle">Contents</summary>
+<nav class="nav-list">
+<ul class="toc-front">
+<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
+</ul>
+<p class="toc-group-label">Reference</p>
+<ol class="toc-group">
+<li><a href="program-map.html"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
+<li><a href="formats.html"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
+<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
+</ol>
+<p class="toc-group-label">Systems</p>
+<ol class="toc-group">
+<li><a href="systems--clips.html"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
+<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
+<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
+<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
+<li><a href="systems--sound.html"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
+<li><a href="systems--speech.html" class="active" aria-current="page"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
+<li><a href="systems--frame.html"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
+<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
+<li><a href="systems--grid-menu.html"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
+<li><a href="systems--media-player.html"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
+<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
+<li><a href="systems--scenes.html"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
+<li><a href="systems--start-screen.html"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
+<li><a href="systems--system-menu.html"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
+</ol>
+<p class="toc-group-label">Appendices</p>
+<ol class="toc-group">
+<li><a href="building.html"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
+<li><a href="names.html"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
+<li><a href="assembly.html"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
+<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
+</ol>
+<div class="nav-assets">
+<p class="toc-group-label">Plates</p>
+<ul class="toc-plates">
+<li><a href="../assets/progress.png">progress.png</a></li>
+<li><a href="../assets/naming.png">naming.png</a></li>
+<li><a href="../assets/social-preview.png">social-preview.png</a></li>
+</ul>
+</div>
+</nav>
+</details>
+</aside>
+<main class="main">
+<div class="container">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Systems</span><span aria-hidden="true">/</span><span>&sect;9 Speech and the voice screen</span></nav>
+<article class="prose">
+<h1 id="speech-and-the-voice-screen">Speech and the voice screen</h1>
+<p>The game speaks the player&#39;s name. Kana entry spells the name the player chose in romaji into <code>gPlayerName</code>
+(<code>RomanizeKanaText</code>, <code>src/kana_entry.c</code>; the name is also saved on the memory card). When a voice-screen track is
+opened, <code>src/speech.c</code> turns that spelling into one stretch of 16-bit PCM by joining short recordings from
+<code>VOICE.BIN</code>, and <code>src/voice_screen.c</code> encodes it for the sound processor and plays it on voice 23 under a portrait
+whose mouth moves. It is the one sound the game builds at run time; the tracks themselves are XA audio streamed
+from the disc (<a href="systems--media-player.html">media-player.md</a>).</p>
+<h2 id="the-recordings">The recordings</h2>
+<p><code>VOICE.BIN</code> is file 7 of the disc&#39;s file table on both discs. Its 639 parts (<code>gVoiceParts</code>, <code>src/file_parts.c</code>)
+are bare sound, 16-bit signed little-endian samples, though the game knows them by names ending in <code>.WAV</code>. Three
+(parts 9 to 11) begin with a RIFF header; the code reads no header, so for those its bytes are joined in with the
+samples unless the head is cut (below). The names are a separate list, part 20 of <code>BIN.BIN</code> (file 3), packed with
+napk (<a href="formats.html">formats.md</a>) and unpacked into <code>gVoicePartNames</code>: 639 names, each line ending in carriage
+return and line feed, the name on line <code>n</code> being part <code>n</code>. A name is looked up by comparing it with each of the
+first 638 lines over the line&#39;s length (<code>strncmp</code>); a name that is on none of them gives 638, so the last part of
+the table is read in its place.</p>
+<p>The code asks for three kinds of name (the format strings are <code>gSingleKanaWavFormat</code>, <code>gSyllableWavFormat</code>,
+<code>&quot;%c_%c.WAV&quot;</code> and <code>&quot;%c_%s.WAV&quot;</code> in <code>BuildSpeechPcm</code>):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Name</th><th>Is</th></tr>
+</thead>
+<tbody>
+<tr><td>&quot;A.WAV&quot;, &quot;#.WAV&quot;</td><td>a vowel or <code>#</code> on its own</td></tr>
+<tr><td>&quot;KA.WAV&quot;, &quot;KYA.WAV&quot;</td><td>a syllable: two letters, or three when the second is Y or H</td></tr>
+<tr><td>&quot;A_SA.WAV&quot;, &quot;A_A.WAV&quot;</td><td>a join: the vowel the previous sound ended on, running into the next sound</td></tr>
+</tbody>
+</table>
+</div>
+<p>Kana entry&#39;s spelling is plain (<code>gRomajiConsonants</code> holds the letters KSTNHM, so SI, TI, TU and HU), and it never
+writes H as a second letter; the speech code accepts it all the same.</p>
+<h2 id="building-the-name">Building the name</h2>
+<p><code>BuildSpeechPcm(romaji, &amp;bytes, &amp;clips)</code> reads and unpacks the name list (drawing a loading frame while it waits,
+<code>DrawSpeechLoadingFrame</code>, except after the end roll, track 733), then walks the spelling. <code>gPreviousPhoneticSymbol</code>
+holds the vowel the last sound ended on, a backslash before the first.</p>
+<ul>
+<li>One of <code>AIUEO#</code> (<code>gSingleKanaSymbols</code>) is a single sound. After another sound the join of the previous vowel to it (previous, underscore, the sound) is tried first (<code>HasVoicePart</code>), else the sound&#39;s own recording.</li>
+<li><code>-</code> loads the join of the previous vowel to itself (&quot;A_A.WAV&quot; after an A) and leaves the previous vowel as <code>-</code>.</li>
+<li>Anything else starts a syllable of two letters, or three when the second is Y or H. Again the join from the previous vowel is tried first after another sound, else the syllable&#39;s own recording, and the syllable&#39;s last letter becomes the previous vowel.</li>
+</ul>
+<p>Each recording found is read whole into its own heap block by <code>LoadSpeechClip</code>, which records it in
+<code>sSpeechClips</code> (16 entries; <code>SpeechClip</code>) with two marks: cut the head, cut the tail. The first recording keeps its
+head. A join has both marked. A recording that is not a join keeps its head and also clears the tail mark of the
+one before it, as does the end of the name for the last recording. <code>TrimSpeechClips</code> turns the marks into lengths:
+with <code>t</code> two ninths of a recording&#39;s length, rounded up to an even number of bytes, a marked head loses <code>2t</code> bytes
+and a marked tail <code>t</code>. So the first four ninths of a join are never heard, and a recording followed by a join
+loses its last two ninths.</p>
+<p><code>JoinSpeechClips</code> copies what remains of each recording, in order, into one block (<code>gSpeechPcm</code>), freeing each
+recording&#39;s block, and <code>LimitSpeechAmplitude</code> clamps every sample to a limit that rises linearly from 5,000 at
+the first sample to 15,000 at the middle and falls back to 5,000 at the last (<code>gSpeechEnvelope</code>, three points read
+by <code>InterpolateCurve</code>). The name list is freed and the routine returns the block, its size in bytes and the number
+of recordings.</p>
+<h2 id="the-voice-screen">The voice screen</h2>
+<p>The media player hands every track from 518 on to <code>RunVoiceScreen</code> instead of playing it itself
+(<code>RunMediaPlayer</code>, <code>src/media_player.c</code>), and runs it once more as track 733 after the end roll. Its steps:</p>
+<ol>
+<li>For track 733, start the end-roll spheres (<code>InitEndRollSpheres</code>, <code>gHasEndRollSpheres</code>), stepped and drawn with the screen throughout.</li>
+<li>For tracks below 639, and for 733, build the name. The PCM is encoded to the sound processor&#39;s ADPCM in one pass (<code>EncSPU</code>, LIBPRESS), sent to sound memory (<code>SpuMalloc</code>, <code>SpuWrite</code>) and set up on voice 23 at volume 13,000 on both sides; the voice is keyed on later. <code>gSpeechFrameCount</code> is 18 frames per recording; <code>gSpeechClipCount</code>, the number of mouth cycles, at most 6. If the ADPCM block cannot be allocated or the encoder fails, the screen returns at once.</li>
+<li>Clear the display and set aside two strips of video memory (128 by 32 at 320,480 and 72 by 32 at 448,480, moved to 640,256 and 640,288), which are put back at the end.</li>
+<li>Read five images from the current disc&#39;s site file (<code>SITEA.BIN</code> or <code>SITEB.BIN</code>, file 6, the part chosen by <code>gCurrentDisc</code> from <code>timParts</code>) and load them into video memory: the portrait, 256 by 240 in 16-bit colour at 320,256, shown as the sprite <code>gTrackImage</code>, and the mouth tiles beside it at 576,256.</li>
+<li>Start reading back the CD audio as the media player does for XA, into <code>gDecodedAudio</code> (<a href="systems--media-player.html">media-player.md</a>, &quot;Reading the sound back&quot;).</li>
+<li>Read six clips from <code>LAPKS.BIN</code> into the sequence slots (<code>LoadVoiceScreenClips</code>, <code>gVoiceScreenClipParts</code>, <a href="systems--clips.html">clips.md</a>) and wait for them.</li>
+</ol>
+<p>Then each frame draws either the current clip or the portrait, and <code>StepVoiceScreen</code> advances its state
+(<code>gVoiceScreenState</code>, <code>enum VoiceScreenState</code>):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>State</th><th class="align-right">Value</th><th>Does</th><th>Then</th></tr>
+</thead>
+<tbody>
+<tr><td><code>VOICE_FIRST_CLIP</code></td><td class="align-right">0</td><td>play the first clip (<code>PlayFirstVoiceScreenClip</code>, slot 0)</td><td><code>VOICE_SPEAK_BEFORE</code> for tracks below 639, else <code>VOICE_PLAY_TRACK</code></td></tr>
+<tr><td><code>VOICE_SPEAK_BEFORE</code></td><td class="align-right">1</td><td>speak the name</td><td><code>VOICE_PLAY_TRACK</code></td></tr>
+<tr><td><code>VOICE_PLAY_TRACK</code></td><td class="align-right">2</td><td>play the track&#39;s XA audio until it ends (<code>IsTrackDone</code>)</td><td><code>VOICE_SPEAK_AFTER</code> for track 733, else <code>VOICE_LAST_CLIP</code></td></tr>
+<tr><td><code>VOICE_SPEAK_AFTER</code></td><td class="align-right">3</td><td>speak the name (track 733 only)</td><td><code>VOICE_LAST_CLIP</code></td></tr>
+<tr><td><code>VOICE_LAST_CLIP</code></td><td class="align-right">4</td><td>play the last clip (<code>PlayLastVoiceScreenClip</code>, slot 5); for 733, track 734&#39;s XA plays with it</td><td><code>VOICE_DONE</code> (5)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Only slots 0 and 5 are played; the four clips read into slots 1 to 4 are freed unseen when the last clip starts.
+Track 733 reaches <code>VOICE_SPEAK_AFTER</code> without passing through <code>VOICE_SPEAK_BEFORE</code>, so after the end roll the name is
+spoken once, after the XA track. Tracks from 639 on (other than 733) speak no name at all.</p>
+<p>Speaking keys voice 23 on with its pitch raised to 0x85F (0x1000 plays at 44.1 kHz) and runs for
+<code>gSpeechFrameCount</code> frames; in <code>VOICE_SPEAK_BEFORE</code> each frame also ends with <code>VSync(2)</code>. Then the voice is keyed off
+and its sound memory freed.</p>
+<h2 id="the-mouth">The mouth</h2>
+<p>The mouth is drawn by copying tiles inside video memory (<code>MoveImage</code>) onto the portrait, around 442,411. There are
+three tiles (<code>tileX</code>, <code>tileSize</code>, <code>tileDest</code> in <code>StepVoiceScreen</code>), and a 22 by 16 patch is copied over the mouth
+first each frame. While the name is spoken the mouth steps through <code>gSpeechTileSequence</code> (seven steps) once per
+recording, for at most six recordings, then stays on tile 0. While the XA track plays it steps through the first
+nine entries of <code>gTrackTileSequence</code>, but only while the track is loud: <code>GetCdPeakLevel</code> (the loudest of the first
+206 samples in one half of the read-back CD audio, divided by 4,681, so 0 to 7) is read at the start of each cycle,
+and a level of 0 holds tile 0 and reads the level again the next frame.</p>
+<h2 id="leaving">Leaving</h2>
+<p>After the last state, track 733 lets the spheres collapse (<code>StepEndRollSpheresCollapse</code>) until they are done. The
+sound processor&#39;s interrupt and transfer callbacks are cleared, the CD audio buffer freed and the speech&#39;s sound
+memory freed (<code>SpuFree(gSpeechSpuAddr)</code>), the two strips of video memory put back, and the alternate loading image
+loaded. That block was already freed when the name finished, so a spoken name&#39;s sound memory is freed twice; for
+tracks that speak no name the call frees whatever address the last spoken name left in <code>gSpeechSpuAddr</code>.</p>
+<h2 id="unused">Unused</h2>
+<p><code>src/speech.c</code> also has <code>FindVoicePart</code>, <code>LoadVoicePartNames</code> and <code>ReadVoicePart</code>, a name lookup, the list&#39;s load
+and a lookup-and-read, which nothing calls; <code>BuildSpeechPcm</code> does the same work inline. <code>src/voice_screen.c</code> has
+<code>KeyOnVoice</code> and <code>KeyOffVoice</code>, declared in its header, which key a voice on at a pitch rising with its number, and
+off; nothing calls them either. <code>src/media_player.c</code>&#39;s <code>GetCdPeakLevel5</code>, the peak scaled to 0 to 5, is not called.</p>
+</article>
+<nav class="pager" aria-label="Chapter navigation">
+<a class="pager-link pager-prev" href="systems--sound.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; <span class="pager-sec">&sect;8</span> Sound</span></a>
+<a class="pager-link pager-next" href="systems--frame.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;10</span> The frame &rarr;</span></a>
+</nav>
+</div>
+</main>
+</div>
+</body>
+</html>

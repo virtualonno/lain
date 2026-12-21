@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program map — Serial Experiments Lain</title>
+<meta name="description" content="Program map — Serial Experiments Lain">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Program map — Serial Experiments Lain">
+<meta property="og:description" content="Program map — Serial Experiments Lain">
+<meta property="og:image" content="../assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Program map — Serial Experiments Lain">
+<meta name="twitter:description" content="Program map — Serial Experiments Lain">
+<meta name="twitter:image" content="../assets/social-preview.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" aria-label="Table of contents">
+<div class="sidebar-head">
+<a class="brand" href="../index.html">Serial Experiments Lain</a>
+</div>
+<details class="nav-drawer" open>
+<summary class="nav-toggle">Contents</summary>
+<nav class="nav-list">
+<ul class="toc-front">
+<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
+</ul>
+<p class="toc-group-label">Reference</p>
+<ol class="toc-group">
+<li><a href="program-map.html" class="active" aria-current="page"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
+<li><a href="formats.html"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
+<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
+</ol>
+<p class="toc-group-label">Systems</p>
+<ol class="toc-group">
+<li><a href="systems--clips.html"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
+<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
+<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
+<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
+<li><a href="systems--sound.html"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
+<li><a href="systems--speech.html"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
+<li><a href="systems--frame.html"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
+<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
+<li><a href="systems--grid-menu.html"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
+<li><a href="systems--media-player.html"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
+<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
+<li><a href="systems--scenes.html"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
+<li><a href="systems--start-screen.html"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
+<li><a href="systems--system-menu.html"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
+</ol>
+<p class="toc-group-label">Appendices</p>
+<ol class="toc-group">
+<li><a href="building.html"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
+<li><a href="names.html"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
+<li><a href="assembly.html"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
+<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
+</ol>
+<div class="nav-assets">
+<p class="toc-group-label">Plates</p>
+<ul class="toc-plates">
+<li><a href="../assets/progress.png">progress.png</a></li>
+<li><a href="../assets/naming.png">naming.png</a></li>
+<li><a href="../assets/social-preview.png">social-preview.png</a></li>
+</ul>
+</div>
+</nav>
+</details>
+</aside>
+<main class="main">
+<div class="container">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Reference</span><span aria-hidden="true">/</span><span>&sect;1 Program map</span></nav>
+<article class="prose">
+<h1 id="program-map">Program map</h1>
+<p>Serial Experiments Lain is one PlayStation executable, the same on both discs (<code>SLPS_016.03</code> on disc 1,
+<code>SLPS_016.04</code> on disc 2), that stays resident for the whole game: no code is loaded later, and every other file
+on the discs is data (<a href="formats.html">formats.md</a>). The player enters a name or loads a save, then moves through
+the grid: a cylinder of levels whose cells hold nodes, most of them a movie or an XA track for the media player
+or the voice screen, the rest an upgrade, a gate or a P2 screen. Disc 1 holds Site A and disc 2 Site B, and the program asks for the
+other disc when the player changes Site. Routine and global names are the source&#39;s; a unit is a file of <code>src/</code>.</p>
+<h2 id="systems">Systems</h2>
+<p>Each document under <code>systems/</code> says how one part of the program works and which routines and records to read.</p>
+<p>The engine:</p>
+<ul>
+<li><a href="systems--frame.html">The frame</a>: boot, the outer loop between the start screen and the grid, how a frame is begun and shown, timing, the vertical-blank handler, the heap, the controllers and the pad event.</li>
+<li><a href="systems--graphics.html">Graphics</a>: the display buffers, ordering tables and packet areas, the model record, image upload and palette fades, the views and lights, text drawn into video memory, the video-memory dump.</li>
+<li><a href="systems--files.html">Files and the discs</a>: the file tables of the two discs, telling them apart and asking for the other, the read queue and its callbacks, archive parts, napk unpacking, the loading sequence, the P2 screen.</li>
+<li><a href="systems--sound.html">Sound</a>: the <code>SND.BIN</code> bank and its two sequences through LIBSND, sound effects, the grid and About music.</li>
+<li><a href="systems--speech.html">Speech</a>: the <code>VOICE.BIN</code> syllable archive, building and speaking the player&#39;s name, the voice screen.</li>
+<li><a href="systems--media-player.html">The media player</a>: a media node&#39;s tracks, the player screen and its Play/Exit cube, XA streaming, movies through the MDEC, idle media, the end roll.</li>
+<li><a href="systems--clips.html">Clips</a>: the <code>LAPKS.BIN</code> clips, their NITR-BS frames and masks and the decoder, the idle and sequence slots, which clip plays when.</li>
+</ul>
+<p>The game:</p>
+<ul>
+<li><a href="systems--grid.html">The grid</a>: the Site&#39;s 3D scene: cells on the cylinder, the camera, levels and travel, the ring, bands, level labels and effects, and how a frame of the grid is built and drawn.</li>
+<li><a href="systems--grid-menu.html">The grid menu</a>: <code>RunGridMenu</code>&#39;s states: input, the cursor, turning, tilting, moving between levels, Jump To, opening a node and what follows, the idle clips.</li>
+<li><a href="systems--nodes.html">Nodes</a>: the node table field by field, placement on the grid, visibility and unlocking, the kinds of node and what each opens, the progress counters.</li>
+<li><a href="systems--start-screen.html">The start screen</a>: a new game or a save, its fading lines, and the kana name entry that spells the player&#39;s name.</li>
+<li><a href="systems--system-menu.html">The system menu</a>: the tile menu the grid opens (Load, About, Change, Save, Exit), its prompt, the message window, the save and load steps.</li>
+<li><a href="systems--memory-card.html">The memory card</a>: the card calls, the save file, what is saved and how it is checked.</li>
+<li><a href="systems--scenes.html">The screens the grid runs</a>: About, the upgrade screen, the gate screen, the end roll&#39;s spheres, the continue prompt.</li>
+</ul>
+<h2 id="end-to-end-node-to-screen-trace">End-to-end node-to-screen trace</h2>
+<p>The grid is data driven by cooperating state machines rather than a script interpreter. On a new game,
+<code>BuildNodeGrid</code> (<code>src/grid_nodes.c</code>) maps each visible <code>Node</code> in <code>gNodes</code> into its <code>GridCell</code>. For example,
+<code>gNodes[57]</code> (<code>Cou001</code>, <code>src/nodes.c</code>) carries <code>gridPos = 0x005e</code>: bit 15 is <code>0</code> (Site A), <code>0x005e &amp; 7 = 6</code>
+(column 6), and <code>0x005e &gt;&gt; 3 = 11</code> in 1-based on-disc row encoding (<code>0</code> marks an off-grid node); <code>BuildNodeGrid</code>
+decrements that 1-based row (<code>row--</code>) to 0-based row <code>10</code>, placing <code>Cou001</code> at level <code>10 / 3 = 3</code>, cell
+<code>6 + 8 × (10 mod 3) = 14</code> (<code>gGridCells[3][14]</code>), paired with its kind&#39;s 3D cell model in <code>src/grid_scene.c</code>. When
+the player confirms the cell under the cursor in <code>RunGridMenu</code> (<code>src/grid_menu.c</code>), the menu queues a <code>LAPKS.BIN</code>
+opening clip (<code>src/lapks_player.c</code>, <code>src/clip.c</code>) and hands <code>SCENE_CMD_CELL_FLIGHT</code> to <code>UpdateGridScene</code>
+(<code>src/grid_scene.c</code>). Once the flight finishes, <code>RunGridMenu</code> dispatches the node&#39;s <code>track</code> to <code>RunMediaPlayer</code>
+(<code>src/media_player.c</code>), which follows one of two media clocks: streamed <code>.STR</code> movies unpack NITR-BS frames from
+the 32-sector <code>StSetRing</code> buffer through the MDEC slice callback into VRAM (<code>DecodeNextMovieFrame</code> /
+<code>LoadDecodedSlice</code>), whereas XA tracks (<code>gTrackXaFile != 0</code>, such as <code>Cou001</code> on <code>XA/LAIN01.XA</code>) configure
+<code>CdlSetfilter</code> / <code>CdlReadS</code> and advance sector progress from <code>PollXaPlayback</code> inside the vertical-blank handler
+(<code>HandleVSync</code>, <code>src/main.c</code>). Both paths converge on <code>MEDIA_RESULT_COMPLETE</code>, returning to <code>RunGridMenu</code> to set
+<code>NODE_FLAG_OPENED</code> via <code>MarkNodeOpened</code>, unlock any child nodes naming it in <code>unlockedBy</code> (such as <code>Cou002</code> and
+<code>Dia001</code> for <code>Cou001</code>), and rebuild the cell with its opened model.</p>
+<div class="mermaid">flowchart TD
+    TABLE[&quot;gNodes[716] (src/nodes.c) — e.g. gNodes[57] Cou001: gridPos 0x005e (Site A, col 6, 1-based row 11), track 57&quot;]
+    BUILD[&quot;BuildNodeGrid (src/grid_nodes.c): row 11 → row-- (0-based row 10) → level 10/3 = 3, cell 6 + 8*(10 mod 3) = 14&quot;]
+    CYL[&quot;3D Cylinder Grid gGridCells[23][24] (Site A: 22 levels / Site B: 13 levels; 3 rows × 8 cols per level) — UpdateGridScene (src/grid_scene.c) binds gLabCellTmd (+8 if opened)&quot;]
+    MENU[&quot;RunGridMenu (src/grid_menu.c): Circle confirms cell → PickCursorClipSet → LAPKS.BIN opening clip (src/lapks_player.c, src/clip.c) + SCENE_CMD_CELL_FLIGHT&quot;]
+    DISP{&quot;RunMediaPlayer (src/media_player.c): track ≥ 518?&quot;}
+    VOICE[&quot;RunVoiceScreen (src/voice_screen.c): VOICE.BIN name speech (below 639) + XA track&quot;]
+    XA_OR_STR{&quot;gTrackXaFile != 0?&quot;}
+    STR[&quot;Movie (.STR): 32-sector StSetRing → NITR-BS → MDEC LoadDecodedSlice → VRAM&quot;]
+    XA[&quot;XA Audio (e.g. Cou001 on XA/LAIN01.XA): CdlSetfilter + CdlReadS → HandleVSync / PollXaPlayback + SPU IRQ level meter&quot;]
+    DONE[&quot;MEDIA_RESULT_COMPLETE → MarkNodeOpened sets NODE_FLAG_OPENED (bit 26), reveals unlockedBy children (Cou002, Dia001), rebuilds cell with opened model (+8)&quot;]
+
+    TABLE --&gt; BUILD --&gt; CYL --&gt; MENU --&gt; DISP
+    DISP --&gt;|&quot;Yes (518..698)&quot;| VOICE --&gt; DONE
+    DISP --&gt;|&quot;No (0..517)&quot;| XA_OR_STR
+    XA_OR_STR --&gt;|&quot;No (0..56)&quot;| STR --&gt; DONE
+    XA_OR_STR --&gt;|&quot;Yes (57..517)&quot;| XA --&gt; DONE</div>
+<h2 id="where-to-find-things">Where to find things</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>To find</th><th>Look at</th></tr>
+</thead>
+<tbody>
+<tr><td>Boot and the outer loop</td><td><code>main</code> (<code>src/main.c</code>)</td></tr>
+<tr><td>A frame&#39;s beginning and end</td><td><code>BeginFrame</code>, <code>EndFrame</code> (<code>src/graphics.c</code>)</td></tr>
+<tr><td>Controller input</td><td><code>ReadPadEvent</code> and <code>gPadEvent</code> (<code>src/pad.c</code>), the codes in <code>include/pad.h</code></td></tr>
+<tr><td>The grid menu, one state a frame</td><td><code>RunGridMenu</code> and <code>gGridMenuState</code> (<code>src/grid_menu.c</code>)</td></tr>
+<tr><td>The grid&#39;s 3D scene</td><td><code>UpdateGridScene</code> (<code>src/grid_scene.c</code>), its effects in <code>src/grid_effects.c</code></td></tr>
+<tr><td>The nodes</td><td><code>gNodes</code> (<code>src/nodes.c</code>, <code>Node</code> in <code>include/nodes.h</code>); placement in <code>src/grid_nodes.c</code></td></tr>
+<tr><td>Which disc the game wants, and asking for it</td><td><code>gCurrentDisc</code>; <code>EnsureSiteDisc</code> (<code>src/disc_change.c</code>)</td></tr>
+<tr><td>Reading from the disc</td><td><code>RequestFilePartRead</code> and <code>PollCdRequest</code> (<code>src/cd.c</code>), the part tables in <code>src/file_parts.c</code></td></tr>
+<tr><td>Memory</td><td><code>AllocHeapBlock</code> and <code>FreeHeapBlock</code> (<code>src/heap.c</code>)</td></tr>
+<tr><td>Playing a media node</td><td><code>RunMediaPlayer</code> (<code>src/media_player.c</code>)</td></tr>
+<tr><td>The clips on the grid</td><td><code>src/lapks_player.c</code> (slots and reads), <code>src/clip.c</code> (decoding)</td></tr>
+<tr><td>The player&#39;s name and its speech</td><td><code>gPlayerName</code> (<code>src/kana_entry.c</code>); <code>src/speech.c</code>, <code>src/voice_screen.c</code></td></tr>
+<tr><td>Saving and loading</td><td><code>PackCardSaveBlock</code>, <code>UnpackCardSaveBlock</code> (<code>src/memcard.c</code>); the steps in <code>src/system_menu.c</code></td></tr>
+<tr><td>Text on screen</td><td><code>UploadTextToVram</code> (<code>src/text.c</code>); node titles and words in <code>src/string_tables.c</code></td></tr>
+<tr><td>Music and sound effects</td><td><code>src/sound.c</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="layout-in-memory">Layout in memory</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th></th><th>Address</th></tr>
+</thead>
+<tbody>
+<tr><td>Loaded at</td><td>0x80010000</td></tr>
+<tr><td>Code (<code>.text</code>)</td><td>0x80013074 to 0x80070F4C</td></tr>
+<tr><td>Sony&#39;s library code begins</td><td>0x8003E864</td></tr>
+<tr><td>Entry point (the startup)</td><td>0x8001307C</td></tr>
+<tr><td>Global pointer (<code>$gp</code>): small data begins</td><td>0x800A5EE4</td></tr>
+<tr><td>Uninitialized data</td><td>0x800A67D8 to 0x801FD498</td></tr>
+</tbody>
+</table>
+</div>
+<p>The executable loads at 0x80010000: read-only data first, then the startup (<code>2MBYTE.OBJ</code>, which clears the
+uninitialised data, sets up the stack and calls <code>main</code>), the game&#39;s code from 0x80013138 to 0x8003E864, and
+Sony&#39;s library code after it. The game reads every file into heap blocks or its own static buffers; the heap is
+one 868,352-byte array, <code>sHeapArea</code> (<a href="systems--frame.html#the-heap">frame.md</a>).</p>
+<h2 id="the-source-by-subsystem">The source by subsystem</h2>
+<p>The units are linked in the order <code>config/lain/SLPS.LNK</code> lists them, which reproduces the original&#39;s layout:
+<code>main.c</code> first and <code>loading.c</code> last, with Sony&#39;s libraries after them.</p>
+<h3 id="boot-and-the-frame">Boot and the frame</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>main.c</code></td><td><code>main</code>, the vertical-blank handler <code>HandleVSync</code>, and three boot helpers nothing calls</td></tr>
+<tr><td><code>heap.c</code></td><td>The game&#39;s heap: first-fit blocks behind tagged headers</td></tr>
+<tr><td><code>host_log.c</code></td><td>The host log&#39;s routines, all empty</td></tr>
+<tr><td><code>pad.c</code></td><td>LIBPAD&#39;s set-up and the per-frame read of the first controller into one pad event</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="graphics-and-text">Graphics and text</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>graphics.c</code></td><td>The display, the ordering tables and packet areas, a frame&#39;s start and end, the <code>Model</code> pools and helpers, TIM upload, views, lights, palette fades, Bezier curves, morphs; the grid&#39;s fixed views, paths and model tables</td></tr>
+<tr><td><code>text.c</code></td><td>The two font faces, text written into video memory, the cursor&#39;s caption</td></tr>
+<tr><td><code>string_tables.c</code></td><td>The titles and words that nodes index</td></tr>
+<tr><td><code>vram_dump.c</code></td><td>Writing a rectangle of video memory to the development host as a TIM; nothing calls it</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="files-and-the-discs">Files and the discs</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cd.c</code></td><td>The 24-slot read queue and its LIBCD callbacks</td></tr>
+<tr><td><code>file_parts.c</code></td><td>The part tables of <code>LAPKS.BIN</code>, <code>BIN.BIN</code>, <code>SND.BIN</code>, <code>VOICE.BIN</code>, <code>SITEA.BIN</code> and <code>SITEB.BIN</code></td></tr>
+<tr><td><code>napk.c</code></td><td>Unpacking napk data</td></tr>
+<tr><td><code>disc_id.c</code></td><td>Watching the drive&#39;s lid and telling the discs apart by <code>LAIN_1.INF</code> and <code>LAIN_2.INF</code></td></tr>
+<tr><td><code>disc_change.c</code></td><td>The disc-change screen and the switch of the file table</td></tr>
+<tr><td><code>loading.c</code></td><td>The shared images&#39; loading sequence, the loading animation, the P2 screen</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="the-grid">The grid</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>grid_menu.c</code></td><td><code>RunGridMenu</code>&#39;s 30 states: input, the cursor, Jump To, opening each kind of node; the progress counters</td></tr>
+<tr><td><code>grid_scene.c</code></td><td>The 3D cylinder of levels: building its cells, the camera paths, the cursor highlight, cells in flight</td></tr>
+<tr><td><code>grid_effects.c</code></td><td>The ring and its burst, the orbiting quad, the horizon and its streaks</td></tr>
+<tr><td><code>grid_nodes.c</code></td><td>Placing the 716 nodes on the levels, their opened flags, nodes that share a word</td></tr>
+<tr><td><code>nodes.c</code></td><td>The node table <code>gNodes</code>, and the grid&#39;s heading table</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="media-sound-and-speech">Media, sound and speech</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>media_player.c</code></td><td>The media player: movies and XA tracks, the word ring, track images, the end roll; the disc file tables</td></tr>
+<tr><td><code>media_cube.c</code></td><td>The media player&#39;s Play/Exit cube</td></tr>
+<tr><td><code>clip.c</code></td><td>Decoding a <code>LAPKS.BIN</code> clip&#39;s frames through the MDEC, with their masks; the vertical-blank count</td></tr>
+<tr><td><code>lapks_player.c</code></td><td>The clip slots and their reads, and the heap&#39;s area</td></tr>
+<tr><td><code>sound.c</code></td><td>LIBSND: the bank, the two sequences, sound effects and music</td></tr>
+<tr><td><code>speech.c</code></td><td>Joining <code>VOICE.BIN</code> syllables into the player&#39;s spoken name</td></tr>
+<tr><td><code>voice_screen.c</code></td><td>The voice screen: the spoken name, the XA track and the track image&#39;s tiles</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="menus-and-screens">Menus and screens</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>kana_entry.c</code></td><td>The start screen and the kana name entry</td></tr>
+<tr><td><code>line_effect.c</code></td><td>The start screen&#39;s sixteen fading lines</td></tr>
+<tr><td><code>system_menu.c</code></td><td>The system menu, its prompt and message window, the save and load steps, the sprite-quad sorters other screens use</td></tr>
+<tr><td><code>memcard.c</code></td><td>The memory card calls, packing and unpacking the save; the gate screen</td></tr>
+<tr><td><code>about.c</code></td><td>The About screen, and loaders of <code>BIN.BIN</code> images other units use</td></tr>
+<tr><td><code>upgrade.c</code></td><td>The upgrade screen</td></tr>
+<tr><td><code>continue_prompt.c</code></td><td>The prompt after the end roll</td></tr>
+<tr><td><code>special_scenes.c</code></td><td>The spheres after the end roll and the gate scene</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="data">Data</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>tim_data.s</code>, <code>tim_data_3.s</code> to <code>tim_data_6.s</code></td><td>TIM images linked into the executable: the horizon, the ring, level labels and digits, cell icons, the cursor highlight, the cube&#39;s pieces, the gate&#39;s slabs and backdrop</td></tr>
+<tr><td><code>band_tmd.c</code>, <code>level_label_tmd.s</code>, <code>ring_tmd.c</code>, <code>vertical_bars.c</code>, <code>media_cube_tmd.c</code>, <code>tmd_data_5.c</code></td><td>TMD models linked into the executable: bands, level labels, the ring, the background bars, the cube&#39;s pieces, the cells and their pieces, the spheres, the gate scene&#39;s slabs</td></tr>
+<tr><td><code>kana_data.s</code></td><td>The kana-to-romaji tables</td></tr>
+</tbody>
+</table>
+</div>
+<p>Sony&#39;s Runtime Library is under <code>src/lib/</code>, one directory per library (<a href="building.html">building.md</a>).</p>
+<h2 id="game-terms">Game terms</h2>
+<p>The program&#39;s own words, used across the source and these documents:</p>
+<ul>
+<li><strong>Site:</strong> one disc&#39;s grid, Site A on disc 1 and Site B on disc 2 (<code>gCurrentDisc</code> 0 or 1).</li>
+<li><strong>Level:</strong> one layer of a Site, three rows of eight cells; Site A has 22, Site B 13 (<code>GetGridLevelCount</code>).</li>
+<li><strong>Node:</strong> one entry of <code>gNodes[716]</code>, placed on a cell, opened from the grid, its state saved.</li>
+<li><strong>Gate:</strong> one of the four kind-8 nodes; opening all four permits a Site change.</li>
+<li><strong>Clip:</strong> a short masked animation from <code>LAPKS.BIN</code>, decoded by <code>src/clip.c</code>. A <strong>movie</strong> is a streamed <code>.STR</code> file from <code>MOVIE/</code> or <code>MOVIE2/</code>.</li>
+<li><strong>Media player:</strong> the screen that plays a media node&#39;s movie or XA track.</li>
+<li><strong>Pad event:</strong> the one code <code>ReadPadEvent</code> leaves in <code>gPadEvent</code> each frame.</li>
+<li><strong>Music:</strong> one of the two LIBSND sequences in <code>SND.BIN</code>.</li>
+</ul>
+</article>
+<nav class="pager" aria-label="Chapter navigation">
+<a class="pager-link pager-prev" href="../index.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; Overview</span></a>
+<a class="pager-link pager-next" href="formats.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;2</span> The discs and their formats &rarr;</span></a>
+</nav>
+</div>
+</main>
+</div>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({ startOnLoad: true, theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'neutral' });
+</script>
+</body>
+</html>

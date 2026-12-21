@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The start screen and the name entry — Serial Experiments Lain</title>
+<meta name="description" content="The start screen and the name entry — Serial Experiments Lain">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The start screen and the name entry — Serial Experiments Lain">
+<meta property="og:description" content="The start screen and the name entry — Serial Experiments Lain">
+<meta property="og:image" content="../assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The start screen and the name entry — Serial Experiments Lain">
+<meta name="twitter:description" content="The start screen and the name entry — Serial Experiments Lain">
+<meta name="twitter:image" content="../assets/social-preview.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" aria-label="Table of contents">
+<div class="sidebar-head">
+<a class="brand" href="../index.html">Serial Experiments Lain</a>
+</div>
+<details class="nav-drawer" open>
+<summary class="nav-toggle">Contents</summary>
+<nav class="nav-list">
+<ul class="toc-front">
+<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
+</ul>
+<p class="toc-group-label">Reference</p>
+<ol class="toc-group">
+<li><a href="program-map.html"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
+<li><a href="formats.html"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
+<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
+</ol>
+<p class="toc-group-label">Systems</p>
+<ol class="toc-group">
+<li><a href="systems--clips.html"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
+<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
+<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
+<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
+<li><a href="systems--sound.html"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
+<li><a href="systems--speech.html"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
+<li><a href="systems--frame.html"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
+<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
+<li><a href="systems--grid-menu.html"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
+<li><a href="systems--media-player.html"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
+<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
+<li><a href="systems--scenes.html"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
+<li><a href="systems--start-screen.html" class="active" aria-current="page"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
+<li><a href="systems--system-menu.html"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
+</ol>
+<p class="toc-group-label">Appendices</p>
+<ol class="toc-group">
+<li><a href="building.html"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
+<li><a href="names.html"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
+<li><a href="assembly.html"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
+<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
+</ol>
+<div class="nav-assets">
+<p class="toc-group-label">Plates</p>
+<ul class="toc-plates">
+<li><a href="../assets/progress.png">progress.png</a></li>
+<li><a href="../assets/naming.png">naming.png</a></li>
+<li><a href="../assets/social-preview.png">social-preview.png</a></li>
+</ul>
+</div>
+</nav>
+</details>
+</aside>
+<main class="main">
+<div class="container">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Systems</span><span aria-hidden="true">/</span><span>&sect;16 The start screen and the name entry</span></nav>
+<article class="prose">
+<h1 id="the-start-screen-and-the-name-entry">The start screen and the name entry</h1>
+<p><code>main</code> runs the start screen (<code>RunStartScreen</code>) before the grid, at boot and again whenever the grid ends without
+going on. It offers two choices: the first opens the kana name entry (<code>RunNameEntry</code>) and starts a new game with the
+name spelled there, the second loads a save from the memory card. Both are in <code>src/kana_entry.c</code>, with the screen&#39;s
+records in <code>include/kana_entry.h</code> and the romaji tables in <code>src/kana_data.s</code>; the sixteen fading lines behind the
+start screen are <code>src/line_effect.c</code>.</p>
+<h2 id="the-start-screen">The start screen</h2>
+<p><code>RunStartScreen</code> keeps the 256 by 32 area of VRAM at (320, 480) aside while it runs and puts it back when it ends.
+It first calls <code>StepTimLoadSequence(0)</code> (<code>src/loading.c</code>) until it finishes, which uploads the screen&#39;s pictures
+from <code>BIN.BIN</code> and keeps part 14 in memory as <code>gStripTim</code>. Its sprites are built from <code>gStartScreenSprites</code>. The
+screen is a state machine in one loop, a frame per pass (<code>enum StartScreenState</code>):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>State</th><th class="align-right">Value</th><th>What happens</th></tr>
+</thead>
+<tbody>
+<tr><td><code>START_OPENING</code></td><td class="align-right">0</td><td>the opening: the line trails, its pictures and a spinning quad, no input</td></tr>
+<tr><td><code>START_SHOW_CHOICES</code></td><td class="align-right">1</td><td>33 frames: the opening fades and the two choices appear</td></tr>
+<tr><td><code>START_CHOOSE</code></td><td class="align-right">2</td><td>the choice: up for the first, down for the second, circle to take it</td></tr>
+<tr><td><code>START_LOAD_OPEN</code></td><td class="align-right">3</td><td>33 frames out into the load confirmation</td></tr>
+<tr><td><code>START_LOAD_CONFIRM</code></td><td class="align-right">4</td><td>&quot;Are you sure?&quot; prompt for Load</td></tr>
+<tr><td><code>START_LOAD</code></td><td class="align-right">5</td><td>the memory card load (<code>enum MemCardLoadStep</code>)</td></tr>
+<tr><td><code>START_LOAD_CLOSE</code></td><td class="align-right">9</td><td>33 frames back to <code>START_CHOOSE</code> on No or a failed load</td></tr>
+<tr><td><code>START_NAME_ENTRY_OPEN</code></td><td class="align-right">10</td><td>33 frames out into the name entry</td></tr>
+<tr><td><code>START_NAME_ENTRY</code></td><td class="align-right">11</td><td>runs <code>RunNameEntry()</code></td></tr>
+<tr><td><code>START_NAME_ENTRY_CLOSE</code></td><td class="align-right">12</td><td>33 frames back to <code>START_CHOOSE</code> if the name entry was left empty</td></tr>
+</tbody>
+</table>
+</div>
+<p>In <code>START_OPENING</code>, the picture at (192, 205) keeps its first image (<code>OPENING_FLASH_BASE</code> (0) in <code>enum OpeningFlash</code>),
+and at moments chosen at random, 10 to 49 frames apart, one of two sequences of other images (<code>OPENING_FLASH_SEQ_A</code>
+(1) or <code>OPENING_FLASH_SEQ_B</code> (2)) replaces it for a single frame; when either sequence has flashed five times the
+screen goes on. From <code>START_SHOW_CHOICES</code> two semi-transparent strips stand slanted across the screen
+(<code>ScrollStripQuads</code>), showing <code>gStripTim</code> scrolling up through VRAM at (448, 256), two lines a frame.</p>
+<p>The question of the second choice uses the system menu&#39;s texts and panel, uploaded again to the same place in VRAM
+(<a href="systems--system-menu.html">system-menu.md</a>), but its answer starts on Yes. Left chooses Yes, right No, circle answers (sound
+26 for Yes, 27 for No). Yes runs the card steps of a load (<a href="systems--memory-card.html">memory-card.md</a>), showing their messages
+with <code>DrawMessageWindow</code>; a failure shows its message for 60 frames (a refused save for 30) and returns to the
+choice. A save that loads
+shows the loaded message for 30 frames and ends the start screen: <code>main</code> goes into the grid where the save left it.</p>
+<p>The name entry ends the start screen when it returns with a name; left empty, it returns to the choice.</p>
+<h2 id="the-line-trails">The line trails</h2>
+<p><code>InitLineTrails</code> sets up sixteen trails, each a point that loops out from an origin near (160, 100) and back. A
+loop is the curve origin + t²(1 − t)·c0 + t(1 − t)²·c1 for t from 0 to 1 in 256 steps (<code>AdvanceTrailPoint</code>), with the
+two control points <code>sTrailControl</code> drawn at random for each loop (<code>SeedTrailCurve</code>) and the first one mirrored
+on every other loop. <code>StepLineTrails</code> advances every trail four steps a frame, so a loop takes 64 frames, the
+trails&#39; phases a sixteenth of a loop apart. Each trail keeps its last 256 points in a ring and draws the latest
+128 as Gouraud lines (<code>DrawLineTrail</code>), blue fading to black along the trail. Only the start screen uses them.</p>
+<h2 id="the-name-entry">The name entry</h2>
+<p><code>RunNameEntry</code> keeps the entry&#39;s state, a <code>KanaEntry</code>, on its stack: <code>InitKanaEntry</code> sets it up, <code>RunKanaEntryMenu</code>
+runs it until it returns, and <code>RomanizeKanaText</code> writes the result into <code>gPlayerName</code> whichever way it ended.</p>
+<h3 id="the-chart">The chart</h3>
+<p>The kana chart has 13 rows of up to five kana, the cursor at <code>row</code> and <code>col</code>. Row and column decide a kana&#39;s code,
+which is what <code>text</code> holds:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Row</th><th>Kana</th><th>Columns</th><th>Codes</th></tr>
+</thead>
+<tbody>
+<tr><td>0 to 6</td><td>あ, か, さ, た, な, は and ま rows</td><td>all five</td><td>row × 5 + column, 0 to 34</td></tr>
+<tr><td>7</td><td>や ゆ よ</td><td>0, 2, 4</td><td>35 to 37</td></tr>
+<tr><td>8</td><td>ら row</td><td>all five</td><td>38 to 42</td></tr>
+<tr><td>9</td><td>わ and ん</td><td>0 and 4</td><td>43, 44</td></tr>
+<tr><td>10</td><td>the small vowels</td><td>all five</td><td>75 to 79</td></tr>
+<tr><td>11</td><td>the small ゃ ゅ ょ</td><td>0, 2, 4</td><td>46 to 48</td></tr>
+<tr><td>12</td><td>four signs</td><td>0, 2, 3, 4</td><td>see below</td></tr>
+</tbody>
+</table>
+</div>
+<p>On screen the rows run from right to left, as in a printed kana chart, and the five kana of a row from top to bottom;
+so up and down move between the kana of a row, left goes to the next row and right to the one before, and the
+diagonals do both. The moves skip the columns rows 7, 9, 11 and 12 lack (<code>IncrementKanaRow</code> and the moves in
+<code>RunKanaEntryMenu</code>).</p>
+<p><code>DrawKanaChart</code> draws a nine by nine window of the chart around the cursor, the cursor in the window&#39;s fourth row
+and fifth column. The cells are quadrilaterals between the points of a 10 by 10 lattice of screen positions
+(<code>gKanaGridX</code>, <code>gKanaGridY</code>), which curves the chart across the screen, and they dim with distance from the cursor
+(<code>gKanaCellShades</code>). The cursor&#39;s kana is drawn in a larger fixed quadrilateral, the highlight; the cell above it is
+not drawn. The chart&#39;s picture is three texture pages, 5, 6 and 7, five rows to a page, each row a column 48 texels
+wide with its kana 32 texels apart.</p>
+<h3 id="entering-kana">Entering kana</h3>
+<p>Circle adds the kana under the cursor (<code>ApplySelectedKana</code>, sound 0); cross removes the last one (sound 27), or,
+with none entered, leaves the entry; Start, with at least one entered, plays sound 30 and accepts the name. At most
+eight kana are taken. <code>ApplySelectedKana</code> refuses what cannot stand where it would go:</p>
+<ul>
+<li>ん, the small kana and the signs of row 12 cannot come first.</li>
+<li>A small vowel follows only ふ (any of the five), で (only ぃ) and ど (only ぅ).</li>
+<li>A small ゃ, ゅ or ょ follows only き, し, ち, に, ひ, み, り, ぎ, じ, び and ぴ. The list also names ぢ, which cannot be entered.</li>
+<li>Row 12&#39;s signs change or follow the last kana: column 2 voices it (the か and さ rows, た, て and と, and the は row; not ち or つ), column 3 makes the は row ぱ, column 0 adds a sign spelled <code>#</code> (not twice in a row), and column 4 one spelled <code>-</code> (not after ん, <code>#</code> or itself).</li>
+</ul>
+<p><code>DrawKanaText</code> draws the kana entered as 16 by 16 glyphs from texture page 22, ending at x 120 with a cursor glyph
+after them, or at x 136 with no cursor once eight are entered. Eight tiles ring the highlight (<code>gKanaTilePositions</code>);
+the one at position 7 − count is left out, so the gap moves round the ring as kana are entered and closes at eight.</p>
+<h2 id="the-name-it-produces">The name it produces</h2>
+<p><code>RomanizeKanaText</code> spells the codes in capital romaji, letters taken from the four tables of <code>src/kana_data.s</code>,
+followed by a zero byte:</p>
+<ul>
+<li>Spellings follow the system of し SI, ち TI, つ TU, ふ HU and じ ZI; ん is NN; an i-column kana followed by a small ゃ, ゅ or ょ becomes one syllable (KYA, SYU, RYO, ZYA).</li>
+<li>ふ, で and ど followed by a small vowel are spelled F with the vowel, DI and DU.</li>
+<li>The voiced codes are spelled with G, Z, D, B and P, but the range it tests ends at ぱ: ぴ, ぷ, ぺ and ぽ, and a small ゃ, ゅ or ょ after ぴ, add nothing to the name.</li>
+<li>The two signs of row 12 are spelled <code>#</code> and <code>-</code>.</li>
+</ul>
+<p>Eight kana make at most 16 letters. The name is read in two places: the card save keeps its first 20 bytes
+(<a href="systems--memory-card.html">memory-card.md</a>), and the voice screen builds speech from its romaji (<code>BuildSpeechPcm</code>,
+<a href="systems--speech.html">speech.md</a>).</p>
+</article>
+<nav class="pager" aria-label="Chapter navigation">
+<a class="pager-link pager-prev" href="systems--scenes.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; <span class="pager-sec">&sect;15</span> The screens the grid runs</span></a>
+<a class="pager-link pager-next" href="systems--system-menu.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;17</span> The system menu &rarr;</span></a>
+</nav>
+</div>
+</main>
+</div>
+</body>
+</html>

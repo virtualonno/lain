@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The media player — Serial Experiments Lain</title>
+<meta name="description" content="The media player — Serial Experiments Lain">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The media player — Serial Experiments Lain">
+<meta property="og:description" content="The media player — Serial Experiments Lain">
+<meta property="og:image" content="../assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The media player — Serial Experiments Lain">
+<meta name="twitter:description" content="The media player — Serial Experiments Lain">
+<meta name="twitter:image" content="../assets/social-preview.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" aria-label="Table of contents">
+<div class="sidebar-head">
+<a class="brand" href="../index.html">Serial Experiments Lain</a>
+</div>
+<details class="nav-drawer" open>
+<summary class="nav-toggle">Contents</summary>
+<nav class="nav-list">
+<ul class="toc-front">
+<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
+</ul>
+<p class="toc-group-label">Reference</p>
+<ol class="toc-group">
+<li><a href="program-map.html"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
+<li><a href="formats.html"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
+<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
+</ol>
+<p class="toc-group-label">Systems</p>
+<ol class="toc-group">
+<li><a href="systems--clips.html"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
+<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
+<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
+<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
+<li><a href="systems--sound.html"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
+<li><a href="systems--speech.html"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
+<li><a href="systems--frame.html"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
+<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
+<li><a href="systems--grid-menu.html"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
+<li><a href="systems--media-player.html" class="active" aria-current="page"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
+<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
+<li><a href="systems--scenes.html"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
+<li><a href="systems--start-screen.html"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
+<li><a href="systems--system-menu.html"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
+</ol>
+<p class="toc-group-label">Appendices</p>
+<ol class="toc-group">
+<li><a href="building.html"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
+<li><a href="names.html"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
+<li><a href="assembly.html"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
+<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
+</ol>
+<div class="nav-assets">
+<p class="toc-group-label">Plates</p>
+<ul class="toc-plates">
+<li><a href="../assets/progress.png">progress.png</a></li>
+<li><a href="../assets/naming.png">naming.png</a></li>
+<li><a href="../assets/social-preview.png">social-preview.png</a></li>
+</ul>
+</div>
+</nav>
+</details>
+</aside>
+<main class="main">
+<div class="container">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Systems</span><span aria-hidden="true">/</span><span>&sect;13 The media player</span></nav>
+<article class="prose">
+<h1 id="the-media-player">The media player</h1>
+<p>Opening a media node on the grid runs the media player: <code>RunMediaPlayer(track, &amp;endRollOrWord, imageParts)</code>
+(<code>src/media_player.c</code>), called by <code>RunGridMenu</code> (<code>src/grid_menu.c</code>) with the node&#39;s track, its end-roll flag (bit 27
+of the node&#39;s flags) and its three image parts. A track is a movie, streamed from the disc and decoded by the MDEC,
+or an XA audio channel, played by the drive straight into the sound processor while the screen shows the node&#39;s
+images and words. The same unit plays idle media when the grid is left alone, and the end roll. A node&#39;s track from
+518 on is not played here but by the voice screen (<a href="systems--speech.html">speech.md</a>). The cube of the player&#39;s Play and Exit
+controls is <code>src/media_cube.c</code> and its models <code>src/media_cube_tmd.c</code>.</p>
+<h2 id="tracks">Tracks</h2>
+<p><code>gTracks</code> has 736 entries (<code>Track</code>, <code>include/media_player.h</code>), and a node&#39;s track is its own index in <code>gNodes</code>.
+<code>xaFile</code> is 0 for a movie and otherwise a row of <code>gXaFiles</code> counted from 1; <code>source</code> is the movie&#39;s row of the
+disc&#39;s file table, or the XA channel; <code>length</code> is the movie&#39;s frame count, or the channel&#39;s size in bytes.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Tracks</th><th>Are</th><th>Played by</th></tr>
+</thead>
+<tbody>
+<tr><td>0 to 56</td><td>movies, the nodes of kind <code>NODE_KIND_DC</code> (4)</td><td>the player</td></tr>
+<tr><td>57 to 517</td><td>XA tracks</td><td>the player</td></tr>
+<tr><td>518 to 698</td><td>XA tracks</td><td>the voice screen; below 639 it also speaks the player&#39;s name</td></tr>
+<tr><td>699 to 708</td><td>XA tracks of the gate and P2 nodes, which do not play them</td><td>idle media on disc 2</td></tr>
+<tr><td>709 to 732</td><td>movies no node plays</td><td>idle media</td></tr>
+<tr><td>733, 734</td><td>XA tracks</td><td>the voice screen after the end roll</td></tr>
+<tr><td>735</td><td>the end roll movie</td><td><code>PlayEndRoll</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Twenty-one XA files hold the channels (<code>gXaFiles</code> gives each one&#39;s row of <code>gDiscFiles</code>). The disc&#39;s file table,
+<code>gDiscFiles</code>, is the current disc&#39;s (<a href="systems--files.html">files.md</a>), so the same track can name a different file on each
+disc.</p>
+<h2 id="what-the-player-returns">What the player returns</h2>
+<p><code>RunMediaPlayer</code> mutes the CD audio, records the track and its images, and for a track from 518 on runs
+<code>RunVoiceScreen</code> and returns <code>MEDIA_RESULT_COMPLETE</code> (2). Otherwise it shows the caption &quot;Play&quot; and calls
+<code>PlayMediaTrack</code> until the player asks to leave (<code>gPlayerExit</code>): a track that ends leaves the player on its screen,
+ready to play again. It returns <code>gPlayerResult</code> (<code>enum MediaPlayerResult</code> in <code>include/media_player.h</code>), which starts
+at <code>MEDIA_RESULT_NONE</code> (0) and becomes <code>MEDIA_RESULT_COMPLETE</code> (2) once a movie has run to its end or once an XA
+track has (when <code>PollXaPlayback</code> sees <code>CdlComplete</code> and <code>gXaSector</code> is past <code>gXaEndSector</code> or more than 300 sectors
+before <code>gXaStartSector</code>), and stores <code>gChosenWord</code>, the focused word&#39;s slot plus one when the player
+left by a word (0 otherwise), through <code>endRollOrWord</code>.</p>
+<p><code>gEndRollState</code> (<code>enum EndRollState</code> in <code>include/media_player.h</code>) tracks the end roll:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>State</th><th class="align-right">Value</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>END_ROLL_NONE</code></td><td class="align-right">0</td><td>normal playback; words are drawn and focusable, leaving is allowed</td></tr>
+<tr><td><code>END_ROLL_READY</code></td><td class="align-right">1</td><td>node has the end-roll flag (bit 27); words are hidden and unfocusable until Play is pressed</td></tr>
+<tr><td><code>END_ROLL_PENDING</code></td><td class="align-right">2</td><td>Play was pressed on an end-roll node: leaving is refused and XA end sets <code>gTrackDone</code> instead of rewinding (also set by <code>PlayIdleAudio</code> and <code>StepVoiceScreen</code> for one-shot XA playback)</td></tr>
+<tr><td><code>END_ROLL_PLAYING</code></td><td class="align-right">3</td><td><code>PlayEndRoll</code> is streaming the end-roll movie and <code>GetMovieFrame</code> tracks <code>gEndRollSegments</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Once an <code>END_ROLL_PENDING</code> track has ended, <code>RunMediaPlayer</code> plays the end roll (<code>PlayEndRoll</code>), runs the voice screen
+as track 733 and returns <code>MEDIA_RESULT_END_ROLL</code> (1). The four nodes with the flag (<code>Cou053</code>, <code>Dia048</code>, <code>Lda237</code>,
+<code>Tda092</code> in <code>src/nodes.c</code>) are all XA tracks on disc 2, so the branch that marks a movie&#39;s node opened before the end
+roll never runs.</p>
+<h2 id="the-players-screen">The player&#39;s screen</h2>
+<p>On its first round <code>PlayMediaTrack</code> loads the player&#39;s interface image (part 21 of <code>BIN.BIN</code>, napk-packed, to
+448,0; <code>LoadMediaPlayerHudTimInline</code>) and sets up its sprites: the progress bar and its frame, the name plate, and
+three word plates with the node&#39;s words. Each frame then:</p>
+<ul>
+<li>clears the draw buffer to black for an XA track; for a movie the buffer receives the decoded frame, or the still;</li>
+<li>steps the caption (<code>UpdateCaption</code>, <code>src/text.c</code>) and the track image (<code>UpdateTrackImage</code>);</li>
+<li>draws the progress bar&#39;s frame and, while a track plays, the bar itself from <code>gTrackProgress</code> (0 to 18);</li>
+<li>for an XA track, draws the level meter, the three words and their focus lines, the animated image-corner mark, the track image (<code>gTrackImage</code>, a <code>TrackImage</code> union used as a <code>SpriteQuad</code> here and as a <code>GsSPRITE</code> in <code>src/voice_screen.c</code>) and the system menu&#39;s tile grid (<code>DrawTileGrid</code>, <code>src/system_menu.c</code>);</li>
+<li>draws the cube (<code>DrawMediaPlayerCube</code>), and ends with <code>VSync(5)</code>, or <code>VSync(0)</code> while a movie is under way.</li>
+</ul>
+<p>While the caption moves no input is read. Otherwise the pad event (<code>enum PadEvent</code>, <a href="systems--frame.html">frame.md</a>) acts on
+<code>gPlayerSelection</code> (<code>enum PlayerSelection</code> in <code>include/media_player.h</code>):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Input</th><th>Selection (<code>gPlayerSelection</code>)</th><th>Does</th></tr>
+</thead>
+<tbody>
+<tr><td>up</td><td><code>PLAYER_SELECT_EXIT</code> (0)</td><td><code>PLAYER_SELECT_PLAY</code> (1), caption &quot;Play&quot;</td></tr>
+<tr><td>down</td><td><code>PLAYER_SELECT_PLAY</code> (1)</td><td><code>PLAYER_SELECT_EXIT</code> (0), caption &quot;Exit&quot;</td></tr>
+<tr><td>circle</td><td><code>PLAYER_SELECT_PLAY</code></td><td>an XA track starts (<code>StartXaTrack</code>); a movie is started once the caption &quot;Exit&quot; has arrived (<code>gMovieStartPending</code>)</td></tr>
+<tr><td>circle</td><td><code>PLAYER_SELECT_EXIT</code>, or <code>PLAYER_SELECT_WORD</code> (2)</td><td>leave, unless <code>gEndRollState</code> is <code>END_ROLL_PENDING</code>; leaving by a word sets <code>gChosenWord</code></td></tr>
+<tr><td>right</td><td><code>PLAYER_SELECT_PLAY</code> or <code>PLAYER_SELECT_EXIT</code>, XA only</td><td>focus the words (<code>PLAYER_SELECT_WORD</code>)</td></tr>
+<tr><td>left</td><td><code>PLAYER_SELECT_WORD</code></td><td>back to <code>PLAYER_SELECT_PLAY</code> or <code>PLAYER_SELECT_EXIT</code></td></tr>
+<tr><td>up, down</td><td><code>PLAYER_SELECT_WORD</code></td><td>turn the ring of words (<code>PLAYER_SELECT_WORD_UP</code> (3) or <code>PLAYER_SELECT_WORD_DOWN</code> (4)) until the next word reaches the focus</td></tr>
+</tbody>
+</table>
+</div>
+<p>Up and down are ignored while a movie plays, so its selection stays on Exit. Accepting plays sound program 26 and
+leaving 27 (<a href="systems--sound.html">sound.md</a>).</p>
+<p>The three words sit on a ring of 30 positions (<code>gWordRing</code>), ten apart (<code>gWordRingPos</code>); while the ring turns, each
+frame moves every word one position and the focus point (<code>gFocusRingPos</code>) one the other way, until the focus meets
+a word, which becomes <code>gFocusedWord</code> and is drawn highlighted.</p>
+<h2 id="the-cube">The cube</h2>
+<p><code>InitMediaPlayerCube</code>, called each time the player starts, builds the cube from nine models: a point model
+(<code>gModels[40]</code>, <code>gPointTmd</code>, at <code>gCubePosition</code>) and eight pieces linked to it (<code>gModels[41]</code> to <code>[48]</code>), four Play
+(<code>CUBE_PIECE_PLAY</code> (0)) and four Exit (<code>CUBE_PIECE_EXIT</code> (1)) pieces (<code>enum CubePieceKind</code>) as <code>gCubePieceKinds</code> says
+(<code>gPlayPieceTmd</code>, <code>gExitPieceTmd</code>), and uploads their two textures (<code>gCubePieceTim</code>, <code>gCubePieceSelectedTim</code>,
+<code>src/tim_data_4.s</code>). In <code>gCubePhase</code> (<code>enum CubePhase</code>), <code>CUBE_ASSEMBLING</code> (0) moves each piece a tenth of the way
+from its start (<code>gCubePieceStarts</code>) to its corner (<code>gCubeCorners</code>) for ten frames; after that <code>CUBE_ASSEMBLED</code> (1)
+draws the cube assembled. The four pieces of the selected control are drawn with their selected models
+(<code>gPlayPieceSelectedTmd</code>, <code>gExitPieceSelectedTmd</code>), and the first of them, piece 0 for Play or 1 for Exit, turns 45
+units a frame about its vertical axis. While a word is focused or the caption moves, the turn is reset to 0;
+<code>selectedKind</code> is then not set in the source.</p>
+<h2 id="xa-tracks">XA tracks</h2>
+<p><code>StartXaTrack(channel)</code> sets the drive&#39;s filter to file number 1 and the track&#39;s channel (<code>CdlSetfilter</code>) and works
+out the sectors to play from <code>start</code>, the first sector of the XA file (<code>gDiscFiles[gXaFiles[gTrackXaFile - 1]].sector</code>),
+splitting at track 518 (<code>src/media_player.c</code>):</p>
+<ul>
+<li><strong>Tracks below 518</strong> (media-player XA tracks): double-precision arithmetic trims <code>5139.200000000001</code> bytes (<code>2.2 × 2,336</code>, or <code>70.4</code> sectors) before scaling by <code>32.0 / 2336.0</code> and truncating to <code>int</code>: <code>end = (int)((double)start + (length - 5139.200000000001) / 2336.0 * 32.0)</code>. <code>StartXaRead</code> also enables the SPU interrupt (<code>SpuSetIRQ</code>) for the level meter.</li>
+<li><strong>Tracks from 518 on</strong> (voice-screen and disc-2 idle XA tracks): integer division precedes multiplication with no trim: <code>end = start + (length / 2336 * 32)</code>, leaving the SPU interrupt off.</li>
+</ul>
+<p>Worked examples on either side of the track-518 boundary:</p>
+<ul>
+<li><strong>Track 517 (<code>Tda092</code>, Site B / disc 2, below 518):</strong> <code>xaFile = 19</code> (<code>gDisc2Files[53].sector = 246,123</code>), <code>source = 23</code>, <code>length = 1,065,216</code> bytes (<code>456 × 2,336</code>). Double subtraction yields <code>end = (int)(246123.0 + (1065216 - 5139.200000000001) / 2336.0 * 32.0) = (int)(246123.0 + 14521.6) = 260,644</code> (71 sectors shorter than <code>246,123 + 456 × 32 = 260,715</code>), with <code>gProgressStep = (260644 - 246123) / 18 = 806</code> sectors per bar step. On every fourth VBlank (<code>(VSync(-1) &amp; 3) == 0</code>) where <code>CdSync</code> returns <code>CdlComplete</code>, <code>PollXaPlayback</code> stops once <code>gXaSector &gt; 260,644</code> or <code>gXaSector &lt; 246,123 - 300</code> (<code>245,823</code>).</li>
+<li><strong>Track 518 (<code>TaK001</code>, Site A / disc 1, from 518 on):</strong> <code>xaFile = 9</code> (<code>gDisc1Files[63].sector = 192,623</code>), <code>source = 11</code>, <code>length = 14,016</code> bytes (<code>6 × 2,336</code>). Integer division before multiplication yields <code>end = 192623 + (14016 / 2336) * 32 = 192623 + 192 = 192,815</code>, with <code>gProgressStep = (192815 - 192623) / 18 = 10</code> (on the sole XA track whose byte length is not a multiple of 2,336 — track 631, <code>TaK114</code>, <code>length = 75,000</code> — integer division before multiplication drops the 248-byte remainder: <code>75000 / 2336 * 32 = 1,024</code> sectors rather than <code>1,027</code>). <code>PollXaPlayback</code> stops once <code>gXaSector &gt; 192,815</code> or <code>gXaSector &lt; 192,623 - 300</code> (<code>192,323</code>).</li>
+</ul>
+<p><code>StartXaRead</code> sets the drive to double speed, real-time audio and the subheader filter
+(<code>CdlModeSpeed | CdlModeRT | CdlModeSF</code>) and starts reading (<code>RestartXaRead</code>, <code>CdlReadS</code>). The drive was already
+moved to the file&#39;s start by <code>SeekXaFile</code> (or <code>SeekCurrentXaFile</code> in <code>PlayIdleAudio</code>).</p>
+<p>The audio needs no help from the game while it plays: the drive decodes the selected channel and sends it to the
+sound processor&#39;s CD input. The game only watches. <code>PollXaPlayback</code>, run from the vertical-blank callback
+(<code>HandleVSync</code>, <a href="systems--frame.html">frame.md</a>) on every fourth blank while <code>gXaReading</code> is set, asks the drive for its state
+without waiting (<code>CdSync(1, ...)</code>):</p>
+<ul>
+<li>after a disc error it starts the read again (<code>RestartXaRead</code>, which reads from where the head is: the start position it computes is not passed on);</li>
+<li>once a position report has arrived (<code>CdlGetlocP</code>), it takes the absolute sector into <code>gXaSector</code> and moves the progress (<code>gTrackProgress</code>, eighteenths of the track) forward, then asks for the next report;</li>
+<li>when <code>gXaSector</code> is past the end, or more than 300 sectors before the start, the track is over: the interrupt is turned off, the CD audio muted, the drive paused, the progress cleared and the result set. Unless an end roll is pending, the first image is shown again and the drive moved back to the file&#39;s start for the next Play; with one pending (<code>END_ROLL_PENDING</code> (2)) the track is ended instead (<code>gTrackDone</code>).</li>
+</ul>
+<p><code>gEndRollState</code> is compared with the drive&#39;s status there, which at that point is always <code>CdlComplete</code>.</p>
+<h3 id="track-images">Track images</h3>
+<p>A node has up to three images, parts of the current disc&#39;s site file (<code>SITEA.BIN</code> or <code>SITEB.BIN</code>, file 6) given by
+<code>imageParts</code> (-1 for none). <code>LoadTrackImages</code> reads each, unpacks it (napk, <a href="formats.html">formats.md</a>), loads the
+8-bit image and its palette into video memory (at 320,0, 320,256 and 448,256, palettes on rows 201 to 203), and
+moves it three units up and left to drop its border; <code>sTrackImageSizes</code> keeps each one&#39;s shown size. The first is
+shown at once. <code>UpdateTrackImage</code> steps <code>gImageChangeStep</code> (<code>enum ImageChangeStep</code>): <code>IMAGE_CHANGE_SQUASH</code> (0) squashes the sprite&#39;s
+height to nothing in steps of a quarter, <code>IMAGE_CHANGE_SWITCH</code> (1) switches image, and <code>IMAGE_CHANGE_GROW</code> (2) grows
+it back, switching at progress 6 to the second image and at 12 to the third, or with only two images at 9 to the second. A
+missing image stops the changes.</p>
+<h3 id="the-level-meter">The level meter</h3>
+<p>Fifteen bars of up to seven 16-pixel cells (<code>sMeterRows</code>), one above the other, show the loudness while an XA track
+plays. The middle bar&#39;s length is the level (<code>GetCdPeakLevel</code>, below, at most 7); the bars on either side step down
+one at a time from it, and a bar that would be empty gets a small random length instead (0 to 4, or 0 to 2 when the
+level is 0). The outer half of each bar&#39;s cells use the next palette row.</p>
+<h3 id="reading-the-sound-back">Reading the sound back</h3>
+<p>The sound processor keeps the CD audio it has just played in a small ring in sound memory, and can raise an
+interrupt when that ring reaches a set address. The player uses this to measure the loudness. <code>PlayMediaTrack</code> (and
+the voice screen, the same way) allocates <code>gDecodedAudio</code> (4 KB), sets two callbacks and the interrupt address
+0x100:</p>
+<ul>
+<li><code>ReadDecodedAudio</code>, the interrupt callback, turns the interrupt off and starts a transfer of the decoded CD audio into <code>gDecodedAudio</code> (<code>SpuReadDecodedData(gDecodedAudio, gDecodedDataFlag)</code>, the flag 5);</li>
+<li><code>SwapSpuIrqAddr</code>, the transfer callback, moves the interrupt address between 0 and 0x200 (<code>gSpuIrqAddr</code>) and turns the interrupt back on.</li>
+</ul>
+<p><code>GetCdPeakLevel</code> scans one half of the left channel&#39;s samples in <code>gDecodedAudio</code> (the first 256 when the interrupt
+address is 0, the second 256 otherwise, each less its last 50) for the largest magnitude, and divides it by 4,681,
+giving 0 to 7. The interrupt is turned off and the callbacks cleared when the track ends or the player leaves.</p>
+<h2 id="dual-media-pipelines">Dual media pipelines</h2>
+<div class="mermaid">flowchart LR
+    subgraph STR_PIPE[&quot;.STR Movie Pipeline (gTrackXaFile == 0: tracks 0..56, 709..732, 735)&quot;]
+        CD_STR[&quot;CD-ROM CdlRead2 (2x RT) → gStreamRing (32 sectors, 0x10000 B via StSetRing)&quot;]
+        GET_FRM[&quot;ReadMovieFrame / GetMovieFrame (StGetNext) → MovieFrame header + progress (stop at length - 4)&quot;]
+        NITR[&quot;UnpackNitrBsFrame (gNitrBsRunLevelCodes) → sMovieDecoder.runLevel[2] (2 × 0x28000 B)&quot;]
+        MDEC[&quot;DecodeNextMovieFrame → DecDCTin (mode 2 16-bit / mode 3 24-bit) + DecDCTout → slice[2]&quot;]
+        SLICE_CB[&quot;MDEC IRQ callback LoadDecodedSlice → LoadImage to VRAM draw buffer (or still at 320,240)&quot;]
+        CD_STR --&gt; GET_FRM --&gt; NITR --&gt; MDEC --&gt; SLICE_CB
+    end
+
+    subgraph XA_PIPE[&quot;.XA Audio, VBlank Stop Clock, and SPU Level Meter (gTrackXaFile != 0)&quot;]
+        START_XA[&quot;StartXaTrack: CdlSetfilter (file 1, chan) + end sector (below 518: double - 5139.2; ≥ 518: int / 2336 * 32) → CdlReadS&quot;]
+        SPU_CD[&quot;CD hardware ADPCM decode → SPU CD audio mix (SpuSetCommonAttr)&quot;]
+        VBLANK[&quot;HandleVSync (every 4th VBlank) → PollXaPlayback: CdSync + CdlGetlocP → gXaSector, gTrackProgress (0..18)&quot;]
+        STOP_RULE[&quot;Stop when gXaSector above gXaEndSector or below gXaStartSector - 300 → pause, mute, MEDIA_RESULT_COMPLETE&quot;]
+        SPU_IRQ[&quot;Tracks below 518: SPU IRQ (0x100 ↔ 0x200/0) → ReadDecodedAudio (SpuReadDecodedData → 4 KiB gDecodedAudio) → SwapSpuIrqAddr&quot;]
+        METER[&quot;GetCdPeakLevel (inactive 256-sample half minus 50, max / 4,681 → 0..7) → 15-bar meter sMeterRows&quot;]
+        START_XA --&gt; SPU_CD
+        START_XA --&gt; VBLANK --&gt; STOP_RULE
+        SPU_CD --&gt; SPU_IRQ --&gt; METER
+    end</div>
+<h2 id="movies">Movies</h2>
+<p>A movie is an <code>.STR</code> file read by Sony&#39;s streaming library into a ring of 32 sectors (<code>gStreamRing</code>, <code>StSetRing</code>,
+<code>StSetStream</code>) and decoded with the MDEC. Each frame in the ring is a <code>MovieFrame</code>: the two quantizers, the frame&#39;s
+number and its bitstream, the same NITR-BS bitstream as a clip&#39;s (<a href="systems--clips.html">clips.md</a>). The decoder&#39;s state is
+<code>sMovieDecoder</code> (<code>MovieDecoder</code>): two buffers of MDEC commands (<code>runLevel</code>, 0x28000 bytes each), two slice buffers
+(<code>slice</code>), and the frame and slice rectangles.</p>
+<p><code>StartMovie(sector)</code> allocates the buffers, resets the MDEC with <code>LoadDecodedSlice</code> as its output callback, starts
+the stream at double speed and real time (<code>StartStreamRead</code>, retrying seek and read until the read starts), builds
+the code table (<code>BuildSignedRunLevelCodes(gNitrBsRunLevelCodes)</code>) and unpacks the first frame
+(<code>UnpackNitrBsFrame</code>). If no frame comes it seeks again and retries. Each frame after that, <code>DecodeNextMovieFrame</code>:</p>
+<ol>
+<li>starts the MDEC on the unpacked frame (<code>DecDCTin</code>, mode <code>gDecodeMode</code>, 2) and asks for the first slice (<code>DecDCTout</code>);</li>
+<li>meanwhile takes the next frame from the ring (<code>ReadMovieFrame</code>, <code>GetMovieFrame</code>, <code>StGetNext</code>, each retried up to 2,000 times) and unpacks it into the other command buffer, then frees its ring sectors;</li>
+<li>waits for the MDEC to finish the frame (<code>WaitMovieFrameDone</code>, which after 0x800000 turns gives up and marks it done).</li>
+</ol>
+<p><code>LoadDecodedSlice</code> runs each time the MDEC has filled a slice: it asks for the next slice into the other buffer,
+or, at the frame&#39;s right edge, marks the frame done, and loads the slice it was given into video memory: into the
+draw buffer, or, before the movie has started, into the area at 320,240. A slice is a column 16 pixels wide and the
+frame&#39;s height, in 16-bit colour (<code>gSliceWidth</code>, <code>gSliceBufferSize</code> 0x1E00).</p>
+<p><code>GetMovieFrame</code> also keeps the progress (the frame count from the sector header over an eighteenth of the length)
+and ends the movie when that count, plus one, reaches the track&#39;s length less 4 (<code>gPlayerResult</code> becomes <code>MEDIA_RESULT_COMPLETE</code> (2)).</p>
+<p>In the player a movie runs in three states (<code>gMovieState</code>, <code>enum MovieState</code>): <code>MOVIE_DECODE_STILL</code> (-1) decodes the
+first frame into the still area at 320,240 and then pauses the drive, <code>MOVIE_STILL</code> (0) shows that still each frame
+and waits, and <code>MOVIE_PLAYING</code> (1), set once the caption &quot;Exit&quot; has arrived after Play, restarts the stream
+(<code>CdRead2</code>) and decodes into the draw buffer. When the movie ends or the player leaves, <code>StopMovie</code> clears the MDEC
+callback, releases the ring (<code>StUnSetRing</code>) and frees the buffers; it pauses the drive only in <code>MOVIE_PLAYING</code>, which
+the player has already reset to <code>MOVIE_DECODE_STILL</code>. On a later round of the same player the still is not loaded
+again.</p>
+<h2 id="idle-media">Idle media</h2>
+<p>After 500 frames left alone (<code>gIdleFrames</code>), <code>RunGridMenu</code> calls <code>PlayIdleMedia</code>, which mutes the CD audio and, at
+random, plays an idle movie (<code>PlayIdleMovie</code>) or an idle XA track (<code>PlayIdleAudio</code>, over the tile grid). Either
+ends at the track&#39;s end or when circle is pressed.</p>
+<ul>
+<li><strong>The movie</strong> is one of the tracks 709 to 730 on disc 1, or 724 to 731 on disc 2 (scaled from <code>rand</code>); once <code>gP2NodesOpened</code> is 63, disc 2 has a one-in-three chance of 731 or 732 instead. It plays full screen, without the player&#39;s interface.</li>
+<li><strong>The track</strong> is one of ten from <code>gIdleTrackBase</code> (169 on disc 1, 699 on disc 2), shown with its images from <code>gIdleTrackImageParts</code>.</li>
+</ul>
+<h2 id="the-end-roll">The end roll</h2>
+<p><code>PlayEndRoll</code> plays track 735 in 24-bit colour. It sets the display to 24 bits (<code>GsInitGraph2(320, 240, 4, 0, 1)</code>),
+widens the frame to 480 video-memory columns (<code>gMovieWidth</code>, 320 pixels of three bytes), slices of 24 columns
+(<code>gSliceWidth</code>, <code>gSliceBufferSize</code> 0x2D00), the MDEC&#39;s mode to 3 and the streaming library&#39;s mode to 1, under which
+<code>LoadDecodedSlice</code> also services the library&#39;s CD interrupt (<code>StCdInterrupt</code>). It reads a still image, part 554 of
+<code>SITEB.BIN</code> (napk; the end roll follows only disc 2 nodes), into <code>gEndRollStill</code>, plays the movie to its end, then
+frees everything and puts the 16-bit settings and display back.</p>
+<p>The end roll is cut into segments (<code>gEndRollSegments</code>, <code>EndRollSegment</code>: a still flag, a first and a last frame),
+one for each node of kind <code>NODE_KIND_DC</code> (4) in node order. A segment whose node has never been opened (bit 26 of its flags) shows
+the still instead of the movie: its frames are not unpacked or decoded, and the still is drawn in their place
+(<code>gEndRollStillShown</code>). The segment counter stops at 54, so the last two of the 57 segments never begin.</p>
+<h2 id="the-cd-mix">The CD mix</h2>
+<p>The CD input&#39;s volume is set through <code>SpuSetCommonAttr</code> everywhere: <code>UnmuteCdAudio</code> sets the master volume and the
+CD volume to 0x3FFF, <code>MuteCdAudio</code> the CD volume to 0 and the master volume up to 0x4FFF. Idle media and the end
+roll set the same pairs themselves.</p>
+<h2 id="unused-and-never-set">Unused and never set</h2>
+<p><code>GetCdPeakLevel5</code> (the peak over 0 to 5) is called by nothing. <code>gMovieStartBlocked</code> and <code>gTrackImageScaleDisabled</code>
+are cleared and tested but never set, and several bytes and words of the unit are written and never read
+(<code>gTrackCancelled</code>, <code>gCompletedFrameIndex</code>, <code>gMovieBitstreamHead</code>, <code>gUnpackVSyncs</code>, and those named <code>gUnused...</code>).
+<code>media_cube_tmd.c</code> also holds <code>gUnusedBandTmd</code>, which nothing reads, and the tetrahedron drawn on each level&#39;s text
+band (<code>gTextBandTetrahedronTmd</code>); <code>media_cube.c</code> holds the band and ring positions the grid uses
+(<code>gTextBandPosition</code>, <code>gLabelBandPosition</code>, <code>gRingRestPosition</code> and the two overshoots).</p>
+</article>
+<nav class="pager" aria-label="Chapter navigation">
+<a class="pager-link pager-prev" href="systems--grid-menu.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; <span class="pager-sec">&sect;12</span> The grid menu</span></a>
+<a class="pager-link pager-next" href="systems--memory-card.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;14</span> The memory card &rarr;</span></a>
+</nav>
+</div>
+</main>
+</div>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({ startOnLoad: true, theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'neutral' });
+</script>
+</body>
+</html>

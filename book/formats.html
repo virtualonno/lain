@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The discs and their formats — Serial Experiments Lain</title>
+<meta name="description" content="The discs and their formats — Serial Experiments Lain">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The discs and their formats — Serial Experiments Lain">
+<meta property="og:description" content="The discs and their formats — Serial Experiments Lain">
+<meta property="og:image" content="../assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The discs and their formats — Serial Experiments Lain">
+<meta name="twitter:description" content="The discs and their formats — Serial Experiments Lain">
+<meta name="twitter:image" content="../assets/social-preview.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" aria-label="Table of contents">
+<div class="sidebar-head">
+<a class="brand" href="../index.html">Serial Experiments Lain</a>
+</div>
+<details class="nav-drawer" open>
+<summary class="nav-toggle">Contents</summary>
+<nav class="nav-list">
+<ul class="toc-front">
+<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
+</ul>
+<p class="toc-group-label">Reference</p>
+<ol class="toc-group">
+<li><a href="program-map.html"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
+<li><a href="formats.html" class="active" aria-current="page"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
+<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
+</ol>
+<p class="toc-group-label">Systems</p>
+<ol class="toc-group">
+<li><a href="systems--clips.html"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
+<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
+<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
+<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
+<li><a href="systems--sound.html"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
+<li><a href="systems--speech.html"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
+<li><a href="systems--frame.html"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
+<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
+<li><a href="systems--grid-menu.html"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
+<li><a href="systems--media-player.html"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
+<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
+<li><a href="systems--scenes.html"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
+<li><a href="systems--start-screen.html"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
+<li><a href="systems--system-menu.html"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
+</ol>
+<p class="toc-group-label">Appendices</p>
+<ol class="toc-group">
+<li><a href="building.html"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
+<li><a href="names.html"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
+<li><a href="assembly.html"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
+<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
+</ol>
+<div class="nav-assets">
+<p class="toc-group-label">Plates</p>
+<ul class="toc-plates">
+<li><a href="../assets/progress.png">progress.png</a></li>
+<li><a href="../assets/naming.png">naming.png</a></li>
+<li><a href="../assets/social-preview.png">social-preview.png</a></li>
+</ul>
+</div>
+</nav>
+</details>
+</aside>
+<main class="main">
+<div class="container">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Reference</span><span aria-hidden="true">/</span><span>&sect;2 The discs and their formats</span></nav>
+<article class="prose">
+<h1 id="the-discs-and-their-formats">The discs and their formats</h1>
+<p>Each disc is one MODE2/2352 data track holding an ISO 9660 file system. <code>SYSTEM.CNF</code> boots the executable, which
+stays resident and is the whole program: no other file holds code. Everything else is data the executable reads
+or streams. This page lists the files, says how the game finds them, and gives the layout of every format it
+reads as the code reads it, with the routine to read and the record the source declares.</p>
+<p>Standard PlayStation formats are named as such and not described again. For the game&#39;s own formats the source
+is the specification; each section names the routine that reads one.</p>
+<h2 id="the-files">The files</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>File</th><th class="align-right">Disc 1</th><th class="align-right">Disc 2</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SYSTEM.CNF</code></td><td class="align-right">69 B</td><td class="align-right">69 B</td><td>The boot line (<code>SLPS_016.03</code> or <code>SLPS_016.04</code>), <code>TCB = 4</code>, <code>EVENT = 10</code>, <code>STACK = 801fff00</code></td></tr>
+<tr><td><code>SLPS_016.03</code>, <code>SLPS_016.04</code></td><td class="align-right">618,496 B</td><td class="align-right">618,496 B</td><td>The executable, the same bytes on both discs (<a href="building.html">building.md</a>)</td></tr>
+<tr><td><code>LAIN_1.INF</code>, <code>LAIN_2.INF</code></td><td class="align-right">18 B</td><td class="align-right">18 B</td><td>The text &quot;LAIN SITE A DISC&quot; or &quot;LAIN SITE B DISC&quot;: the disc&#39;s identity</td></tr>
+<tr><td><code>BIN.BIN</code></td><td class="align-right">256,000 B</td><td class="align-right">same</td><td>44 parts: interface images and the voice clips&#39; names</td></tr>
+<tr><td><code>LAPKS.BIN</code></td><td class="align-right">13,936,640 B</td><td class="align-right">same</td><td>59 animation clips (&quot;lapk&quot;)</td></tr>
+<tr><td><code>SND.BIN</code></td><td class="align-right">438,272 B</td><td class="align-right">same</td><td>The sound bank and the two music sequences</td></tr>
+<tr><td><code>VOICE.BIN</code></td><td class="align-right">14,690,304 B</td><td class="align-right">same</td><td>639 voice clips: the syllables speech is built from</td></tr>
+<tr><td><code>SITEA.BIN</code>, <code>SITEB.BIN</code></td><td class="align-right">7,057,408 B</td><td class="align-right">5,328,896 B</td><td>The site&#39;s images: 790 parts on disc 1, 558 on disc 2</td></tr>
+<tr><td><code>MOVIE/*.STR</code></td><td class="align-right">48</td><td class="align-right">40</td><td>Movies: INS01 to INS22 and 26 files F001 to F043 on disc 1; INS16 to INS22, PO1, PO2 and 31 files F039 to F103 on disc 2</td></tr>
+<tr><td><code>MOVIE2/ENDROLL1.STR</code></td><td class="align-right">-</td><td class="align-right">1</td><td>The end roll movie</td></tr>
+<tr><td><code>XA/LAIN*.XA</code></td><td class="align-right">13</td><td class="align-right">8</td><td>XA audio: LAIN01 to LAIN13 on disc 1, LAIN14 to LAIN21 on disc 2</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>BIN.BIN</code>, <code>LAPKS.BIN</code>, <code>SND.BIN</code> and <code>VOICE.BIN</code> are byte for byte the same on both discs; the site file, the
+movies and the audio are each disc&#39;s own (INS16 to INS22 are on both).</p>
+<h3 id="how-the-game-finds-a-file">How the game finds a file</h3>
+<p>The game reads by table, not by name. <code>gDiscFiles</code> (<code>src/media_player.c</code>) holds, for each file of the disc in the
+drive, its first sector and its size (<code>DiscFile</code>, <code>include/media_player.h</code>): one row per file in the order the
+files lie on the disc, row 0 the executable. It has room for 100 rows; at start it holds disc 1&#39;s 69, and when
+the player changes discs <code>src/disc_change.c</code> copies <code>gDisc1Files</code> (69 rows) or <code>gDisc2Files</code> (57) into it. Rows 0
+to 7 hold the same files on both discs (row 6 the disc&#39;s site file), so the code names them by number:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Row</th><th>File</th><th>Read by</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right">3</td><td><code>BIN.BIN</code></td><td><code>src/loading.c</code>, <code>src/about.c</code>, <code>src/upgrade.c</code>, <code>src/system_menu.c</code>, <code>src/text.c</code>, <code>src/speech.c</code>, <code>src/media_player.c</code></td></tr>
+<tr><td class="align-right">4</td><td><code>LAPKS.BIN</code></td><td><code>src/lapks_player.c</code></td></tr>
+<tr><td class="align-right">5</td><td><code>SND.BIN</code></td><td><code>src/sound.c</code></td></tr>
+<tr><td class="align-right">6</td><td><code>SITEA.BIN</code> or <code>SITEB.BIN</code></td><td><code>src/media_player.c</code>, <code>src/voice_screen.c</code></td></tr>
+<tr><td class="align-right">7</td><td><code>VOICE.BIN</code></td><td><code>src/speech.c</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Rows 0 to 2 (the executable, <code>SYSTEM.CNF</code>, the <code>.INF</code> file) are read by nothing. A movie is named by its row:
+each of the 736 tracks of <code>gTracks</code> (<code>Track</code>, <code>include/media_player.h</code>) is either a movie (82 tracks), giving its
+row on its own disc and its frame count, or an XA channel (654), giving the XA file, the channel (0 to 31) and
+the channel&#39;s size in bytes. The XA file is a row of <code>gXaFiles</code>, which lists the audio files&#39; rows so that its
+<em>k</em>th row is the file numbered <em>k</em> (LAIN01.XA to LAIN21.XA) on whichever disc holds it.</p>
+<p>A row&#39;s size is the file&#39;s size in bytes, with two exceptions. The two small text files are rounded up to a
+word (72 and 20 for 69 and 18). The movies and the audio files, which are read as raw Mode 2 sectors, are
+measured in sectors of 2,336 bytes (each sector less its sync and header), so their rows are larger than the
+sizes the file system gives, which count 2,048 bytes a sector.</p>
+<p><code>IdentifyDisc</code> (<code>src/disc_id.c</code>) tells the discs apart by searching the file system for <code>\LAIN_1.INF;1</code> and
+<code>\LAIN_2.INF;1</code>; it reads neither file. <code>src/cd.c</code> also has two routines that search the file system by name
+(<code>RequestNamedFileRead</code>, <code>FindFileSector</code>); nothing calls them.</p>
+<h3 id="reading">Reading</h3>
+<p><code>RequestFileRead(file, dest)</code> and <code>RequestFilePartRead(file, part, parts, dest)</code> (<code>src/cd.c</code>) queue a read of a
+whole file or of one part of it; the queue holds 24 requests and <code>PollCdRequest</code> reports one done. LIBCD&#39;s sync
+and ready callbacks do the work: seek (<code>CdlSetloc</code>), set double speed with whole sectors (`CdlModeSpeed |
+CdlModeSize1<code>), and read (</code>CdlReadN<code>). For each sector </code>HandleCdReady` reads the 12-byte header, checks that the
+sectors arrive in order and copies the 2,048 bytes of data to the destination; a sector out of order fails the
+read. The last sector is copied only as far as the size asks, rounded up to a word.</p>
+<h2 id="archives-without-a-directory-the-part-tables">Archives without a directory: the part tables</h2>
+<p><code>BIN.BIN</code>, <code>LAPKS.BIN</code>, <code>SND.BIN</code>, <code>VOICE.BIN</code> and the site files are archives with no header or directory: the
+executable&#39;s tables are their only index. <code>src/file_parts.c</code> declares one table per file (<code>gBinParts[44]</code>,
+<code>gLapksParts[59]</code>, <code>gSndParts[4]</code>, <code>gVoiceParts[639]</code>, <code>gSiteAParts[790]</code>, <code>gSiteBParts[558]</code>), each row a
+<code>FilePart</code> (<code>include/cd.h</code>): the part&#39;s first sector counted from the file&#39;s first, and its size in bytes. Every
+part starts on a sector boundary. Moving a part on the disc means changing its table.</p>
+<h2 id="standard-playstation-formats">Standard PlayStation formats</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Format</th><th>Where</th><th>Read by</th></tr>
+</thead>
+<tbody>
+<tr><td>PS-X executable and <code>SYSTEM.CNF</code></td><td>the root</td><td>The console&#39;s BIOS</td></tr>
+<tr><td>TIM image</td><td>inside <code>BIN.BIN</code> and the site files (most of them packed, below), and 35 arrays in the executable</td><td><code>src/loading.c</code>, <code>src/graphics.c</code> and the screens that show them</td></tr>
+<tr><td>TMD model</td><td>78 arrays in the executable (<code>src/band_tmd.c</code>, <code>src/ring_tmd.c</code>, <code>src/media_cube_tmd.c</code>, ...)</td><td><code>GsMapModelingData</code> and <code>GsLinkObject4</code>, called from <code>src/graphics.c</code></td></tr>
+<tr><td>VAB sound bank, header and body</td><td><code>SND.BIN</code> parts 0 and 1</td><td><code>SsVabOpenHead</code>, <code>SsVabTransBody</code>, called from <code>src/sound.c</code></td></tr>
+<tr><td>SEQ music</td><td><code>SND.BIN</code> parts 2 and 3</td><td><code>SsSeqOpen</code>, <code>SsSeqPlay</code>, called from <code>src/sound.c</code></td></tr>
+<tr><td>STR movie: video sectors interleaved with XA audio</td><td><code>MOVIE/*.STR</code>, <code>MOVIE2/ENDROLL1.STR</code></td><td><code>src/media_player.c</code>, through LIBCD&#39;s stream ring (<code>StSetRing</code>, <code>StGetNext</code>); the video is NITR-BS, below</td></tr>
+<tr><td>XA-ADPCM audio</td><td><code>XA/*.XA</code></td><td><code>src/media_player.c</code>, choosing a channel with the CD filter (<code>CdlSetfilter</code>, file 1)</td></tr>
+</tbody>
+</table>
+</div>
+<p>The arrays the executable holds are listed by <code>config/lain/assets.tsv</code>: every TMD model and every TIM image built
+into the program, with its address, size and SHA-256. The movies examined are 320 by 240. The XA files
+examined hold 32 channels of mono 4-bit ADPCM at 18.9 kHz, and the movies&#39; audio sectors have the same coding.</p>
+<h2 id="the-games-own-formats">The game&#39;s own formats</h2>
+<h3 id="napk-packed-data">&quot;napk&quot;: packed data</h3>
+<p>Most parts of <code>BIN.BIN</code> and the site files are packed. <code>UnpackNapk</code> (<code>src/napk.c</code>) reads:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Offset</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right">0</td><td>the tag &quot;napk&quot;</td></tr>
+<tr><td class="align-right">4</td><td>the unpacked size in bytes (a word)</td></tr>
+<tr><td class="align-right">8</td><td>the packed stream</td></tr>
+</tbody>
+</table>
+</div>
+<p>The stream is groups of a flag byte and up to eight items, the flag&#39;s bits read from the most significant: a 0
+bit is one literal byte; a 1 bit is two bytes, a distance less one and a length less three, and copies that many
+bytes from that far back in the output (so 1 to 256 bytes back, 3 to 258 long). The output goes to a block of
+the heap (<code>AllocHeapBlock</code>, <code>src/heap.c</code>) of the unpacked size.</p>
+<p>Unpacked, every packed part of these files is a TIM image except one: <code>BIN.BIN</code> part 20, a text file.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>File</th><th class="align-right">Parts</th><th>What they hold</th></tr>
+</thead>
+<tbody>
+<tr><td><code>BIN.BIN</code></td><td class="align-right">44</td><td>43 TIM images (parts 0, 1 and 9 unpacked, the rest packed: 4-bit, and 8-bit for parts 32 to 39), and part 20, the voice clips&#39; names (below)</td></tr>
+<tr><td><code>SITEA.BIN</code></td><td class="align-right">790</td><td>784 packed 8-bit TIM images (most of them 160 by 120 pixels) and 6 unpacked 16-bit ones</td></tr>
+<tr><td><code>SITEB.BIN</code></td><td class="align-right">558</td><td>551 packed 8-bit TIM images, one packed 24-bit image of 320 by 240, and 6 unpacked 16-bit ones</td></tr>
+</tbody>
+</table>
+</div>
+<p>Which part each screen loads is in its unit: <code>src/loading.c</code> for the loading screens, <code>src/about.c</code> for the About
+screen, <code>src/upgrade.c</code> for the upgrade screen; the site images are named by the nodes&#39; <code>imageParts</code>
+(<code>Node</code>, <code>include/nodes.h</code>) and read by <code>src/media_player.c</code>, and the voice screen&#39;s by <code>src/voice_screen.c</code>.</p>
+<h3 id="lapk-the-animation-clips-lapksbin">&quot;lapk&quot;: the animation clips (<code>LAPKS.BIN</code>)</h3>
+<p>Each of the 59 parts of <code>LAPKS.BIN</code> is one clip. <code>OpenClip</code> (<code>src/clip.c</code>) reads its header:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Offset</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right">0</td><td>the tag &quot;lapk&quot; and a word the code skips</td></tr>
+<tr><td class="align-right">8</td><td>the frame count (a word; 1 to 53 in the clips on the disc)</td></tr>
+<tr><td class="align-right">12</td><td>one 12-byte <code>ClipFrame</code> per frame: the frame&#39;s offset from the end of this table, its position (two halfwords), and its sound cue (a word)</td></tr>
+<tr><td class="align-right"></td><td>the frames</td></tr>
+</tbody>
+</table>
+</div>
+<p>A frame is a <code>ClipChunk</code>: its width and height (halfwords), its luminance and chrominance quantisers, the offset
+of its mask counted from that offset&#39;s own field, then the frame&#39;s NITR-BS bitstream (below). The mask is a
+<code>ClipMask</code>: a word nothing reads, the unpacked length, then the mask packed as &quot;napk&quot;&#39;s stream is (the same
+flag bytes and two-byte copies, with no header of its own). <code>DecodeClipFrame</code> decodes the image with the MDEC
+one 16-pixel column at a time, applies the mask to each column (<code>ApplyClipMask</code>) and loads it into VRAM. The
+frame&#39;s sound cue is handed back to the clip player (<code>src/lapks_player.c</code>) in <code>ClipFrameInfo</code>.</p>
+<p>Unpacked, the mask has two bits for each pixel, a byte for four, in rows of a quarter of the frame&#39;s width. A
+pixel&#39;s code 0 clears it to 0, which the GPU draws as transparent in a texture; 1 and 2 keep it with bit 15 (the
+GPU&#39;s semi-transparency bit) set; 3 keeps it with bit 15 clear, but where both pixels of a half byte are 3 they are left as
+decoded. A byte of 0 clears its four pixels and a byte of
+255 leaves them as decoded, without looking at the codes.</p>
+<h3 id="nitr-bs-the-video-bitstream">NITR-BS: the video bitstream</h3>
+<p>The movies and the clips code their pictures as NITR-BS bitstreams rather than the MDEC bitstreams of Sony&#39;s
+movie library. A movie frame, as the stream ring hands it over, is a <code>MovieFrame</code> (<code>include/media_player.h</code>):
+its luminance and chrominance quantisers (a byte each), its number (a halfword, which the end roll reads),
+then the bitstream. Every bitstream opens
+with its count of MDEC run/level codes (a word). <code>UnpackNitrBsFrame</code> (<code>src/lib/nitrbs/DECODE.s</code>, declared in
+<code>include/DECODE.h</code>) turns the bitstream into those codes, which <code>DecDCTin</code> and <code>DecDCTout</code> (LIBPRESS) decode
+into pixels. It looks codes up in <code>gSignedRunLevelCodes</code>, which <code>BuildSignedRunLevelCodes</code>
+(<code>src/lib/nitrbs/INIT.c</code>) fills from a table of 111 codes followed by the same codes with their level negated.
+The two kinds of picture use different tables: a movie&#39;s is <code>gNitrBsRunLevelCodes</code> (in <code>DECODE.s</code>, handed to it by
+<code>src/media_player.c</code> before a movie starts), a clip&#39;s <code>gRunLevelCodes</code> (<code>src/clip.c</code>, by <code>InitClipDecoder</code>).
+<code>DecodeClipFrame</code> refuses a clip frame of more than 0x3FFFF codes or of 360 rows or more.</p>
+<h3 id="voicebin-and-the-voice-clips-names"><code>VOICE.BIN</code> and the voice clips&#39; names</h3>
+<p><code>VOICE.BIN</code> holds 639 clips of 16-bit PCM with no header; the code copies each clip as samples. Three of them
+(parts 9 to 11) begin with a RIFF header, which is copied as samples like the rest. What each clip is
+called is not in the file: <code>BIN.BIN</code> part 20, unpacked, is a text of 639 lines ended by carriage return and line
+feed, line <em>n</em> the name of part <em>n</em>, from A.WAV to U_ZU.WAV: syllables such as KA.WAV and KYA.WAV, and names
+joined by an underscore such as A_CAVE.WAV and A_END.WAV.</p>
+<p><code>BuildSpeechPcm</code> (<code>src/speech.c</code>) reads that text into <code>gVoicePartNames</code>, turns a romaji string into WAV names
+(<code>%c_%c.WAV</code> or <code>%c_%s.WAV</code> for a join where the list has one), finds each name&#39;s line, reads that part (<code>LoadSpeechClip</code>),
+trims the joins and joins the clips into one buffer of PCM (<code>gSpeechPcm</code>). The search covers 638 lines
+(<code>VOICE_NAME_COUNT</code>), one fewer than the list: a name it does not find leaves it at 638, the last part
+(U_ZU.WAV), so that clip is played for its own name as for any name the list lacks.</p>
+<h3 id="sndbin"><code>SND.BIN</code></h3>
+<p>Four parts (<code>gSndParts</code>): the sound bank&#39;s VAB header (18,976 bytes, sector 0) and body (413,312 bytes, sector
+10), the grid&#39;s music (a SEQ of 1,402 bytes, sector 212) and the About screen&#39;s music (727 bytes, sector 213).
+<code>src/sound.c</code> reads the header into <code>sVabHeader</code>, which has exactly that size, opens the bank (<code>SsVabOpenHead</code>),
+sends the body to the sound processor (<code>SsVabTransBody</code>) and opens both sequences on the one bank (<code>SsSeqOpen</code>).</p>
+<h3 id="the-save-file">The save file</h3>
+<p>The game keeps one save on the card in the first port, in the file <code>BISLPS-01603LAINdata</code> (the same name on
+both discs) of one 8 KB block. Its layout is <code>CardSaveBlock</code> (<code>include/card.h</code>); <code>PackCardSaveBlock</code> and
+<code>UnpackCardSaveBlock</code> (<code>src/memcard.c</code>) write and read it:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Offset</th><th class="align-right">Size</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right">0</td><td class="align-right">512</td><td><code>CardHeader</code>, a copy of <code>gCardHeaderTemplate</code>: &quot;SC&quot;, 0x13 (an icon of three frames), one block</td></tr>
+<tr><td class="align-right">4</td><td class="align-right">&lt; 64</td><td>the title, Shift-JIS: a prefix (<code>gCardTitlePrefix</code>, or one time in 70 <code>gCardTitlePrefixRare</code>), the load number, and one of the player&#39;s counters chosen at random</td></tr>
+<tr><td class="align-right">96</td><td class="align-right">32</td><td>the icon&#39;s 16-colour palette</td></tr>
+<tr><td class="align-right">128</td><td class="align-right">384</td><td>the icon&#39;s three frames, 16 by 16 pixels of 4 bits</td></tr>
+<tr><td class="align-right">512</td><td class="align-right">4</td><td><code>CardSaveData.signature</code>, 0x4C41494E (<code>CARD_SAVE_SIGNATURE</code>: the bytes &quot;NIAL&quot;)</td></tr>
+<tr><td class="align-right">516</td><td class="align-right">20</td><td>the player&#39;s name (<code>gPlayerName</code>)</td></tr>
+<tr><td class="align-right">536</td><td class="align-right">4</td><td>the load count</td></tr>
+<tr><td class="align-right">540</td><td class="align-right">18</td><td>nine halfwords, in order <code>currentDisc</code>, <code>gatesOpened</code>, <code>p2NodesOpened</code>, <code>upgradesApplied</code>, <code>endRollCount</code>, <code>cursorColumn</code>, <code>cursorRow</code>, <code>otherDiscCursorColumn</code>, <code>otherDiscCursorRow</code></td></tr>
+<tr><td class="align-right">558</td><td class="align-right">2,864</td><td><code>nodes[716]</code>: for each node of <code>gNodes</code>, bytes 34 to 37 of its <code>Node</code> (the upper half of <code>flags</code> and <code>unlockedBy</code>)</td></tr>
+<tr><td class="align-right">3,456</td><td class="align-right">27</td><td>the checks: byte <em>i</em> is the exclusive or of the 128 bytes of page <em>i</em>, for the 27 pages before it</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>CardSaveData</code> ends at 3,424; the bytes up to the checks are zero. <code>PackCardSaveBlock</code> returns 28, the number of
+128-byte pages that hold all this, and the writer sends 28 pages (3,584 bytes). <code>UnpackCardSaveBlock</code> refuses a
+save if any check fails, then if the signature is wrong.</p>
+<h2 id="oddities">Oddities</h2>
+<ul>
+<li><strong>A save block is built to measure a read.</strong> Both places that read a save (<code>src/kana_entry.c</code>, <code>src/system_menu.c</code>) call <code>PackCardSaveBlock</code> on the buffer the card is then read into, only for the length it returns: the whole block is filled and checksummed, then overwritten by the read.</li>
+<li><strong>The last voice clip is reached by failing.</strong> See <code>VOICE.BIN</code> above.</li>
+<li><strong>Unread rows and routines.</strong> <code>gDiscFiles</code>&#39; rows for the executable, <code>SYSTEM.CNF</code> and the <code>.INF</code> file are never read, nor are <code>src/cd.c</code>&#39;s two routines that read by name.</li>
+</ul>
+<h2 id="what-is-not-known">What is not known</h2>
+<ul>
+<li><strong>How the data was written:</strong> the encoder of the NITR-BS movies and clips, how the clip masks were made, and which tool packed the &quot;napk&quot; parts.</li>
+<li><strong>The word after &quot;lapk&quot;:</strong> in 57 of the 59 clips it is the clip&#39;s size less 8; the code skips it.</li>
+</ul>
+</article>
+<nav class="pager" aria-label="Chapter navigation">
+<a class="pager-link pager-prev" href="program-map.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; <span class="pager-sec">&sect;1</span> Program map</span></a>
+<a class="pager-link pager-next" href="findings.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;3</span> What the program holds that play does not reach &rarr;</span></a>
+</nav>
+</div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Names — Serial Experiments Lain</title>
+<meta name="description" content="Names — Serial Experiments Lain">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Names — Serial Experiments Lain">
+<meta property="og:description" content="Names — Serial Experiments Lain">
+<meta property="og:image" content="../assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Names — Serial Experiments Lain">
+<meta name="twitter:description" content="Names — Serial Experiments Lain">
+<meta name="twitter:image" content="../assets/social-preview.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" aria-label="Table of contents">
+<div class="sidebar-head">
+<a class="brand" href="../index.html">Serial Experiments Lain</a>
+</div>
+<details class="nav-drawer" open>
+<summary class="nav-toggle">Contents</summary>
+<nav class="nav-list">
+<ul class="toc-front">
+<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
+</ul>
+<p class="toc-group-label">Reference</p>
+<ol class="toc-group">
+<li><a href="program-map.html"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
+<li><a href="formats.html"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
+<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
+</ol>
+<p class="toc-group-label">Systems</p>
+<ol class="toc-group">
+<li><a href="systems--clips.html"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
+<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
+<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
+<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
+<li><a href="systems--sound.html"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
+<li><a href="systems--speech.html"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
+<li><a href="systems--frame.html"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
+<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
+<li><a href="systems--grid-menu.html"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
+<li><a href="systems--media-player.html"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
+<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
+<li><a href="systems--scenes.html"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
+<li><a href="systems--start-screen.html"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
+<li><a href="systems--system-menu.html"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
+</ol>
+<p class="toc-group-label">Appendices</p>
+<ol class="toc-group">
+<li><a href="building.html"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
+<li><a href="names.html" class="active" aria-current="page"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
+<li><a href="assembly.html"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
+<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
+</ol>
+<div class="nav-assets">
+<p class="toc-group-label">Plates</p>
+<ul class="toc-plates">
+<li><a href="../assets/progress.png">progress.png</a></li>
+<li><a href="../assets/naming.png">naming.png</a></li>
+<li><a href="../assets/social-preview.png">social-preview.png</a></li>
+</ul>
+</div>
+</nav>
+</details>
+</aside>
+<main class="main">
+<div class="container">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Appendices</span><span aria-hidden="true">/</span><span>&sect;B Names</span></nav>
+<article class="prose">
+<h1 id="names">Names</h1>
+<p>The executable keeps no symbols, so almost every name in the game&#39;s own code was chosen here. A name in this tree
+is one of three things:</p>
+<ul>
+<li><strong>Sony&#39;s,</strong> for everything the development kit defines: the library routines and globals as the kit&#39;s archive objects spell them, and the types, macros and constants of its headers (<code>GsSPRITE</code>, <code>CdlLOC</code>, <code>POLY_FT4</code>).</li>
+<li><strong>Spelled by the image,</strong> where the executable&#39;s own bytes give the name (below).</li>
+<li><strong>A descriptive name chosen here,</strong> which says what the routine, global, record or field is or does, as far as that is known. It makes no claim about what the authors called it. Where all that is known is that nothing reads a thing, the name says so: a field <code>unused</code>, a global <code>gUnusedNapkWord1</code> or <code>gCdUnreadWord</code>.</li>
+</ul>
+<p>The order of the uninitialized globals in the executable follows the authors&#39; names for them
+(<a href="building.html">building.md</a>), but no name of the game&#39;s code is recovered from it.</p>
+<h2 id="what-the-image-spells">What the image spells</h2>
+<p>The executable carries no symbol table or debug records. Only one in-game helper prints a C-like identifier of its
+own; the remaining strings are original diagnostic vocabulary, format templates, data names, and library revision
+stamps that inform—but do not literally spell—the descriptive names chosen here:</p>
+<ul>
+<li><strong>Self-printed helper (<code>PurgeIdle</code>)</strong>: the inlined clip-player helper (<code>src/lapks_player.c</code>) prints its own diagnostic string <code>PurgeIdle\n</code> (executable file offset <code>+0x9C0</code>, loaded <code>0x800101C0</code>) via <code>FntPrint</code>, and keeps that spelling.</li>
+<li><strong>Diagnostic prefixes and log strings (not recovered C symbol names)</strong>: the heap diagnostics in <code>src/heap.c</code> begin with <code>malloc::</code> and <code>free::</code> (<code>malloc::magic field corrupt</code>, <code>free::magic field corrupt(next)</code>, <code>allocate fault</code>, <code>WARNING:This block may be damaged!</code>), and <code>src/main.c</code> prints <code>1left memory %d</code> and <code>2left memory %d</code>. Because LIBC2 already exports <code>malloc</code> and <code>free</code> (<code>src/lib/c2/malloc.s</code>), the tree&#39;s descriptive names <code>AllocHeapBlock</code>, <code>FreeHeapBlock</code>, and <code>GetLeftMemory</code> are chosen here from that diagnostic vocabulary rather than literally spelled by the binary. Likewise <code>main</code> passes <code>d:\usr\tmp\psx.log</code> (<code>+0x800</code>) to the empty host-log stub (<code>OpenHostLog</code>, <code>src/host_log.c</code>), <code>RenderMenuText</code> (<code>src/system_menu.c</code>) formats <code>Application Version %d.0</code> (<code>+0x9EC</code>), and <code>src/lapks_player.c</code> / <code>src/media_player.c</code> print <code>MEMORY TOO FEW</code>.</li>
+<li><strong>Speech WAV filename formats</strong>: <code>BuildSpeechPcm</code> (<code>src/speech.c</code>) formats voice archive entries with <code>%c.WAV</code>, <code>%s.WAV</code>, and the compound templates <code>%c_%c.WAV</code> (<code>+0x222C</code>) and <code>%c_%s.WAV</code> (<code>+0x2238</code>). These templates are original literal data; the C routine and buffer names in <code>src/speech.c</code> are descriptive.</li>
+<li><strong>The game&#39;s data names itself</strong>: every node of <code>gNodes</code> (<code>src/nodes.c</code>) carries a name the game shows (<code>Cou001</code>, <code>Dc1001</code>, <code>GaTE01</code>, ...), the save file is <code>BISLPS-01603LAINdata</code>, and the disc&#39;s file names (<code>LAPKS.BIN</code>, <code>SITEA.BIN</code>, ...) give the routines and tables that read them their words (<code>gLapksParts</code>, <code>gSiteAParts</code>).</li>
+<li><strong>Decoder and SDK revision stamps</strong>: the image carries the bitstream decoder stamp <code>NITR-BS REV1.3</code> (<code>+0x3864</code>) and three Sony Runtime Library 4.3 RCS stamps—<code>$Id: sys.c,v 1.140 1998/01/12 07:52:27 noda Exp yos $</code> (<code>+0x29B4</code>, <code>src/lib/gpu/sys.c</code>), <code>$Id: bios.c,v 1.86 1997/03/28 07:42:42 makoto Exp yos $</code> (<code>+0x318C</code>, <code>src/lib/cd/bios.c</code>), and <code>$Id: intr.c,v 1.75 1997/02/07 09:00:36 makoto Exp $</code> (<code>+0x3474</code>, <code>src/lib/etc/intr.c</code>). These establish decoder and SDK provenance (<a href="findings.html#runtime-library-43-with-an-interim-4344-libpad-and-unoptimised-nitr-bs-rev13">findings.md</a>); none of them names a game source file (<code>INIT.c</code> and <code>DECODE.s</code> under <code>src/lib/nitrbs/</code> are chosen module names).</li>
+</ul>
+<h2 id="conventions-of-the-descriptive-names">Conventions of the descriptive names</h2>
+<ul>
+<li>Routines are <code>PascalCase</code>, verb first: <code>RunGridMenu</code>, <code>UnpackNapk</code>, <code>LoadSpeechClip</code>, <code>PollCdRequest</code>. A routine that runs a screen until it ends is <code>Run...</code>; one that does a frame&#39;s work is <code>Update...</code> or <code>Step...</code>; one that tests a request is <code>Poll...</code>.</li>
+<li>Globals are <code>g</code> followed by <code>PascalCase</code> (<code>gNodes</code>, <code>gTrackIndex</code>), every one of the game&#39;s 626; file-local statics are <code>s</code> followed by <code>PascalCase</code> (<code>sCdRequests</code>, <code>sHeapArea</code>), every one of its 59.</li>
+<li>Records are <code>PascalCase</code> typedefs (<code>Node</code>, <code>Track</code>, <code>DiscFile</code>, <code>FilePart</code>, <code>CardSaveData</code>); fields and locals are <code>lowerCamelCase</code>; constants and macros are <code>UPPER_SNAKE_CASE</code> (<code>CD_REQUEST_COUNT</code>, <code>VOICE_NAME_COUNT</code>, <code>CARD_SAVE_SIGNATURE</code>).</li>
+<li>An array of the game&#39;s own data is named for what it holds, with its format last: <code>gHorizonTim</code>, <code>gLabelBandTmd</code>, <code>gLargeSphereTmd</code>. A table of a disc file&#39;s parts is <code>g&lt;File&gt;Parts</code>.</li>
+<li>A file of <code>src/</code> is named for what it holds (<code>media_player.c</code>, <code>memcard.c</code>, <code>band_tmd.c</code>); a file whose object holds only images or models no one screen owns is numbered, in the original&#39;s object order (<code>tim_data.s</code>, <code>tim_data_3.s</code> to <code>tim_data_6.s</code>, <code>tmd_data_5.c</code>).</li>
+<li>&quot;previous&quot; is spelled out in every name, never shortened.</li>
+</ul>
+<h2 id="the-programs-words">The program&#39;s words</h2>
+<p>The game&#39;s own words, as the code uses them. Where a word could be confused with another, both are given.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Word</th><th>Means</th><th>Read</th></tr>
+</thead>
+<tbody>
+<tr><td>site</td><td>One half of the game: Site A is disc 1, Site B disc 2 (<code>LAIN_1.INF</code>, <code>LAIN_2.INF</code>). Each has its own grid, its own images (<code>SITEA.BIN</code>, <code>SITEB.BIN</code>) and its own movies.</td><td><code>EnsureSiteDisc</code>, <code>gSiteParts</code></td></tr>
+<tr><td>level</td><td>One layer of a site&#39;s grid: 22 on Site A and 13 on Site B (<code>GetGridLevelCount</code>), each of three rows of eight cells, shown as &quot;Site A level.&quot; on screen. Not a floor or a page.</td><td><code>gGridCells</code>, <code>gSiteALevelTim</code></td></tr>
+<tr><td>cell</td><td>One place of a level, holding at most one node.</td><td><code>GridCell</code>, <code>gGridCells</code></td></tr>
+<tr><td>node</td><td>One of the 716 entries of <code>gNodes</code>: its name, four titles, three words, three image parts, its track, its place on the grid and its state.</td><td><code>Node</code>, <code>include/nodes.h</code></td></tr>
+<tr><td>word</td><td>One of the 417 strings of <code>gWords</code>; a node has up to three (-1 for none).</td><td><code>gWords</code>, <code>RunGridMenu</code></td></tr>
+<tr><td>title</td><td>One of the 51 strings of <code>gTitles</code>; a node has four, drawn on its caption.</td><td><code>gTitles</code>, <code>SetCellCaption</code></td></tr>
+<tr><td>caption</td><td>The plate of titles drawn for the cell under the cursor.</td><td><code>SetCellCaption</code>, <code>DrawCaption</code></td></tr>
+<tr><td>gate</td><td>One of the four nodes <code>GaTE01</code> to <code>GaTE04</code> (kind 8); the system menu&#39;s site change is refused until all four are opened.</td><td><code>RunGateScreen</code>, <code>gGatesOpened</code></td></tr>
+<tr><td>upgrade</td><td>A step of <code>gUpgradesApplied</code>; a node&#39;s flags carry an upgrade count compared with it.</td><td><code>RunUpgradeScreen</code></td></tr>
+<tr><td>track</td><td>One of the 736 rows of <code>gTracks</code>: a movie or an XA channel. A node&#39;s track below 518 plays in the media player and one from 518 to 698 on the voice screen; 699 to 732 are idle media, 733 follows the end roll on the voice screen and 735 is the end roll.</td><td><code>Track</code>, <code>gTrackIndex</code></td></tr>
+<tr><td>media player</td><td>The screen that plays a node&#39;s track below 518 (<code>src/media_player.c</code>): the movie or audio, the word ring, the track images and the Play and Exit controls.</td><td><code>RunMediaPlayer</code>, <code>PlayMediaTrack</code></td></tr>
+<tr><td>voice screen</td><td>The screen for tracks 518 to 698 and for 733 after the end roll (<code>src/voice_screen.c</code>): it plays the XA track and animates the track image, and below 639 and on 733 it first speaks the player&#39;s name with the voice clips.</td><td><code>RunVoiceScreen</code></td></tr>
+<tr><td>end roll</td><td>The closing movie (<code>MOVIE2/ENDROLL1.STR</code>), counted in <code>gEndRollCount</code> (up to 9,999).</td><td><code>PlayEndRoll</code></td></tr>
+<tr><td>end roll spheres</td><td>The 3D scene of one large and five small spheres on track 733.</td><td><code>InitEndRollSpheres</code>, <code>src/special_scenes.c</code></td></tr>
+<tr><td>movie</td><td>A streamed STR video from <code>MOVIE/</code> or <code>MOVIE2/</code>. Not a clip.</td><td><code>MovieDecoder</code>, <code>src/media_player.c</code></td></tr>
+<tr><td>clip</td><td>One animation of <code>LAPKS.BIN</code>, masked and decoded a frame at a time. Not a movie.</td><td><code>src/clip.c</code>, <code>ClipSlot</code></td></tr>
+<tr><td>sequence</td><td>A batch of one to six clips played back to back. Not music.</td><td><code>PlaySequenceClips</code>, <code>sSequenceSlots</code></td></tr>
+<tr><td>music</td><td>One of the two sequences of <code>SND.BIN</code>: the grid&#39;s and the About screen&#39;s.</td><td><code>gGridMusicSeq</code>, <code>gAboutMusicSeq</code>, <code>PlayMusic</code></td></tr>
+<tr><td>part</td><td>One piece of a disc archive, by its row in the file&#39;s part table.</td><td><code>FilePart</code>, <code>src/file_parts.c</code></td></tr>
+<tr><td>speech</td><td>PCM built from the voice clips for a romaji string.</td><td><code>BuildSpeechPcm</code></td></tr>
+<tr><td>kana entry</td><td>The screen where the player spells a name in kana, kept in romaji in <code>gPlayerName</code>.</td><td><code>RunKanaEntryMenu</code></td></tr>
+<tr><td>system menu</td><td>The menu of Load, About, Site (Change), Save and Exit.</td><td><code>UpdateSystemMenu</code>, <code>RenderMenuText</code></td></tr>
+<tr><td>About screen</td><td>The system menu&#39;s About item: scrolling images with their own music.</td><td><code>RunAboutScreen</code>, <code>src/about.c</code></td></tr>
+<tr><td>continue prompt</td><td>The end-or-continue screen after the end roll. Not the disc change prompt.</td><td><code>RunContinuePrompt</code></td></tr>
+<tr><td>disc change</td><td>The prompt to insert the other site&#39;s disc, and the swap of the file table.</td><td><code>src/disc_change.c</code></td></tr>
+<tr><td>pad event</td><td>The code <code>ReadPadEvent</code> leaves in <code>gPadEvent</code> for a new press: directions 1 to 8, then the shoulder, stick and face buttons.</td><td><code>ReadPadEvent</code></td></tr>
+<tr><td>MemCard / CardSave</td><td><code>MemCard...</code> is the card input and output (after LIBMCRD&#39;s prefix); <code>Card...</code> is the save block&#39;s layout.</td><td><code>include/card.h</code>, <code>src/memcard.c</code></td></tr>
+<tr><td>tpage</td><td>A GPU texture page, as LIBGPU&#39;s <code>GetTPage</code> returns it. Not a level.</td><td><code>gPlayerTPage</code></td></tr>
+<tr><td>SpriteQuad</td><td>The rotatable textured quad record. Not the grid&#39;s single orbiting quad effect (<code>gTexturedQuad</code>).</td><td><code>include/sprite_quad.h</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="sonys-names">Sony&#39;s names</h2>
+<ul>
+<li><strong>Library routines and globals</strong> are those the Runtime Library 4.3 objects export, and its static routines and data keep the names the objects carry. Static data, inlined helpers and records that no object names, and the types, macros and constants the kit&#39;s headers do not define, have names chosen here, in the library&#39;s own style; they are declared in internal headers (<code>*_int.h</code>). The kit&#39;s headers are included, never copied.</li>
+<li><strong>LIBPAD&#39;s</strong> records <code>PadState</code> (a controller&#39;s state, one per port) and <code>SerialRegisters</code> (the controller port&#39;s registers as LIBPAD reads them) are named here, in <code>src/lib/libpad/pad_int.h</code>.</li>
+<li><strong>NITRBS</strong>, the NITR-BS decoder, is the game&#39;s own library and no kit object names it: <code>UnpackNitrBsFrame</code>, <code>BuildSignedRunLevelCodes</code> and its tables are named here.</li>
+<li><strong>The startup</strong>, <code>src/lib/obj/2MBYTE.s</code>, exports the names the kit&#39;s <code>2MBYTE.OBJ</code> exports (<code>__SN_ENTRY_POINT</code>, <code>__main</code>, <code>stup0</code> to <code>stup2</code>).</li>
+</ul>
+</article>
+<nav class="pager" aria-label="Chapter navigation">
+<a class="pager-link pager-prev" href="building.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; <span class="pager-sec">&sect;A</span> Building</span></a>
+<a class="pager-link pager-next" href="assembly.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;C</span> Assembly in the build &rarr;</span></a>
+</nav>
+</div>
+</main>
+</div>
+</body>
+</html>

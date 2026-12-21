@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembly in the build — Serial Experiments Lain</title>
+<meta name="description" content="Assembly in the build — Serial Experiments Lain">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Assembly in the build — Serial Experiments Lain">
+<meta property="og:description" content="Assembly in the build — Serial Experiments Lain">
+<meta property="og:image" content="../assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Assembly in the build — Serial Experiments Lain">
+<meta name="twitter:description" content="Assembly in the build — Serial Experiments Lain">
+<meta name="twitter:image" content="../assets/social-preview.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" aria-label="Table of contents">
+<div class="sidebar-head">
+<a class="brand" href="../index.html">Serial Experiments Lain</a>
+</div>
+<details class="nav-drawer" open>
+<summary class="nav-toggle">Contents</summary>
+<nav class="nav-list">
+<ul class="toc-front">
+<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
+</ul>
+<p class="toc-group-label">Reference</p>
+<ol class="toc-group">
+<li><a href="program-map.html"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
+<li><a href="formats.html"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
+<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
+</ol>
+<p class="toc-group-label">Systems</p>
+<ol class="toc-group">
+<li><a href="systems--clips.html"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
+<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
+<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
+<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
+<li><a href="systems--sound.html"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
+<li><a href="systems--speech.html"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
+<li><a href="systems--frame.html"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
+<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
+<li><a href="systems--grid-menu.html"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
+<li><a href="systems--media-player.html"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
+<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
+<li><a href="systems--scenes.html"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
+<li><a href="systems--start-screen.html"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
+<li><a href="systems--system-menu.html"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
+</ol>
+<p class="toc-group-label">Appendices</p>
+<ol class="toc-group">
+<li><a href="building.html"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
+<li><a href="names.html"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
+<li><a href="assembly.html" class="active" aria-current="page"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
+<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
+</ol>
+<div class="nav-assets">
+<p class="toc-group-label">Plates</p>
+<ul class="toc-plates">
+<li><a href="../assets/progress.png">progress.png</a></li>
+<li><a href="../assets/naming.png">naming.png</a></li>
+<li><a href="../assets/social-preview.png">social-preview.png</a></li>
+</ul>
+</div>
+</nav>
+</details>
+</aside>
+<main class="main">
+<div class="container">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Appendices</span><span aria-hidden="true">/</span><span>&sect;C Assembly in the build</span></nav>
+<article class="prose">
+<h1 id="assembly-in-the-build">Assembly in the build</h1>
+<p>The 46 game objects in <code>config/lain/SLPS.LNK</code> come from 39 C files and seven assembly files. The seven
+assembly files contain data, not game instructions. Their placement and exported labels matter:</p>
+<ul>
+<li><code>src/kana_data.s</code> keeps the four romaji tables together in <code>.data</code>, between the kana and speech objects. They occupy 8, 8, 4 and 8 bytes. Compiling them as separate C arrays at <code>-G8</code> puts them in <code>.sdata</code> instead.</li>
+<li><code>src/tim_data.s</code>, <code>src/tim_data_3.s</code>, <code>src/tim_data_5.s</code> and <code>src/tim_data_6.s</code> export seven, one, two and two <code>Flags</code> aliases respectively. Each points four bytes past a TIM&#39;s magic word. <code>UploadTim</code> takes the beginning of a TIM; direct <code>GsGetTimInfo</code> calls take the flags word. The aliases do not allocate storage.</li>
+<li><code>src/tim_data_4.s</code> and <code>src/level_label_tmd.s</code> remain assembly data objects because their callers address 4-byte and 8-byte header externs under <code>-G8</code> (<code>extern u_long</code>, <code>extern struct TmdIdFlags</code>, <code>extern u_long[2]</code>). Defining full-size C arrays contradicts those header-sized externs and shifts <code>$gp</code>-relative addressing.</li>
+</ul>
+<p>The startup (<code>src/lib/obj/2MBYTE.s</code>) and NITR-BS decoder (<code>src/lib/nitrbs/DECODE.s</code>) contain instructions.
+Of the 445 Sony library modules, 137 are in assembly. The reverb tables (<code>spu/S_RMP0.c</code>, <code>spu/S_RMP2.c</code>),
+GTE tables (<code>gte/sqrtbl.c</code>, <code>gte/cstbl.c</code>, <code>gte/sincos.c</code>) and graphics globals (<code>libgs/GLOBAL.c</code>) are
+C data definitions under <code>src/lib/</code>. See <a href="building.html">building.md</a> for the distinction between the
+library source checks and the public build using the kit&#39;s archives.</p>
+</article>
+<nav class="pager" aria-label="Chapter navigation">
+<a class="pager-link pager-prev" href="names.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; <span class="pager-sec">&sect;B</span> Names</span></a>
+<a class="pager-link pager-next" href="kept-constructs.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;D</span> Constructs the original&#39;s bytes need &rarr;</span></a>
+</nav>
+</div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building — Serial Experiments Lain</title>
+<meta name="description" content="Building — Serial Experiments Lain">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Building — Serial Experiments Lain">
+<meta property="og:description" content="Building — Serial Experiments Lain">
+<meta property="og:image" content="../assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Building — Serial Experiments Lain">
+<meta name="twitter:description" content="Building — Serial Experiments Lain">
+<meta name="twitter:image" content="../assets/social-preview.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" aria-label="Table of contents">
+<div class="sidebar-head">
+<a class="brand" href="../index.html">Serial Experiments Lain</a>
+</div>
+<details class="nav-drawer" open>
+<summary class="nav-toggle">Contents</summary>
+<nav class="nav-list">
+<ul class="toc-front">
+<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
+</ul>
+<p class="toc-group-label">Reference</p>
+<ol class="toc-group">
+<li><a href="program-map.html"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
+<li><a href="formats.html"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
+<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
+</ol>
+<p class="toc-group-label">Systems</p>
+<ol class="toc-group">
+<li><a href="systems--clips.html"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
+<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
+<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
+<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
+<li><a href="systems--sound.html"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
+<li><a href="systems--speech.html"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
+<li><a href="systems--frame.html"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
+<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
+<li><a href="systems--grid-menu.html"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
+<li><a href="systems--media-player.html"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
+<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
+<li><a href="systems--scenes.html"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
+<li><a href="systems--start-screen.html"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
+<li><a href="systems--system-menu.html"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
+</ol>
+<p class="toc-group-label">Appendices</p>
+<ol class="toc-group">
+<li><a href="building.html" class="active" aria-current="page"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
+<li><a href="names.html"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
+<li><a href="assembly.html"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
+<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
+</ol>
+<div class="nav-assets">
+<p class="toc-group-label">Plates</p>
+<ul class="toc-plates">
+<li><a href="../assets/progress.png">progress.png</a></li>
+<li><a href="../assets/naming.png">naming.png</a></li>
+<li><a href="../assets/social-preview.png">social-preview.png</a></li>
+</ul>
+</div>
+</nav>
+</details>
+</aside>
+<main class="main">
+<div class="container">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Appendices</span><span aria-hidden="true">/</span><span>&sect;A Building</span></nav>
+<article class="prose">
+<h1 id="building">Building</h1>
+<p>Serial Experiments Lain was built with SN Systems&#39; PsyQ development kit for Sony&#39;s Runtime Library 4.3 (the
+Japanese disc, DTL-S2340). The game&#39;s own code, its startup and the NITR-BS movie decoder are compiled here with
+the tools of that kit. Sony&#39;s libraries are decompiled in <code>src/lib</code> too, but Sony compiled them, LIBSN
+apart, with tools it never shipped, so a build from period tools links the kit&#39;s own archives, as the game&#39;s
+authors did. Two inputs are not source: the order of the uninitialized globals, and the bytes the tree does
+not hold (the game&#39;s pictures and models, and six controller-library modules), which are read from the
+reader&#39;s own executable. <code>build.sh</code> runs the whole build locally from those tables and checks the result&#39;s
+SHA-256.</p>
+<h2 id="the-discs-and-the-executable">The discs and the executable</h2>
+<p>Both discs boot one executable, <code>SLPS_016.03</code> on disc 1 (SLPS-01603) and <code>SLPS_016.04</code> on disc 2 (SLPS-01604):
+the same 618,496 bytes, SHA-256 <code>33e8e8f8ae7eea1a94d392dc851f639090633bcfb037de164ac5c3a39ef02f95</code>. It loads at
+<code>0x80010000</code>, starts at <code>0x8001307C</code> and stays resident; every other file on the discs is data it reads
+(<a href="formats.html">formats.md</a>). So the tree builds one program, <code>SLPS</code>, once (<code>config/lain/builds.tsv</code>).</p>
+<p>The image is laid out in the command file&#39;s section order: read-only data, then the code (the startup, the
+game&#39;s own 177,964 bytes, then the libraries&#39; 206,568 bytes), then initialized data; the uninitialized data
+follows it in memory.</p>
+<h2 id="what-buildsh-does">What <code>build.sh</code> does</h2>
+<p><code>sh build.sh</code> builds the executable from the tree, the reader&#39;s PsyQ 4.3 kit and the reader&#39;s retail executable,
+and stops with an error at the first input whose SHA-256 is not the one the tables give:</p>
+<ol>
+<li><strong>Check the tools and headers.</strong> Each tool of <code>config/lain/tools.tsv</code> is found in the reader&#39;s kit directory by file name and SHA-256, and each of the 51 kit headers by <code>config/lain/headers.sha256</code>.</li>
+<li><strong>Extract the arrays.</strong> The 113 arrays of the game&#39;s own data that the source includes but the tree does not hold (78 TMD models and 35 TIM images, 106,624 bytes) are cut from the reader&#39;s executable at the address and size <code>config/lain/assets.tsv</code> gives, checked by SHA-256 and written as the include files the units name.</li>
+<li><strong>Compile the game.</strong> Each C unit of <code>src/</code> is preprocessed by CPPPSX, compiled by CC1PSX at <code>-O2 -G8</code> and assembled by ASPSX 2.77 with its divide checks. An object left holding the placeholder words of the GTE macros would be rewritten by DMPSX; the game&#39;s own code uses no GTE instruction.</li>
+<li><strong>Assemble the hand-written units.</strong> The seven data units <code>src/*.s</code>, the startup <code>src/lib/obj/2MBYTE.s</code> and the decoder&#39;s <code>src/lib/nitrbs/DECODE.s</code> are assembled by ASMPSX.</li>
+<li><strong>Build NITRBS.</strong> The NITR-BS decoder is a library of the program&#39;s own (<code>src/lib/nitrbs/NITRBS.LST</code>), not a kit library: its C member <code>INIT.c</code> is compiled by the same CC1PSX at <code>-O0 -G0</code>, unoptimised.</li>
+<li><strong>Take Sony&#39;s libraries from the kit.</strong> The sixteen libraries the game links are the kit&#39;s archives, each checked by the SHA-256 in <code>config/lain/libraries.tsv</code>. LIBPAD is rebuilt from the kit&#39;s archive with six of its modules replaced by objects made from the reader&#39;s executable (<code>config/lain/stated.tsv</code>, below).</li>
+<li><strong>Declare the commons&#39; order</strong> (<code>config/lain/commons.tsv</code>, below).</li>
+<li><strong>Link</strong> with PSYLINK 2.73: the 47 objects in the order <code>config/lain/SLPS.LNK</code> lists them (the startup, then the 46 game units), then the seventeen libraries in its order; convert the result to a PS-X executable and compare its SHA-256 with <code>builds.tsv</code>&#39;s.</li>
+</ol>
+<pre><code>PSYQ_4_3=/path/to/psyq-4.3 SLPS_EXE=/path/to/SLPS_016.03 sh build.sh
+</code></pre>
+<p>The first variable names the kit&#39;s root (holding <code>PSX/INCLUDE</code>, <code>PSX/LIB</code> and the tools), the second the
+retail executable of either disc. All tools of this build are Win32 programs: on Windows they run directly,
+elsewhere a third variable names the command that runs one (<code>sh build.sh --help</code> lists every option).
+<code>--build-dir DIR</code> chooses the working directory (default <code>build-verify</code>), and <code>--report DIR</code> copies the match
+report <code>config/lain/reports/SLPS_016.03.json</code> there once the SHA-256 has passed. A successful run ends with
+<code>Verified 1 executable(s) cleanly.</code></p>
+<h3 id="report-publication">Report publication</h3>
+<p><code>.github/workflows/verify.yml</code> publishes the committed objdiff match report under <code>config/lain/reports/</code> on
+pushes to <code>master</code> without compiling in CI and skips cleanly on forks. Local byte-for-byte verification runs
+through <code>sh build.sh</code> as described above.</p>
+<h3 id="what-the-local-build-proves">What the local build proves</h3>
+<p>A pass proves that the game&#39;s 46 units, its startup and the NITR-BS decoder, built from this tree with the period
+tools, linked with the kit&#39;s libraries, give the retail executable byte for byte. Of the 618,496 bytes, 12,432
+(LIBPAD&#39;s six modules) and the 113 arrays (106,624) come from the reader&#39;s executable rather than from source.</p>
+<p>It does not compile the Sony modules in <code>src/lib</code>: no compiler of the 4.3 kit reproduces them (next section).</p>
+<h2 id="the-tools">The tools</h2>
+<p>All hashes are SHA-256; <code>config/lain/tools.tsv</code> lists each tool with its size and what it is used for.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Role</th><th>Tool</th><th>Version</th><th>SHA-256</th><th>Kit</th></tr>
+</thead>
+<tbody>
+<tr><td>Preprocessor</td><td>CPPPSX</td><td>2.8.0 SN32 Build 4.0.0007</td><td><code>7becd3512121a037d6c413e35ec4d895c968ec2a52e84a24020e9e21e81a1919</code></td><td>4.3</td></tr>
+<tr><td>Compiler (game, NITRBS)</td><td>CC1PSX</td><td>2.8.0 SN32 Build 4.0.0007</td><td><code>17081b8e39a92078b16aa788f419306c0d77b28c30a02b9bb9c208cac172e5be</code></td><td>4.3</td></tr>
+<tr><td>Assembler (game, NITRBS)</td><td>ASPSX</td><td>2.77</td><td><code>60a72cc29aa556cd45db1224669583e0e00ecb7b19ecc2efa5da63a6e1598bbb</code></td><td>4.3</td></tr>
+<tr><td>Assembler (hand-written units)</td><td>ASMPSX</td><td>2.45</td><td><code>c4d686bd6ec9035b3b2295429e765f90b3d997a7f2666790008676ce4d0e85fa</code></td><td>4.3</td></tr>
+<tr><td>GTE post-processor</td><td>DMPSX</td><td>3.04</td><td><code>d4b19e89d485fb5536303200f7dd53e328178d9b5e80fe079a7d4ce36955eb92</code></td><td>4.3</td></tr>
+<tr><td>Linker</td><td>PSYLINK</td><td>2.73</td><td><code>0ee365fa3d31da71ba7086ccecd3d0df2fa39d4ad429e6a983fd9e4037272c6b</code></td><td>4.3</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>tools.tsv</code> also lists the tools Sony&#39;s libraries were built with (next section): two that no kit ships, and
+for LIBSN, CC1PSX 2.6.0 (the DOS compiler of the 3.5 kit) and ASPSX 2.21 (the DOS assembler of the 3.3 kit).</p>
+<h3 id="what-the-games-code-shows-of-its-tools">What the game&#39;s code shows of its tools</h3>
+<p>These facts of the retail executable&#39;s own code (between the startup and the first library module) decide the
+tools and options; a reader comparing the source with the original&#39;s code meets each of them.</p>
+<ul>
+<li><strong><code>-G8</code>.</strong> The game&#39;s code reaches small data through <code>$gp</code> 2,793 times; the library code never does. At <code>-G8</code> every global of eight bytes or less goes to small data.</li>
+<li><strong><code>li</code> is <code>addiu</code>.</strong> The assembler writes <code>li</code> of a constant below 0x8000 as <code>addiu $r,$zero,N</code> (2,884 times in the game&#39;s code), as ASPSX 2.77 does; the only three <code>ori $r,$zero,N</code> load constants of 0x8000 and above, which <code>addiu</code> cannot.</li>
+<li><strong>Divides are checked.</strong> Each of the game&#39;s 24 divides (23 signed, one unsigned) is followed by the assembler&#39;s check for a zero divisor (<code>break 7</code>, 24 times) and, when signed, for overflow (<code>break 6</code>, 23 times). The game was not assembled with the option that drops them.</li>
+<li><strong>No GTE instruction.</strong> Every coprocessor 2 instruction of the executable (1,770) is in Sony&#39;s library code; the game calls the library for all its geometry.</li>
+</ul>
+<p>The image links Runtime Library 4.3: it carries LIBGPU&#39;s <code>sys.c</code> stamp (revision 1.140, 1998-01-12) and
+LIBETC&#39;s <code>intr.c</code> stamp (revision 1.75), as the 4.3 kit&#39;s archives do. Every routine of the game is reproduced
+by that kit&#39;s CC1PSX; that no other build of the compiler would reproduce them is not established.</p>
+<h2 id="sonys-libraries-built-with-tools-sony-never-shipped">Sony&#39;s libraries: built with tools Sony never shipped</h2>
+<p>Across the sixteen Runtime Library archives named in <code>config/lain/SLPS.LNK</code>, the tree contains 445 Sony module
+sources in <code>src/lib/&lt;library&gt;/</code>, one file per module, with each library&#39;s member list (<code>&lt;LIBRARY&gt;.LST</code>) in archive
+order; the linker selects only the archive members the executable references (alongside the game&#39;s own <code>NITRBS</code>
+library). But the kit&#39;s own compiler is not the one that built them. Sony compiled Runtime Library 4.3 with a GNU
+C 2.7.2 and a MIPS assembler of its own, neither of which any PsyQ kit ships, and with options of its own
+(<code>config/lain/flags.tsv</code>):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Libraries</th><th>Compiler and flags</th><th>Assembler</th><th>Divide checks</th></tr>
+</thead>
+<tbody>
+<tr><td>LIBAPI, LIBC2, LIBCARD, LIBDS, LIBETC, LIBGTE, LIBMATH, LIBPRESS, LIBSPU</td><td>GNU C 2.7.2 (Sony&#39;s), <code>-O2 -G0 -fsigned-char -mmips-as</code></td><td>Sony&#39;s MIPS assembler</td><td>yes</td></tr>
+<tr><td>LIBCD, LIBMCRD, LIBPAD, LIBSND, LIBGS</td><td>the same, with <code>-mhard-float</code></td><td>the same</td><td>yes</td></tr>
+<tr><td>LIBGPU</td><td>the same, with <code>-fno-builtin -mhard-float</code></td><td>the same</td><td>yes</td></tr>
+<tr><td>LIBSN</td><td>CC1PSX 2.6.0, <code>-O2 -G0</code></td><td>ASPSX 2.21</td><td>yes</td></tr>
+<tr><td>NITRBS (the game&#39;s own)</td><td>CC1PSX 2.8.0, <code>-O0 -G0</code></td><td>ASPSX 2.77 (ASMPSX for <code>DECODE.s</code>)</td><td>yes</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>-G0</code> is why no library global lives in small data. The options are those each library&#39;s modules reproduce
+with; LIBGS and LIBMCRD, for two, need <code>-mhard-float</code>: without it LIBGS&#39;s <code>GsSortObject4</code> allocates its
+registers otherwise and LIBMCRD&#39;s file-handling routines spill differently.</p>
+<p>No kit holds the compiler that built these libraries, so their source could not be checked the way the game&#39;s
+is. It was checked module by module instead. Each module was compiled from the source here by a GNU C 2.7.2
+built from its released source and adjusted where Sony&#39;s build behaves differently, and assembled in the forms
+Sony&#39;s assembler writes; the object was then compared with the member of the kit&#39;s archive, or, for the six
+non-stock modules of LIBPAD, with the bytes in the executable. LIBSN&#39;s modules were built with the DOS tools the
+table names. All 445 Sony module sources in <code>src/lib</code> reproduce their archive objects (or executable slices for
+LIBPAD): 308 in C and 137 in assembly (see <a href="assembly.html">assembly.md</a>). An
+archive member reproducing its object is an archive-level check and does not imply every module in the tree is
+linked into <code>SLPS</code>. (CC1PSX 2.7.2 of the 4.1 kit, the nearest compiler that ships, does not reproduce most of
+them.)</p>
+<p>That compiler is not a period tool and is not in this tree, so the reader cannot repeat the check from a kit
+alone. What <code>build.sh</code> shows is the other half: the game&#39;s source, linked with the kit&#39;s own archives as its
+authors linked it, gives the retail executable.</p>
+<h3 id="the-stated-modules">The stated modules</h3>
+<p>The LIBPAD the game links is not the 4.3 kit&#39;s. Six of its seven modules differ from that archive&#39;s members;
+only <code>WAITRC2</code> is the kit&#39;s. <code>config/lain/stated.tsv</code> names each section of the six by address, size and SHA-256,
+with the names it exports and imports:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Module</th><th>Holds</th><th class="align-right">Bytes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>PADENTRY</code></td><td>the public entry points (<code>PadChkVsync</code>, <code>PadGetState</code>, <code>PadInfoMode</code>, <code>PadSetAct</code>, ...)</td><td class="align-right">1,248</td></tr>
+<tr><td><code>PADMAIN</code></td><td>the serial port driver and its vertical-blank hook, and the table of handlers</td><td class="align-right">3,664</td></tr>
+<tr><td><code>PADCMD</code></td><td>the configuration commands (modes, actuators, alignment)</td><td class="align-right">3,072</td></tr>
+<tr><td><code>PADIF</code></td><td>the exchange of bytes with a controller</td><td class="align-right">1,584</td></tr>
+<tr><td><code>PADPORTD</code></td><td><code>PadInitDirect</code>, the direct port mode</td><td class="align-right">1,648</td></tr>
+<tr><td><code>PADSEQD</code></td><td>the direct mode&#39;s automatic sequence</td><td class="align-right">1,216</td></tr>
+</tbody>
+</table>
+</div>
+<p>The bytes are initialized sections only (their uninitialized storage is listed with its size). The build
+assembles each module&#39;s sections from the reader&#39;s executable into an object with the same names and puts it
+in the kit&#39;s LIBPAD archive in place of the kit&#39;s member. The source of all seven modules is in
+<code>src/lib/libpad/</code>.</p>
+<h2 id="the-one-link-input-that-is-not-source-the-order-of-uninitialized-globals">The one link input that is not source: the order of uninitialized globals</h2>
+<p>A global defined without an initializer (<code>VSyncCounter gVSyncCount;</code> at file scope) is a <em>common</em>: the compiler emits
+only its name and size and leaves its placement to the linker. Two four-byte counters have more than one access
+width. <code>gVSyncCount</code> is updated as a volatile word, but the movie player times unpacking with its low halfword.
+<code>gWaitFrames</code> is a halfword for grid travel and a word for the end-roll spheres. The declarations in
+<code>include/clip.h</code> and <code>include/grid_scene.h</code> give those views the same storage in every unit.</p>
+<p>PSYLINK 2.73 places commons by name, and the names are lost: the executable keeps no symbols. With the names this tree uses, the linker
+would place the commons in another order and every address after the first would move. The original&#39;s order is
+therefore declared.</p>
+<p><code>config/lain/commons.tsv</code> lists every common in the order the original holds them, with its address and the
+bytes it spans to the next. Each row is a global whose address the original&#39;s code binds, read from that code.
+It has 339 rows: 263 of the game&#39;s (227 small, in <code>.sbss</code>, and 36 large, in <code>.bss</code>), one of NITRBS&#39;s and 75 of
+Sony&#39;s libraries&#39; (all large: the libraries are built at <code>-G0</code>), which are listed at their addresses with the
+rest. At link time the table becomes definitions of the game&#39;s commons: one object, taken from a library
+linked after all the others, defines the small commons in the table&#39;s order, with the gaps between them; and for each unit with
+more than one large common, an object linked right after the unit defines them in the table&#39;s order. The
+libraries&#39; commons are left to the linker. Renaming a global never moves it.</p>
+<h2 id="the-build-as-facts">The build as facts</h2>
+<p>The tree holds everything the build consumes except the tools, the kit&#39;s headers and libraries, and the bytes
+read from the reader&#39;s executable, and states those by hash:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>File</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>config/lain/tools.tsv</code></td><td>Each tool by file name, version, size and SHA-256, its kit, and what it is used for.</td></tr>
+<tr><td><code>config/lain/flags.tsv</code></td><td>For the game&#39;s code and each library: the compiler and its options, the assembler, divide checks.</td></tr>
+<tr><td><code>config/lain/builds.tsv</code></td><td>The executable: its command file, source and header directories, commons order and SHA-256.</td></tr>
+<tr><td><code>config/lain/SLPS.LNK</code></td><td>The link order: the startup, the 46 game units, then the libraries.</td></tr>
+<tr><td><code>config/lain/libraries.tsv</code></td><td>Each library&#39;s member list, the kit file and its SHA-256, and how a link from this tree&#39;s library source and <code>build.sh</code> each take it.</td></tr>
+<tr><td><code>config/lain/commons.tsv</code></td><td>The declared order of the uninitialized globals.</td></tr>
+<tr><td><code>config/lain/assets.tsv</code></td><td>The 113 arrays read from the executable: unit, address, size, section, SHA-256 and layout.</td></tr>
+<tr><td><code>config/lain/stated.tsv</code></td><td>LIBPAD&#39;s six modules read from the executable, section by section.</td></tr>
+<tr><td><code>config/lain/headers.sha256</code></td><td>The 51 Runtime Library 4.3 headers by SHA-256.</td></tr>
+<tr><td><code>config/lain/reports/SLPS_016.03.json</code></td><td>Per-executable match report copied out by <code>build.sh --report</code> once the SHA-256 passes.</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>build.sh</code> is generated from these tables and reads them as it runs.</p>
+<h2 id="runtime-verification">Runtime verification</h2>
+<p>Verification covers byte-exact executable relinking of <code>SLPS_016.03</code> / <code>SLPS_016.04</code> and replay on retail
+discs: the rebuilt executable is compared frame by frame against the retail executable on a deterministic
+PlayStation emulator across four calibrated NTSC-J scenarios (6,450 frames total, all matching retail bit
+for bit across display framebuffers, GPU primitive counts, SPU register-write digest and sound-RAM hash, CD reads,
+and virtual memory card bytes):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Scenario</th><th>Disc / Program</th><th class="align-right">Frames</th><th>Calibrated witnesses</th></tr>
+</thead>
+<tbody>
+<tr><td>Disc 1 media playback</td><td>Disc 1 (<code>SLPS_016.03</code>)</td><td class="align-right">2,000</td><td>Boot TIM load completion (<code>gTimLoadStep</code> 24→25), new-game Site A cursor <code>(6, 10)</code>, grid entry (<code>GRID_MENU_ENTER</code>→<code>GRID_MENU_REST</code>), opening <code>Cou001</code> (<code>gTrackIndex</code> 0→57, <code>gTrackXaFile</code> 0→1, <code>SITEA.BIN</code> read), confirming Play inside the media player (<code>gXaReading</code> 0→1, <code>XA/LAIN01.XA</code> streaming, <code>gTrackProgress</code> 0→1), ≥40,000 GP0 polys, ≥400 distinct frames</td></tr>
+<tr><td>Disc 1 load screen</td><td>Disc 1 (<code>SLPS_016.03</code>)</td><td class="align-right">750</td><td>Boot TIM load completion (<code>gTimLoadStep</code> 24→25), start-screen Load navigation (<code>PAD_EVENT_DOWN</code>, <code>PAD_EVENT_CIRCLE</code>), <code>BIN.BIN</code> / <code>LAPKS.BIN</code> / <code>SND.BIN</code> reads, blank-card open and no-save message window, ≥1,000 GP0 polys, ≥300 distinct frames</td></tr>
+<tr><td>Disc 1 memory card save and reload</td><td>Disc 1 (<code>SLPS_016.03</code>)</td><td class="align-right">2,700</td><td>Site A grid → system menu (<code>GRID_MENU_SYSTEM_MENU</code>) → Save (<code>MENU_SAVE</code>, <code>MEMCARD_SAVE_CREATE</code> → <code>MEMCARD_SAVE_DONE</code>, virtual card modified with <code>BISLPS-01603LAINdata</code>) → navigate to Load (<code>MENU_LOAD</code>, <code>MEMCARD_LOAD_DONE</code>, <code>UnpackCardSaveBlock</code> checksum pass raising <code>gLoadCount</code> 0→1) → grid re-entry, ≥350,000 GP0 polys, ≥1,200 distinct frames</td></tr>
+<tr><td>Disc 2 disc-identity check</td><td>Disc 2 (<code>SLPS_016.04</code>)</td><td class="align-right">1,000</td><td>Boot TIM load completion (<code>gTimLoadStep</code> 24→25), new-game Site A setup (<code>(6, 10)</code>), <code>EnsureSiteDisc</code> / <code>IdentifyDisc</code> detecting <code>LAIN_2.INF</code> mismatch and entering the wrong-disc prompt (<code>gDiscPollStarted</code> 0→1) without entering the Site A grid or reading <code>SITEB.BIN</code>, ≥10,000 GP0 polys, ≥200 distinct frames</td></tr>
+</tbody>
+</table>
+</div>
+<p>Together these four scenarios execute 630 of 1,186 catalogued routines (193 of 321 game routines and 437 of 865
+library routines), 97 of 440 tracked states, and 5 of 114 disc files (<code>BIN.BIN</code>, <code>LAPKS.BIN</code>, <code>SND.BIN</code>,
+<code>SITEA.BIN</code>, <code>XA/LAIN01.XA</code>). <strong>Untested runtime boundaries:</strong> streamed <code>.STR</code> MDEC movie decoding (<code>Dc*</code> nodes),
+Site B grid traversal (which requires a live disc swap or a pre-seeded Site B save), the voice screen (<code>TaK*</code>
+nodes), and the 24-bit end roll are verified by byte-exact compilation and relinking rather than headless gameplay
+replay.</p>
+<h3 id="relocation-and-layout-bounds">Relocation and layout bounds</h3>
+<p>No relocated-base execution receipt is retained alongside these recordings, so arbitrary load-base relocation is
+not claimed as verified here. Two concrete layout constraints are already established by the committed source and
+build tables:</p>
+<ol>
+<li>The six <code>LIBPAD</code> modules patched by <code>build.sh</code> from <code>config/lain/stated.tsv</code> are raw unrelocated bytes cut from the retail executable; a relocated link requires relocatable objects compiled from <code>src/lib/libpad/*.c</code> instead.</li>
+<li>Reordering <code>.bss</code> commons without <code>config/lain/commons.tsv</code> is constrained by an existing retail buffer overflow on the start screen: <code>StepLineTrails</code> sorts 2,032 <code>DrawGLine</code> packets per frame (48,768 bytes before sprites and quads) into a 36,000-byte half of <code>gPacketArea[2][36000]</code>, overflowing <code>gPacketArea[1]</code> by ~13 KB into <code>gPointDeltas</code> and inactive <code>gOtTags0</code> (<a href="findings.html#steplinetrails-overflows-gpacketarea1-by-13-kb-into-gpointdeltas-and-gottags0">findings.md</a>).</li>
+</ol>
+</article>
+<nav class="pager" aria-label="Chapter navigation">
+<a class="pager-link pager-prev" href="systems--system-menu.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; <span class="pager-sec">&sect;17</span> The system menu</span></a>
+<a class="pager-link pager-next" href="names.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;B</span> Names &rarr;</span></a>
+</nav>
+</div>
+</main>
+</div>
+</body>
+</html>

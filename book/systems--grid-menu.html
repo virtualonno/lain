@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The grid menu — Serial Experiments Lain</title>
+<meta name="description" content="The grid menu — Serial Experiments Lain">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The grid menu — Serial Experiments Lain">
+<meta property="og:description" content="The grid menu — Serial Experiments Lain">
+<meta property="og:image" content="../assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The grid menu — Serial Experiments Lain">
+<meta name="twitter:description" content="The grid menu — Serial Experiments Lain">
+<meta name="twitter:image" content="../assets/social-preview.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" aria-label="Table of contents">
+<div class="sidebar-head">
+<a class="brand" href="../index.html">Serial Experiments Lain</a>
+</div>
+<details class="nav-drawer" open>
+<summary class="nav-toggle">Contents</summary>
+<nav class="nav-list">
+<ul class="toc-front">
+<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
+</ul>
+<p class="toc-group-label">Reference</p>
+<ol class="toc-group">
+<li><a href="program-map.html"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
+<li><a href="formats.html"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
+<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
+</ol>
+<p class="toc-group-label">Systems</p>
+<ol class="toc-group">
+<li><a href="systems--clips.html"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
+<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
+<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
+<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
+<li><a href="systems--sound.html"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
+<li><a href="systems--speech.html"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
+<li><a href="systems--frame.html"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
+<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
+<li><a href="systems--grid-menu.html" class="active" aria-current="page"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
+<li><a href="systems--media-player.html"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
+<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
+<li><a href="systems--scenes.html"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
+<li><a href="systems--start-screen.html"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
+<li><a href="systems--system-menu.html"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
+</ol>
+<p class="toc-group-label">Appendices</p>
+<ol class="toc-group">
+<li><a href="building.html"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
+<li><a href="names.html"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
+<li><a href="assembly.html"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
+<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
+</ol>
+<div class="nav-assets">
+<p class="toc-group-label">Plates</p>
+<ul class="toc-plates">
+<li><a href="../assets/progress.png">progress.png</a></li>
+<li><a href="../assets/naming.png">naming.png</a></li>
+<li><a href="../assets/social-preview.png">social-preview.png</a></li>
+</ul>
+</div>
+</nav>
+</details>
+</aside>
+<main class="main">
+<div class="container">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Systems</span><span aria-hidden="true">/</span><span>&sect;12 The grid menu</span></nav>
+<article class="prose">
+<h1 id="the-grid-menu">The grid menu</h1>
+<p>While the player is on the site the game runs <code>RunGridMenu</code> (<code>src/grid_menu.c</code>): one loop, one state
+(<code>gGridMenuState</code>, <code>enum GridMenuState</code>) and, inside the longer states, a step (<code>gGridMenuStep</code>). The menu moves
+nothing itself. It reads the pad, decides, and hands the scene a command in <code>gSceneCommand</code> (<code>enum SceneCommand</code>);
+the scene animates it over the next frames and holds <code>gGridBusy</code> nonzero until it is done (<a href="systems--grid.html">grid.md</a>).
+Most actions also play a short clip of Lain from <code>LAPKS.BIN</code> (<code>src/lapks_player.c</code>), and the menu waits for that
+too. The nodes themselves, what makes one visible or openable and what opening one changes, are in
+<a href="systems--nodes.html">nodes.md</a>.</p>
+<p>Every state draws a whole frame the same way: <code>BeginFrame</code>, <code>UpdateGridScene</code>, Lain&#39;s clip (<code>DrawClipFrame</code>, unless
+<code>gShowClipFrame</code> is 0), the horizon and streaks (<code>StepHorizonAndStreaks</code>), the state&#39;s own sprites and the caption,
+then <code>EndFrame</code>.</p>
+<h2 id="entering-and-leaving">Entering and leaving</h2>
+<p><code>src/main.c</code> sets the grid up at boot (<code>InitGridScene</code>, <code>InitGridState</code>, <code>BuildNodeGrid</code>; the last two again before
+each return to the start screen) and calls <code>RunGridMenu</code> after the start screen. <code>InitGridState</code> puts the cursor on
+column 6, row 10 of Site A and the other Site&#39;s saved cursor on column 5, row 0, and clears the progress counters.
+<code>RunGridMenu</code> starts the music (<code>PlayMusic</code>), puts the caption on the cursor&#39;s cell and enters <code>GRID_MENU_ENTER</code>,
+which plays the grid entry clip (<code>LoadGridEntryClip</code>, loaded beforehand by <code>main</code>) and waits for the scene to settle
+before going to <code>GRID_MENU_REST</code>.</p>
+<p>It returns an <code>enum GridMenuResult</code> (<code>include/grid_menu.h</code>):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Result</th><th>When</th><th>What <code>main</code> does next</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GRID_MENU_EXIT_LOAD</code> (1)</td><td>the system menu finished a load (<code>UpdateSystemMenu</code> gave <code>MENU_RESULT_LOAD</code>)</td><td>rebuilds the grid and enters again</td></tr>
+<tr><td><code>GRID_MENU_EXIT_SITE_CHANGE</code> (2)</td><td>the system menu&#39;s Site change (<code>UpdateSystemMenu</code> gave <code>MENU_RESULT_CHANGE</code>)</td><td>the same; <code>EnsureSiteDisc</code> asks for the other disc if the drive holds the wrong one</td></tr>
+<tr><td><code>GRID_MENU_EXIT_CONTINUE</code> (3)</td><td>an end roll, then continue on the continue prompt</td><td>shows the loading screen and enters again</td></tr>
+<tr><td><code>GRID_MENU_EXIT_START</code> (0)</td><td>an end roll, then end on the continue prompt</td><td>back to the start screen, with the node table reset (<code>ResetNodeStates</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>A Site change swaps <code>gCursorColumn</code> and <code>gCursorRow</code> with <code>gOtherDiscCursorColumn</code> and <code>gOtherDiscCursorRow</code> and
+flips <code>gCurrentDisc</code>, so each Site keeps its own cursor. Continuing after an end roll also changes Site, but puts
+the cursor on column 6, row 10 and the other Site&#39;s cursor on column 5, row 0.</p>
+<h2 id="states">States</h2>
+<p><code>gGridMenuState</code> takes values of <code>enum GridMenuState</code> (<code>src/grid_menu.c</code>):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>State</th><th>Role</th></tr>
+</thead>
+<tbody>
+<tr><td><code>GRID_MENU_REST</code> (0), <code>GRID_MENU_TILTED_UP</code> (1), <code>GRID_MENU_TILTED_DOWN</code> (2)</td><td>Resting views: level, tilted up and tilted down</td></tr>
+<tr><td><code>GRID_MENU_OPEN_NODE</code> (3)</td><td>Plays the node-opening clips and cell flight, then opens the node&#39;s screen</td></tr>
+<tr><td><code>GRID_MENU_SYSTEM_MENU</code> (4)</td><td>Opens, runs and closes the system menu (<code>enum SystemMenuStep</code>)</td></tr>
+<tr><td><code>GRID_MENU_JUMP_TO</code> (5)</td><td>Runs the Jump To panel and level travel (<code>enum JumpToStep</code>)</td></tr>
+<tr><td><code>GRID_MENU_TILT_UP</code> (6), <code>GRID_MENU_UNTILT_FROM_UP</code> (7)</td><td>Tilts from level up to <code>GRID_MENU_TILTED_UP</code> and back</td></tr>
+<tr><td><code>GRID_MENU_TILT_DOWN</code> (8), <code>GRID_MENU_UNTILT_FROM_DOWN</code> (9)</td><td>Tilts from level down to <code>GRID_MENU_TILTED_DOWN</code> and back</td></tr>
+<tr><td><code>GRID_MENU_TURN_LEFT</code> (10), <code>GRID_MENU_TURN_RIGHT</code> (13)</td><td>Turns the grid one column left or right; states 11, 12, 14 and 15 share these arms but nothing enters them</td></tr>
+<tr><td><code>GRID_MENU_LEVEL_UP</code> (16), <code>GRID_MENU_LEVEL_DOWN</code> (17)</td><td>Moves one level up or down</td></tr>
+<tr><td><code>GRID_MENU_UNTILT_UP_LEVEL_UP</code> (18), <code>GRID_MENU_UNTILT_UP_LEVEL_DOWN</code> (19)</td><td>Returns from <code>GRID_MENU_TILTED_UP</code> to level, then enters <code>GRID_MENU_LEVEL_UP</code> or <code>GRID_MENU_LEVEL_DOWN</code></td></tr>
+<tr><td><code>GRID_MENU_UNTILT_DOWN_LEVEL_UP</code> (20), <code>GRID_MENU_UNTILT_DOWN_LEVEL_DOWN</code> (21)</td><td>Returns from <code>GRID_MENU_TILTED_DOWN</code> to level, then enters <code>GRID_MENU_LEVEL_UP</code> or <code>GRID_MENU_LEVEL_DOWN</code></td></tr>
+<tr><td><code>GRID_MENU_UNTILT_UP_OPEN_NODE</code> (22), <code>GRID_MENU_UNTILT_DOWN_OPEN_NODE</code> (23)</td><td>Returns from a tilt to level, then enters <code>GRID_MENU_OPEN_NODE</code></td></tr>
+<tr><td><code>GRID_MENU_UNTILT_UP_SYSTEM_MENU</code> (24), <code>GRID_MENU_UNTILT_DOWN_SYSTEM_MENU</code> (25)</td><td>Returns from a tilt to level, then enters <code>GRID_MENU_SYSTEM_MENU</code></td></tr>
+<tr><td><code>GRID_MENU_ENTER</code> (26)</td><td>Initial state playing the grid entry clip before <code>GRID_MENU_REST</code></td></tr>
+<tr><td><code>GRID_MENU_IDLE_MEDIA</code> (27)</td><td>Expands the quad and plays idle media after 500 idle frames</td></tr>
+<tr><td><code>GRID_MENU_LINK_TRAVEL</code> (28)</td><td>Travels to a node sharing a chosen word and flashes Lain&#39;s frame (<code>enum LinkTravelStep</code>)</td></tr>
+<tr><td><code>GRID_MENU_NO_SHARED_NODE</code> (29)</td><td>Shows the no-shared-node panel until circle</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="the-resting-states">The resting states</h2>
+<p><code>GRID_MENU_REST</code>, <code>GRID_MENU_TILTED_UP</code> and <code>GRID_MENU_TILTED_DOWN</code> are the grid at rest: the level view, the view
+tilted up and the view tilted down. Each frame they read the pad (<code>ReadPadEvent</code>), play Lain&#39;s idle clips and, once
+the caption has stopped moving and the frames to skip after a screen (<code>gSkipInputFrames</code>) are spent, hand the pad
+event (<code>enum PadEvent</code>, <code>include/pad.h</code>) to <code>HandleGridInput</code>:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Pad event</th><th>Button</th><th>On the grid</th></tr>
+</thead>
+<tbody>
+<tr><td><code>PAD_EVENT_UP</code>..<code>PAD_EVENT_DOWN_RIGHT</code> (1 to 8)</td><td>d-pad or left stick</td><td>move the cursor (<code>MoveGridCursor</code>)</td></tr>
+<tr><td><code>PAD_EVENT_L1</code> (12), <code>PAD_EVENT_R1</code> (13)</td><td>L1, R1, or the right stick left and right</td><td>turn the grid one column left or right (<code>GRID_MENU_TURN_LEFT</code> and <code>GRID_MENU_TURN_RIGHT</code>)</td></tr>
+<tr><td><code>PAD_EVENT_RIGHT_STICK_UP</code> (10), <code>PAD_EVENT_RIGHT_STICK_DOWN</code> (11)</td><td>the right stick up and down</td><td>tilt the view up (<code>GRID_MENU_TILT_UP</code>) or down (<code>GRID_MENU_TILT_DOWN</code>), or back to level (<code>GRID_MENU_UNTILT_FROM_DOWN</code> and <code>GRID_MENU_UNTILT_FROM_UP</code>)</td></tr>
+<tr><td><code>PAD_EVENT_R2</code> (9)</td><td>R2</td><td>from the level view, tilt up and down on alternate presses; from a tilt, back to level</td></tr>
+<tr><td><code>PAD_EVENT_CIRCLE</code> (17)</td><td>circle</td><td>open the node under the cursor</td></tr>
+<tr><td><code>PAD_EVENT_TRIANGLE</code> (19)</td><td>triangle or select</td><td>the system menu (<code>GRID_MENU_SYSTEM_MENU</code>)</td></tr>
+<tr><td><code>PAD_EVENT_L2</code> (14)</td><td>L2</td><td>Jump To (<code>GRID_MENU_JUMP_TO</code>)</td></tr>
+<tr><td><code>PAD_EVENT_SQUARE</code> (21)</td><td>square</td><td>show or hide the caption&#39;s four title plates (<code>gShowAllTitles</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Cross (<code>PAD_EVENT_CROSS</code>, 18) and start (<code>PAD_EVENT_START</code>, 20) do nothing here. <code>PAD_EVENT_NEXT_LEVEL</code> (15) and
+<code>PAD_EVENT_PREVIOUS_LEVEL</code> (16), a level up and down, come from <code>MoveGridCursor</code> alone. In a tilt, moving a level,
+opening a node and the system menu first bring the view back to level (<code>GRID_MENU_UNTILT_UP_LEVEL_UP</code> to
+<code>GRID_MENU_UNTILT_DOWN_SYSTEM_MENU</code>) and then go on as from <code>GRID_MENU_REST</code>; turning and Jump To keep the tilt.</p>
+<h2 id="the-cursor">The cursor</h2>
+<p>The cursor is a column and a row: <code>gCursorColumn</code>, 0 to 7, and <code>gCursorRow</code>, counted up from the bottom row of
+level 0, so its level is <code>gCursorRow</code> / 3 and its cell <code>gCursorColumn</code> + 8 × (<code>gCursorRow</code> mod 3). <code>gGridHeading</code>
+counts the grid&#39;s turns: column <code>gGridHeading</code> is the one at the front on the left.</p>
+<p>The eight columns stand round a cylinder that the view looks through: the two columns nearest the viewer are on the
+outside, and the two at the far side of the cylinder appear between them. Counted from <code>gGridHeading</code>, these four
+are columns 0, 3, 4 and 7 from left to right, and <code>gColumnLeftOf</code>, <code>gColumnRightOf</code> and <code>gColumnOrder</code> give their
+order. Left at the leftmost or right at the rightmost turns the grid instead (<code>PAD_EVENT_L1</code> and <code>PAD_EVENT_R1</code>).</p>
+<p>Up and down move a row; past the top or bottom row of a level they move a level (<code>PAD_EVENT_NEXT_LEVEL</code> and
+<code>PAD_EVENT_PREVIOUS_LEVEL</code>), if there is one. When the cell the cursor would reach is empty, <code>SnapNextCursorToNode</code>
+looks for a node close by on the same level, first in the other rows of the column, then in the neighbouring
+columns facing the viewer, filtered by <code>enum CursorSnapMode</code> (<code>CURSOR_SNAP_ANY</code> 0, <code>CURSOR_SNAP_SAME_COLUMN</code> 1,
+<code>CURSOR_SNAP_NO_UP</code> 2, <code>CURSOR_SNAP_NO_DOWN</code> 3, <code>CURSOR_SNAP_NO_RIGHT</code> 4, <code>CURSOR_SNAP_NO_LEFT</code> 5; <code>MoveGridCursor</code>
+passes <code>CURSOR_SNAP_NO_RIGHT</code> and <code>CURSOR_SNAP_NO_LEFT</code> in <code>rowMode</code> rather than <code>columnMode</code>). A vertical move
+that finds none moves a whole level; a sideways move that finds none turns the grid. During a turn or a level move
+the caption rides on the cursor&#39;s cell (<code>UpdateCursorDuringMove</code>); at the end the cursor settles on the cell it was
+heading for, or on a node next to it, and if there is none the caption reads &quot;Unknown&quot;.</p>
+<p>The caption itself, the node&#39;s name and titles on a plate that slides from cell to cell, is drawn by <code>src/text.c</code>
+(<code>UpdateCaption</code>, <code>PlaceCellCaption</code>); while it slides the menu takes no input.</p>
+<h2 id="turning-tilting-and-moving-a-level">Turning, tilting and moving a level</h2>
+<p>A turn (<code>GRID_MENU_TURN_LEFT</code> and <code>GRID_MENU_TURN_RIGHT</code>) loads Lain&#39;s three turning clips, waits for the reads and
+for her current idle clip to end, then starts <code>SCENE_CMD_TURN_LEFT</code> or <code>SCENE_CMD_TURN_RIGHT</code> with the first clip
+and plays sound 6. The state ends with the last clip.</p>
+<p>A tilt (<code>GRID_MENU_TILT_UP</code> to <code>GRID_MENU_UNTILT_FROM_DOWN</code>) plays sound 29 and sends <code>SCENE_CMD_TILT_UP</code> or
+<code>SCENE_CMD_TILT_DOWN</code>; the state ends when the scene is no longer busy, in <code>GRID_MENU_TILTED_UP</code> or
+<code>GRID_MENU_TILTED_DOWN</code> for a tilt and <code>GRID_MENU_REST</code> for level.</p>
+<p>A level move (<code>GRID_MENU_LEVEL_UP</code> and <code>GRID_MENU_LEVEL_DOWN</code>) loads one clip, and when it starts sends
+<code>SCENE_CMD_LEVEL_UP</code> (sound 4) or <code>SCENE_CMD_LEVEL_DOWN</code> (sound 5). The scene moves the grid a level and changes
+<code>gGridLevel</code>.</p>
+<p>States 11, 12, 14 and 15 share the turn&#39;s code (11 and 12 with <code>GRID_MENU_TURN_LEFT</code>, 14 and 15 with
+<code>GRID_MENU_TURN_RIGHT</code>), but nothing enters them.</p>
+<h2 id="opening-a-node">Opening a node</h2>
+<p>Circle asks <code>PickCursorClipSet</code> which of Lain&#39;s five clip sets to play. On an empty cell there is none, and only
+<code>gHarumagePercent</code> counts the press. Otherwise sound 0 plays, the set&#39;s four clips load, and <code>GRID_MENU_OPEN_NODE</code>
+waits for them. When the first starts, the scene begins the cell&#39;s flight (<code>SCENE_CMD_CELL_FLIGHT</code>, <code>gOpeningNode</code>
+set). When the last ends the menu returns to its resting state and, for sets below <code>OPEN_CLIP_REFUSE_SPARK</code>
+(<code>OPEN_CLIP_SPIN_AWAY</code> (0) and <code>OPEN_CLIP_COLLAPSE_SPLIT</code> (1) in <code>enum NodeOpenClipSet</code>, <code>include/lapks_player.h</code>), opens the node:</p>
+<ul>
+<li><strong>A media node.</strong> The music fades, the node&#39;s name and words are written into VRAM at X 320 (<code>TEXT_UPLOAD_SMALL</code>) for the media player to show, Lain&#39;s idle clips are freed, and <code>RunMediaPlayer</code> runs with the node&#39;s track, its end-roll bit and its image parts (<a href="systems--media-player.html">media-player.md</a>). It returns <code>MEDIA_RESULT_COMPLETE</code> when the track played to its end (and always for the voice screen): the node is marked opened (<code>MarkNodeOpened</code>) and its cell takes the opened model. It returns <code>MEDIA_RESULT_END_ROLL</code> after an end roll: the menu counts it, marks the node, runs the continue prompt (<code>RunContinuePrompt</code>) and leaves. If the player chose one of the node&#39;s words, <code>FindNodeSharingWord</code> looks for another node with it: found, the cursor goes to it and the scene travels there with Lain&#39;s frame hidden (<code>GRID_MENU_LINK_TRAVEL</code>, <code>SCENE_CMD_TRAVEL_TO_CURSOR</code> in <code>LINK_TRAVEL_MOVE</code> (0)), and the frame flashes back in (<code>SCENE_CMD_FLASH_CLIP_FRAME</code> in <code>LINK_TRAVEL_FLASH</code> (1)); not found, sound 28 and a panel (<code>DrawNoSharedNodePanel</code>) until circle (<code>GRID_MENU_NO_SHARED_NODE</code>).</li>
+<li><strong>An upgrade node (<code>NODE_KIND_UPGRADE</code>).</strong> <code>RunUpgradeScreen</code>; if the upgrade is taken the node is marked, its cell emptied and <code>gUpgradesApplied</code> counted.</li>
+<li><strong>A gate (<code>NODE_KIND_GATE</code>).</strong> <code>RunGateScreen</code>; the node is marked and its cell emptied.</li>
+<li><strong>A P2 node (<code>NODE_KIND_P2</code>).</strong> Its bit is set in <code>gP2NodesOpened</code>, <code>RunP2Screen</code> runs, and the node is marked and its cell emptied.</li>
+</ul>
+<p>The music fades back in afterwards, and after the media player the menu skips two frames of input. The refusal sets
+(<code>OPEN_CLIP_REFUSE_SPARK</code> (2) through <code>OPEN_CLIP_REFUSE_VANISH</code> (4)) open
+nothing. Every frame of <code>GRID_MENU_OPEN_NODE</code> except the one on which a node opens raises <code>gGakkuriPercent</code>, up to
+100, so it counts the frames of every opening clip, not refusals alone.</p>
+<h2 id="jump-to">Jump To</h2>
+<p>L2 opens a panel for choosing a level to travel to (<code>GRID_MENU_JUMP_TO</code>, sprites <code>gJumpToSprites</code> indexed by
+<code>enum JumpToSprite</code>: <code>JUMP_TO_SPRITE_TENS</code> 0, <code>JUMP_TO_SPRITE_ONES</code> 1, <code>JUMP_TO_SPRITE_UP_ARROW</code> 2,
+<code>JUMP_TO_SPRITE_DOWN_ARROW</code> 3, <code>JUMP_TO_SPRITE_BAR</code> 5), driven by <code>enum JumpToStep</code>:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Step</th><th></th></tr>
+</thead>
+<tbody>
+<tr><td><code>JUMP_TO_INIT</code> (0)</td><td>The caption moves to (138, 106), switches to <code>CAPTION_STYLE_PLAIN</code> and reads &quot;Jump To&quot;; the panel&#39;s two digits show the current level, counted from 1</td></tr>
+<tr><td><code>JUMP_TO_SLIDE_IN</code> (1)</td><td>The panel slides in, nine frames (<code>SlideJumpToSpritesIn</code>), while the caption settles</td></tr>
+<tr><td><code>JUMP_TO_CHOOSE</code> (2)</td><td>Up raises the level and down lowers it, by one a press, at most five from the current level and within the Site&#39;s levels; an arrow changes colour as the level moves and hides at the limit. Circle accepts, cross cancels, and leaving restores <code>CAPTION_STYLE_RESTORE_CELL</code></td></tr>
+<tr><td><code>JUMP_TO_SLIDE_OUT</code> (3)</td><td>The panel slides out</td></tr>
+<tr><td><code>JUMP_TO_CHECK_TRAVEL</code> (4)</td><td>If the chosen level changed (<code>gJumpToLevelChanged</code>), advances to <code>JUMP_TO_LOAD_CLIP</code>; otherwise returns to the resting state</td></tr>
+<tr><td><code>JUMP_TO_LOAD_CLIP</code> (5)</td><td>The level-move clip loads</td></tr>
+<tr><td><code>JUMP_TO_START_TRAVEL</code> (6)</td><td>When it starts, the cursor moves by the levels chosen, settling on a node if its cell is empty, and the scene travels there (<code>SCENE_CMD_LEVEL_TRAVEL</code>)</td></tr>
+<tr><td><code>JUMP_TO_WAIT_TRAVEL</code> (7)</td><td>The clip and the scene finish</td></tr>
+<tr><td><code>JUMP_TO_FINISH</code> (8)</td><td>The caption is put on the new cell and the menu rests again</td></tr>
+</tbody>
+</table>
+</div>
+<p>The digits come from one texture: 0 to 7 in a row at V 24, 8 and 9 at V 56, 24 texels each (<code>SetJumpToDigits</code>).</p>
+<h2 id="the-system-menu">The system menu</h2>
+<p>Triangle (<code>GRID_MENU_SYSTEM_MENU</code>) plays sound 7, loads Lain&#39;s system-menu clip and steps through
+<code>enum SystemMenuStep</code>:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Step</th><th></th></tr>
+</thead>
+<tbody>
+<tr><td><code>SYSTEM_MENU_LOAD_CLIP</code> (0)</td><td>Loads and polls the system-menu clip; once read, sends <code>SCENE_CMD_RING_BURST</code></td></tr>
+<tr><td><code>SYSTEM_MENU_WAIT_BURST</code> (1)</td><td>Waits for the clip and the burst to finish</td></tr>
+<tr><td><code>SYSTEM_MENU_START_RISE</code> (2), <code>SYSTEM_MENU_WAIT_RISE</code> (3)</td><td>Sends <code>SCENE_CMD_VIEW_TO_TOP</code> and waits for the camera path</td></tr>
+<tr><td><code>SYSTEM_MENU_OPEN</code> (4)</td><td>Runs <code>StepSystemMenuOpen</code> until the menu is open</td></tr>
+<tr><td><code>SYSTEM_MENU_RUN</code> (5)</td><td>Runs <code>UpdateSystemMenu</code> (<a href="systems--system-menu.html">system-menu.md</a>); <code>MENU_RESULT_EXIT</code> advances to closing, <code>MENU_RESULT_LOAD</code> or <code>MENU_RESULT_CHANGE</code> leaves <code>RunGridMenu</code> with <code>GRID_MENU_EXIT_LOAD</code> or <code>GRID_MENU_EXIT_SITE_CHANGE</code></td></tr>
+<tr><td><code>SYSTEM_MENU_START_CLOSE</code> (6), <code>SYSTEM_MENU_CLOSE</code> (7)</td><td>Sends <code>SCENE_CMD_VIEW_TO_FRONT</code> and runs <code>StepSystemMenuClose</code></td></tr>
+<tr><td><code>SYSTEM_MENU_WAIT_RETURN</code> (8)</td><td>Waits for <code>gGridBusy == 0</code> and returns to <code>gGridMenuReturnState</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="idle">Idle</h2>
+<p><code>gIdleFrames</code> counts frames with no pad event in the resting states. Lain&#39;s idle clips (<code>UpdateIdleClips</code>) keep
+playing; from 100 idle frames on, new ones are loaded, one at a time, chosen at random from <code>gIdleClipParts</code> (38
+entries, every other one <code>LAPKS.BIN</code> part 8). After 500 idle frames, with no clip read outstanding,
+<code>GRID_MENU_IDLE_MEDIA</code> sends <code>SCENE_CMD_QUAD_EXPAND</code> (the expanding quad), waits for the scene, clears the screen,
+frees the idle clips, fades the music, plays sound 30 and an idle media (<code>PlayIdleMedia</code>,
+<a href="systems--media-player.html">media-player.md</a>), then returns to the resting state; <code>gDokudenpaCount</code> counts these, up to 9.</p>
+</article>
+<nav class="pager" aria-label="Chapter navigation">
+<a class="pager-link pager-prev" href="systems--grid.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; <span class="pager-sec">&sect;11</span> The grid</span></a>
+<a class="pager-link pager-next" href="systems--media-player.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;13</span> The media player &rarr;</span></a>
+</nav>
+</div>
+</main>
+</div>
+</body>
+</html>

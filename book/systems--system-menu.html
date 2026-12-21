@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The system menu — Serial Experiments Lain</title>
+<meta name="description" content="The system menu — Serial Experiments Lain">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The system menu — Serial Experiments Lain">
+<meta property="og:description" content="The system menu — Serial Experiments Lain">
+<meta property="og:image" content="../assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The system menu — Serial Experiments Lain">
+<meta name="twitter:description" content="The system menu — Serial Experiments Lain">
+<meta name="twitter:image" content="../assets/social-preview.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" aria-label="Table of contents">
+<div class="sidebar-head">
+<a class="brand" href="../index.html">Serial Experiments Lain</a>
+</div>
+<details class="nav-drawer" open>
+<summary class="nav-toggle">Contents</summary>
+<nav class="nav-list">
+<ul class="toc-front">
+<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
+</ul>
+<p class="toc-group-label">Reference</p>
+<ol class="toc-group">
+<li><a href="program-map.html"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
+<li><a href="formats.html"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
+<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
+</ol>
+<p class="toc-group-label">Systems</p>
+<ol class="toc-group">
+<li><a href="systems--clips.html"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
+<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
+<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
+<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
+<li><a href="systems--sound.html"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
+<li><a href="systems--speech.html"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
+<li><a href="systems--frame.html"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
+<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
+<li><a href="systems--grid-menu.html"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
+<li><a href="systems--media-player.html"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
+<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
+<li><a href="systems--scenes.html"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
+<li><a href="systems--start-screen.html"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
+<li><a href="systems--system-menu.html" class="active" aria-current="page"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
+</ol>
+<p class="toc-group-label">Appendices</p>
+<ol class="toc-group">
+<li><a href="building.html"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
+<li><a href="names.html"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
+<li><a href="assembly.html"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
+<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
+</ol>
+<div class="nav-assets">
+<p class="toc-group-label">Plates</p>
+<ul class="toc-plates">
+<li><a href="../assets/progress.png">progress.png</a></li>
+<li><a href="../assets/naming.png">naming.png</a></li>
+<li><a href="../assets/social-preview.png">social-preview.png</a></li>
+</ul>
+</div>
+</nav>
+</details>
+</aside>
+<main class="main">
+<div class="container">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Systems</span><span aria-hidden="true">/</span><span>&sect;17 The system menu</span></nav>
+<article class="prose">
+<h1 id="the-system-menu">The system menu</h1>
+<p>Triangle (or select) on the grid opens the system menu over it: a 7 by 7 square of tiles that flip over to spell
+one of five items, Load, About, Change, Save and Exit. It lives in <code>src/system_menu.c</code> with its records in
+<code>include/system_menu.h</code>; the grid menu drives it (<code>RunGridMenu</code>, <code>src/grid_menu.c</code>,
+<a href="systems--grid-menu.html">grid-menu.md</a>), and the memory card steps it runs for Save and Load are described in
+<a href="systems--memory-card.html">memory-card.md</a>. The same unit holds the message window the card steps draw, the tile grid behind
+the media player, and the two routines that draw a <code>SpriteQuad</code>, which most screens use.</p>
+<h2 id="drawing-a-spritequad">Drawing a SpriteQuad</h2>
+<p>A <code>SpriteQuad</code> (<code>include/sprite_quad.h</code>) is a <code>POLY_FT4</code> with the fields to build it: position and size, texture
+page, palette and texel corner, a colour, a scale per axis (4096 is 1) and three angles (4096 to a turn).
+<code>attribute</code> bit 22 mirrors it vertically, bit 23 horizontally, and bit 30 makes it semi-transparent.</p>
+<ul>
+<li><code>SortSpriteQuad</code> fills the polygon as an upright rectangle and adds it to the ordering table at the given entry.</li>
+<li><code>SortRotatedSpriteQuad</code> scales the four corners, rotates them about the centre by the three angles, and divides them by depth, with the eye 350 units in front of the nearest corner and the centre&#39;s depth drawn at its own size, so a tile turned about its Y axis narrows like a card being flipped. The rotation goes through the library&#39;s matrix routines (<code>RotMatrix_gte</code>, <code>ApplyRotMatrixLV</code>).</li>
+</ul>
+<h2 id="the-tiles">The tiles</h2>
+<p><code>LoadMenuTileImage</code>, called once at boot, reads part 2 of <code>BIN.BIN</code>, a napk-packed TIM
+(<a href="formats.html">formats.md</a>), into VRAM at (640, 456) with its palette at (0, 483). The tiles&#39; faces are 16 by 16
+cells of it: <code>gTileNumbers</code> gives each of the 49 tiles one of 16 cells, and <code>gTileMirror</code> mirrors some, so that
+the square&#39;s pattern is symmetric about both axes. Each tile has a back, a 14 by 14 square of the same image,
+spaced 21 pixels apart where the faces are 24.</p>
+<p><code>StepSystemMenuOpen</code> allocates a block of 128 <code>SpriteQuad</code>s (<code>gMenuQuads</code>) from the heap, uploads the menu&#39;s texts
+(<code>RenderMenuText</code>) and sets up the quads (<code>InitMenuQuads</code>):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Quads</th><th>What</th></tr>
+</thead>
+<tbody>
+<tr><td>0, 1 and 2</td><td>&quot;Are you sure?&quot; and the two halves of the panel behind it</td></tr>
+<tr><td>3, 4 and 5</td><td>&quot;Yes&quot;, &quot;No&quot; and the highlight over the answer chosen</td></tr>
+<tr><td>6 and 7</td><td>a bar and &quot;Application Version N.0&quot; below the square</td></tr>
+<tr><td>8 and 9</td><td>&quot;Permission &quot; and &quot;denied&quot;</td></tr>
+<tr><td>15 to 22</td><td>the letters of a label that run past the square&#39;s right edge, two banks of four</td></tr>
+<tr><td>23 to 71</td><td>the 49 tiles&#39; faces</td></tr>
+<tr><td>72 to 120</td><td>their backs</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>RenderMenuText</code> draws the labels into VRAM with <code>UploadTextToVram</code> (<code>src/text.c</code>): &quot;Site&quot;, &quot;Save&quot; and &quot;Exit&quot; in a
+column at x 704 and &quot;Load&quot;, &quot;About&quot; and &quot;Change&quot; at x 728, 24 lines apart. N in the version line is one more than
+<code>gUpgradesApplied</code>, so it rises with each upgrade (<a href="systems--scenes.html">scenes.md</a>). No tile ever shows &quot;Site&quot;.</p>
+<h2 id="the-items">The items</h2>
+<p><code>gMenuItem</code> selects one of the five items (<code>enum MenuItemId</code>, with <code>MENU_ITEM_NONE</code> (-1) when none is excluded or
+selected). <code>gMenuItems</code> gives each item the tile its label starts on, its length and where its label lies in VRAM:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Item</th><th>Label starts at</th><th>Letters past the edge</th></tr>
+</thead>
+<tbody>
+<tr><td><code>MENU_ITEM_LOAD</code> (0) Load</td><td>row 1, column 1</td><td>none</td></tr>
+<tr><td><code>MENU_ITEM_ABOUT</code> (1) About</td><td>row 2, column 5</td><td>3</td></tr>
+<tr><td><code>MENU_ITEM_CHANGE</code> (2) Change</td><td>row 3, column 3</td><td>2</td></tr>
+<tr><td><code>MENU_ITEM_SAVE</code> (3) Save</td><td>row 5, column 1</td><td>none</td></tr>
+<tr><td><code>MENU_ITEM_EXIT</code> (4) Exit</td><td>row 6, column 5</td><td>2</td></tr>
+</tbody>
+</table>
+</div>
+<p>A label is one letter to a tile, each tile showing a 16-pixel slice of the text; letters past column 6 go into the
+overflow quads, which stand in a row to the right of the square. <code>FlipItemToLabel</code> turns an item&#39;s tiles over to its
+label and <code>FlipItemToTiles</code> back, in 17 frames: about the Y axis to half a turn and back while spinning once about X,
+the image changing at frame 9. While one item turns to tiles and the next to its label, each uses its own overflow
+bank (<code>gOverflowBank</code>).</p>
+<h2 id="opening-and-closing">Opening and closing</h2>
+<p><code>StepSystemMenuOpen</code> is called once a frame until it returns 1, counting in <code>gMenuFrame</code>:</p>
+<ul>
+<li>frames 0 to 16: the tiles and their backs spread from the centre of the screen into the square, spinning;</li>
+<li>frames 17 to 81: the tiles flip over a diagonal at a time, from the bottom left corner to the top right, as <code>gTileFlipDelay</code> staggers them four frames apart; halfway through its flip the first tile of each item takes the first letter of its label;</li>
+<li>frames 82 to 98: Change turns to its label, and the menu starts with it chosen.</li>
+</ul>
+<p><code>StepSystemMenuClose</code> turns the chosen item back to tiles, then spreads the square outwards for 16 frames while the
+tiles spin, and frees the block.</p>
+<h2 id="the-state-machine">The state machine</h2>
+<p><code>UpdateSystemMenu</code>, called once a frame between the two, reads the pad event (<code>gPadEvent</code>, <code>enum PadEvent</code>) and acts
+on <code>gMenuState</code> (<code>enum MenuState</code>). It returns a <code>MenuResult</code>: <code>MENU_RESULT_STAY</code> (0) while the menu stays,
+<code>MENU_RESULT_EXIT</code> (1) for Exit, <code>MENU_RESULT_LOAD</code> (-1) after a load and <code>MENU_RESULT_CHANGE</code> (-2) for Change; the
+grid menu then closes the menu for Exit, or leaves the grid for the other two (<a href="systems--grid-menu.html">grid-menu.md</a>).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>State</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>MENU_CHOOSE</code> (0)</td><td>up and down move to the item before or after; circle chooses</td></tr>
+<tr><td><code>MENU_CONFIRM</code> (1)</td><td>the question: left chooses Yes, right No, circle answers</td></tr>
+<tr><td><code>MENU_MOVE</code> (2)</td><td>the old item flips to tiles and the new one to its label; then back to choosing</td></tr>
+<tr><td><code>MENU_CONFIRM_OPEN</code> (3), <code>MENU_CONFIRM_CLOSE</code> (4)</td><td>nine frames with the question drawn, then confirm or choose</td></tr>
+<tr><td><code>MENU_SAVE</code> (5), <code>MENU_LOAD</code> (6)</td><td>the card steps, counted in <code>gMemCardStep</code> (<code>enum MemCardSaveStep</code>, <code>enum MemCardLoadStep</code>)</td></tr>
+<tr><td><code>MENU_CHANGE</code> (7)</td><td>returns <code>MENU_RESULT_CHANGE</code></td></tr>
+<tr><td><code>MENU_DENIED</code> (8)</td><td>&quot;Permission denied&quot; for 60 frames, then choosing</td></tr>
+</tbody>
+</table>
+</div>
+<p>Circle on an item:</p>
+<ul>
+<li><strong>Load</strong> and <strong>Save</strong> ask &quot;Are you sure?&quot;, the answer starting on No. Yes goes to the card steps, No closes the question.</li>
+<li><strong>About</strong> runs the About screen (<code>RunAboutScreen</code>, <a href="systems--scenes.html">scenes.md</a>) at once, without a question, and returns to the menu.</li>
+<li><strong>Change</strong> needs all four gates opened (<code>gGatesOpened</code>); with fewer it shows &quot;Permission denied&quot;, otherwise it asks as Load does. Yes returns <code>MENU_RESULT_CHANGE</code> (-2): the grid menu swaps the grid cursor with the other disc&#39;s, switches <code>gCurrentDisc</code> and leaves the grid, and <code>main</code> asks for the other disc (<a href="systems--files.html">files.md</a>).</li>
+<li><strong>Exit</strong> closes the menu.</li>
+</ul>
+<p><code>StepConfirmOpen</code> and <code>StepConfirmClose</code> are the same routine twice: neither animates the question. A move plays
+sound 1 twice in the same frame, once when the press is read and once when the move starts. <code>gMenuAnimating</code> is
+set and cleared around the animations, and nothing reads it.</p>
+<p>Leaving by Load or Change returns without <code>StepSystemMenuClose</code>, so the block of quads is not freed;
+<code>FreeMenuQuads</code>, which would free it, is called by nothing.</p>
+<h2 id="the-message-window">The message window</h2>
+<p><code>DrawMessageWindow(n)</code> draws message <code>n</code> (<code>enum MessageId</code>, 1-based into <code>gMessageImages</code>) centred across the screen
+with its top at y 156, over as many rows of window as the message says, each row a 144-pixel piece and its mirror
+image (<code>gMessageWindowQuads</code>). A message is a picture of text in texture page 30 with its palette at (0, 485), not a
+string; its first call sets the window up (<code>InitMessageWindow</code>). The card steps of the system menu and of the start
+screen show:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Message</th><th>Shown</th></tr>
+</thead>
+<tbody>
+<tr><td><code>MESSAGE_NO_CARD</code> (1)</td><td>no card, or the card taken out</td></tr>
+<tr><td><code>MESSAGE_FORMAT_PROMPT</code> (3)</td><td>the format question</td></tr>
+<tr><td><code>MESSAGE_FORMATTING</code> (4)</td><td>when Start answers it, before the format</td></tr>
+<tr><td><code>MESSAGE_FORMATTED</code> (5)</td><td>one frame, after a successful format</td></tr>
+<tr><td><code>MESSAGE_INVALID_CARD</code> (6)</td><td>an invalid card</td></tr>
+<tr><td><code>MESSAGE_NO_FREE_BLOCK</code> (7)</td><td>no free block for the save</td></tr>
+<tr><td><code>MESSAGE_OVERWRITE_PROMPT_OPEN</code> (8), then <code>MESSAGE_OVERWRITE_PROMPT</code> (9)</td><td>the overwrite question: 8 for one frame, 9 while it waits</td></tr>
+<tr><td><code>MESSAGE_SAVING</code> (10)</td><td>while the save is written</td></tr>
+<tr><td><code>MESSAGE_SAVED</code> (11)</td><td>saved, for 120 frames</td></tr>
+<tr><td><code>MESSAGE_NO_SAVE</code> (13)</td><td>no save on the card</td></tr>
+<tr><td><code>MESSAGE_SAVE_CORRUPT</code> (14)</td><td>a save the checks refuse</td></tr>
+<tr><td><code>MESSAGE_LOADING</code> (15)</td><td>while the save is read</td></tr>
+<tr><td><code>MESSAGE_LOADED</code> (16)</td><td>loaded</td></tr>
+<tr><td><code>MESSAGE_UNFORMATTED</code> (17)</td><td>an unformatted card, on loading</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>MESSAGE_UNFORMATTED</code> is the first line of <code>MESSAGE_FORMAT_PROMPT</code>, and <code>MESSAGE_FORMATTING</code> the left part of
+<code>MESSAGE_FORMATTED</code>&#39;s line. Messages 2 and 12 are never shown.</p>
+<p>In <code>MENU_SAVE</code>, <code>gMemCardStep</code> runs <code>enum MemCardSaveStep</code> (<code>MEMCARD_SAVE_ACCEPT</code> through <code>MEMCARD_SAVE_CANCEL_SYNC</code>);
+in <code>MENU_LOAD</code>, it runs <code>enum MemCardLoadStep</code> (<code>MEMCARD_LOAD_ACCEPT</code> through <code>MEMCARD_LOAD_START_READ</code>), shared with
+the start screen&#39;s load. Both step tables are given in <a href="systems--memory-card.html">memory-card.md</a>. <code>gMenuCounter</code> times the
+messages and counts the retries.</p>
+<h2 id="the-tile-grid-of-the-media-player">The tile grid of the media player</h2>
+<p><code>InitTileGrid</code>, <code>DrawTileGrid</code> and <code>FreeTileGrid</code> set up the same 49 tiles and backs as a block of 98 quads for the
+media player (<a href="systems--media-player.html">media-player.md</a>), drawn into its ordering table at the depth given. The grid menu
+sets them up before it plays a node, and the media player before it plays idle audio.
+<code>DrawTileGrid</code> spreads them with <code>gMenuFrame</code> as the menu&#39;s opening does, but <code>InitTileGrid</code> starts that count at
+0x8000 and <code>DrawTileGrid</code> keeps the bit set, so the factor it spreads them by is large and negative.</p>
+</article>
+<nav class="pager" aria-label="Chapter navigation">
+<a class="pager-link pager-prev" href="systems--start-screen.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; <span class="pager-sec">&sect;16</span> The start screen and the name entry</span></a>
+<a class="pager-link pager-next" href="building.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;A</span> Building &rarr;</span></a>
+</nav>
+</div>
+</main>
+</div>
+</body>
+</html>

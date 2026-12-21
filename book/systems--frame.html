@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The frame — Serial Experiments Lain</title>
+<meta name="description" content="The frame — Serial Experiments Lain">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The frame — Serial Experiments Lain">
+<meta property="og:description" content="The frame — Serial Experiments Lain">
+<meta property="og:image" content="../assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The frame — Serial Experiments Lain">
+<meta name="twitter:description" content="The frame — Serial Experiments Lain">
+<meta name="twitter:image" content="../assets/social-preview.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" aria-label="Table of contents">
+<div class="sidebar-head">
+<a class="brand" href="../index.html">Serial Experiments Lain</a>
+</div>
+<details class="nav-drawer" open>
+<summary class="nav-toggle">Contents</summary>
+<nav class="nav-list">
+<ul class="toc-front">
+<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
+</ul>
+<p class="toc-group-label">Reference</p>
+<ol class="toc-group">
+<li><a href="program-map.html"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
+<li><a href="formats.html"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
+<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
+</ol>
+<p class="toc-group-label">Systems</p>
+<ol class="toc-group">
+<li><a href="systems--clips.html"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
+<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
+<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
+<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
+<li><a href="systems--sound.html"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
+<li><a href="systems--speech.html"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
+<li><a href="systems--frame.html" class="active" aria-current="page"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
+<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
+<li><a href="systems--grid-menu.html"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
+<li><a href="systems--media-player.html"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
+<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
+<li><a href="systems--scenes.html"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
+<li><a href="systems--start-screen.html"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
+<li><a href="systems--system-menu.html"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
+</ol>
+<p class="toc-group-label">Appendices</p>
+<ol class="toc-group">
+<li><a href="building.html"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
+<li><a href="names.html"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
+<li><a href="assembly.html"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
+<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
+</ol>
+<div class="nav-assets">
+<p class="toc-group-label">Plates</p>
+<ul class="toc-plates">
+<li><a href="../assets/progress.png">progress.png</a></li>
+<li><a href="../assets/naming.png">naming.png</a></li>
+<li><a href="../assets/social-preview.png">social-preview.png</a></li>
+</ul>
+</div>
+</nav>
+</details>
+</aside>
+<main class="main">
+<div class="container">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Systems</span><span aria-hidden="true">/</span><span>&sect;10 The frame</span></nav>
+<article class="prose">
+<h1 id="the-frame">The frame</h1>
+<p>Serial Experiments Lain has no single frame loop. <code>main</code> (<code>src/main.c</code>) brings the machine up once and then
+alternates between two long-running screens, the start screen and the grid menu; each screen, and every
+smaller screen they open, runs its own loop and draws and shows its own frames with the helpers in
+<code>src/graphics.c</code>. The display buffers and ordering tables themselves are in <a href="systems--graphics.html">graphics.md</a>,
+reading from the disc in <a href="systems--files.html">files.md</a>, the start screen in <a href="systems--start-screen.html">start-screen.md</a> and
+the grid menu in <a href="systems--grid-menu.html">grid-menu.md</a>.</p>
+<h2 id="boot">Boot</h2>
+<p><code>main</code> calls <code>SetMem(2)</code> (2 MB of main memory) and <code>ResetCallback</code>, then initialises in this order:</p>
+<ol>
+<li><code>OpenHostLog</code> with <code>d:\usr\tmp\psx.log</code>: the host log, empty in this build (below).</li>
+<li><code>InitGraphics</code>: the GPU, the GTE, the two display buffers and the ordering tables (<a href="systems--graphics.html">graphics.md</a>).</li>
+<li>The debug font: <code>FntLoad(960, 256)</code>, and a print stream of 256 by 200 at (16, 16) opened with <code>FntOpen</code> and made the dump font with <code>SetDumpFnt</code>.</li>
+<li><code>InitCdRequests</code> (<code>src/cd.c</code>), the CD request machine (<a href="systems--files.html">files.md</a>).</li>
+<li><code>InitClipPlaybackSlots</code> (<code>src/lapks_player.c</code>): the clip decoder, the game&#39;s heap, the loading image, and the first two clips read from <code>LAPKS.BIN</code>.</li>
+<li><code>InitSound(0)</code> (<code>src/sound.c</code>): LIBSND, the sound bank and the two music sequences from <code>SND.BIN</code> (<a href="systems--sound.html">sound.md</a>).</li>
+<li><code>InitMemCard</code> (<code>src/memcard.c</code>, <a href="systems--memory-card.html">memory-card.md</a>) and <code>InitPads</code> (<code>src/pad.c</code>).</li>
+<li><code>InitText(68, 49)</code> (<code>src/text.c</code>): the font images from <code>BIN.BIN</code>, and the caption&#39;s position.</li>
+<li><code>LoadMenuTileImage</code> (<code>src/system_menu.c</code>), then the grid: <code>InitGridScene</code>, <code>InitGridState</code>, <code>BuildNodeGrid</code>, and <code>LoadGridEntryClip</code>, which starts reading the clip that plays as the grid opens.</li>
+<li><code>VSyncCallback(HandleVSync)</code>.</li>
+</ol>
+<p>Once the loading image is in, every load in this sequence waits for its read by calling <code>DrawLoadingFrame(0)</code>
+(<code>src/loading.c</code>) in a loop, so the loading animation runs while the program boots; the vertical-blank handler
+is installed only at the end.</p>
+<p><code>InitProgram</code> and <code>InitGraphicsAndFont</code> repeat this sequence, the whole of it and its steps 2 and 3;
+<code>ResetForStartScreen</code> repeats the reset <code>main</code> makes before it goes back to the start screen. Nothing calls the
+three.</p>
+<h2 id="the-outer-loop">The outer loop</h2>
+<pre><code>for (;;) {
+    RunStartScreen                       src/kana_entry.c: load a save or enter a name
+    for (;;) {
+        wait for PollGridEntryClip       the entry clip&#39;s read is done
+        LoadAltLoadingImage              the in-game loading animation&#39;s image
+        EnsureSiteDisc(siteChange)       the right disc is in the drive (files.md)
+        switch (RunGridMenu())                           src/grid_menu.c (enum GridMenuResult)
+        case GRID_MENU_EXIT_LOAD (1):        save loaded from the system menu     -&gt; back to the grid
+        case GRID_MENU_EXIT_SITE_CHANGE (2): Site change (siteChange = 1)         -&gt; back to the grid
+        case GRID_MENU_EXIT_CONTINUE (3):    continue after end roll, other disc  -&gt; back to the grid
+        default (GRID_MENU_EXIT_START, 0):   leave for the start screen
+    }
+    LoadLoadingImage, InitGridState, ResetNodeStates, BuildNodeGrid, InitSound(1), LoadGridEntryClip
+}
+</code></pre>
+<p>Before going back to the grid each case calls <code>RestoreGridCursor</code>, frees the idle clips (<code>FreeIdleClips</code>) and
+starts the entry clip&#39;s read again (<code>LoadGridEntryClip</code>). Continuing after the end roll also mutes the music
+(<code>SsSetMVol(0, 0)</code>), runs the start screen&#39;s image loading again (<code>LoadLoadingImage</code>, then
+<code>StepTimLoadSequence(1)</code> until it finishes), restores the volume and reloads the text images (<code>InitText</code>).
+<code>siteChange</code> is 1 only on the pass after a Site change; <code>EnsureSiteDisc</code> passes it to the disc-change
+screen it draws. Both a Site change and continuing after the end roll switch <code>gCurrentDisc</code> before
+<code>RunGridMenu</code> returns, so the next <code>EnsureSiteDisc</code> asks for the other disc. Before and
+after each start screen <code>main</code> writes the heap&#39;s free space to the host log (<code>GetLeftMemory</code>), which this
+build discards.</p>
+<p><code>InitSound(1)</code> does nothing: every step of <code>InitSound</code> sits under <code>reset == 0</code>.</p>
+<h2 id="one-frame">One frame</h2>
+<p>A screen&#39;s frame begins with <code>BeginFrame</code> and ends with a swap. <code>BeginFrame</code> (<code>src/graphics.c</code>) sets the view
+(<code>GsSetRefView2(&amp;gView)</code>), records the buffer being built in <code>gActiveBuffer</code> (<code>GsGetActiveBuff</code>), points
+LIBGS&#39;s packet work area at that buffer&#39;s half of <code>gPacketArea</code>, and clears both of its ordering tables,
+<code>gOt[gActiveBuffer]</code> (3D) and <code>gSubOt[gActiveBuffer]</code> (2D).</p>
+<p>The grid menu ends its frames with <code>EndFrame</code>:</p>
+<pre><code>DrawSync(0)                                   the GPU has finished the last table
+GsSortOt(&amp;gSubOt[gActiveBuffer], &amp;gOt[gActiveBuffer])   the 2D table goes into the 3D one
+DrawSync(0); VSync(0)                         wait for the vertical blank
+ResetGraph(1)
+GsSwapDispBuff()                              show the other buffer
+GsSortClear(0, 0, 0, &amp;gOt[gActiveBuffer])     clear to black first
+GsDrawOt(&amp;gOt[gActiveBuffer])                 start the GPU on this frame&#39;s table
+</code></pre>
+<p>The 2D screens (the loading animation, the continue prompt, the start screen and others) draw only into
+<code>gSubOt</code> and end the frame with the same sequence on <code>gSubOt[gActiveBuffer]</code> alone, written out in each
+routine. <code>GsDrawOt</code> returns at once: the GPU draws one frame&#39;s table while the program builds the next into
+the other buffer&#39;s table and packet area, and the next frame&#39;s first <code>DrawSync(0)</code> is where the program waits
+for it.</p>
+<p>A grid frame is <code>BeginFrame</code>, <code>UpdateGridScene</code> (the 3D grid, <code>src/grid_scene.c</code>), the clip&#39;s frame when one
+is showing (<code>DrawClipFrame</code>), <code>StepHorizonAndStreaks</code>, and <code>EndFrame</code>; each of <code>RunGridMenu</code>&#39;s states
+does its own work, often input (<code>HandleGridInput</code>), before, among or after these (<a href="systems--grid.html">grid.md</a>,
+<a href="systems--grid-menu.html">grid-menu.md</a>).</p>
+<h2 id="timing">Timing</h2>
+<p>A frame lasts at least one vertical blank and the program keeps no other clock: every swap waits for the next
+blank, so a frame whose work takes longer than one field takes two or more. Some screens wait for two blanks
+each frame (the continue prompt calls <code>VSync(0)</code> twice). The Japanese console shows about 60 fields a second.</p>
+<p>Counts that must last a fixed time are frame counts: the grid menu&#39;s idle count (<code>gIdleFrames</code>, which after
+500 frames without a new pad event plays idle media), the system menu&#39;s message timer (<code>gMenuCounter</code>,
+120), the loading animation&#39;s 29 frames. The vertical-blank count <code>gVSyncCount</code> (below) times only the clip and movie
+decoders&#39; stages and, on the grid, the ring&#39;s dip, at most once every 3,600 blanks, and its ripple&#39;s decay, a
+step every 30 (<code>src/grid_effects.c</code>).</p>
+<h2 id="the-vertical-blank">The vertical blank</h2>
+<p><code>HandleVSync</code> (<code>src/main.c</code>) runs at every vertical blank once boot ends:</p>
+<ul>
+<li><code>CountVSync</code> (<code>src/clip.c</code>) adds one to <code>gVSyncCount</code>.</li>
+<li><code>PollXaPlayback</code> (<code>src/media_player.c</code>, <a href="systems--media-player.html">media-player.md</a>), on every fourth blank (<code>VSync(-1) &amp; 3</code>) while an XA track plays, asks the drive for its position (<code>CdlGetlocP</code>), moves the track&#39;s progress, and stops the track when the read has left its sectors; a disc error restarts the read.</li>
+<li><code>SoundVSync</code> (<code>src/sound.c</code>) is empty.</li>
+</ul>
+<h2 id="the-heap">The heap</h2>
+<p>The game allocates from one heap, <code>sHeapArea</code> in <code>src/lapks_player.c</code>: 868,352 bytes, handed to
+<code>InitHeapArea</code> (<code>src/heap.c</code>) by <code>InitClipPlaybackSlots</code> at boot. Clips, read buffers, unpacked images and the
+memory card&#39;s transfer buffer all come from it.</p>
+<p>Each block starts with a 16-byte <code>HeapBlock</code> header: a tag, the size after the header, and the next and
+previous blocks in address order. The tag is the ASCII of &quot;Free&quot; (0x46726565) or &quot;Use!&quot; (0x55736521).</p>
+<ul>
+<li><code>AllocHeapBlock(size)</code> rounds the size up to a multiple of 4 and takes the first free block large enough, starting at <code>gHeapSearchStart</code>. If more than 31 bytes would be left over it splits the block, the remainder becoming a free block after it; otherwise the whole block is used. It returns the address after the header, or 0 when the size is 0, nothing fits, the heap is not set up, or a tag is neither word.</li>
+<li><code>FreeHeapBlock(address)</code> marks the block free and merges it with a free block before and after it, moving <code>gHeapSearchStart</code> back when the freed block lies before it.</li>
+<li><code>gHeapUsed</code> adds header and size when a block is allocated; freeing subtracts the size, and a header for each merge. <code>GetLeftMemory</code> returns <code>gHeapSize - gHeapUsed</code>; <code>gHeapPeakUsed</code> keeps the highest <code>gHeapUsed</code>.</li>
+</ul>
+<p><code>CheckHeapBlock</code>, which checks a block&#39;s tags and its neighbours&#39;, looks for the header 8 bytes before the
+address it is given, not 16; nothing calls it, nor <code>GetHeapPeakUsed</code>. <code>LoadMenuTileImage</code>
+(<code>src/system_menu.c</code>) hands its read buffer, taken from <code>AllocHeapBlock</code>, to the C library&#39;s <code>free</code>, so the
+game heap never sees that block freed.</p>
+<p>When the heap is full, a clip poller whose loader got no buffer (<code>PollGridEntryClip</code> and the others) prints
+&quot;MEMORY TOO FEW&quot; to the debug font, and <code>PurgeIdle</code> prints &quot;PurgeIdle&quot;. Nothing calls <code>FntFlush</code>, so the debug font&#39;s text is never drawn.</p>
+<h2 id="the-host-log">The host log</h2>
+<p><code>src/host_log.c</code> holds <code>OpenHostLog</code>, <code>HostLogPrintf</code> and two more routines, all empty: the calls to them from
+<code>main</code>, <code>InitProgram</code> and the heap&#39;s corruption checks do nothing. <code>AllocHeapBlock</code> and <code>CheckHeapBlock</code>
+report through the C library&#39;s <code>printf</code> instead.</p>
+<h2 id="controllers">Controllers</h2>
+<p><code>InitPads</code> (<code>src/pad.c</code>) gives LIBPAD two 36-byte receive buffers (<code>PadInitDirect</code>, <code>PadStartCom</code>), one a port;
+the game reads only the first. Once a frame, a screen that takes input calls <code>ReadPadEvent</code>, which turns the
+first controller&#39;s state into one number in <code>gPadEvent</code>, the pad event (<code>enum PadEvent</code> in
+<code>include/pad.h</code>):</p>
+<ul>
+<li>Nothing is read unless LIBPAD has found the controller (<code>PadGetState(0)</code>) and it is a digital pad (type 4) or an analog one (type 7).</li>
+<li>One event a frame, the first that holds in this order: circle, cross, start, triangle or select, square, L1, L2, R1, R2; then on an analog pad the right stick (X before Y) and the left stick; then the direction buttons (<code>ReadPadDirection</code>). A stick counts as pushed outside 0x50 to 0xB0, its rest being 0x80.</li>
+<li>An event the same as the last one is reported as <code>PAD_EVENT_NONE</code> (0), so holding a button gives one event; it gives another only after something else has been reported, release included. There is no repeat.</li>
+</ul>
+<p><code>gSceneCommand</code> (<code>enum SceneCommand</code>), cleared here, is not input: the grid menu writes it to tell the grid scene what to animate
+(<code>src/grid_scene.c</code>). <code>gCursorCell</code> and <code>gCursorLevel</code> are also defined in <code>src/pad.c</code>, but belong to the
+grid.</p>
+<h2 id="where-to-look">Where to look</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>What</th><th>Where</th></tr>
+</thead>
+<tbody>
+<tr><td>Boot and the outer loop, the vertical-blank handler</td><td><code>main</code>, <code>HandleVSync</code> (<code>src/main.c</code>)</td></tr>
+<tr><td>Beginning and ending a frame</td><td><code>BeginFrame</code>, <code>EndFrame</code> (<code>src/graphics.c</code>)</td></tr>
+<tr><td>The loading animation&#39;s frame</td><td><code>DrawLoadingFrame</code> (<code>src/loading.c</code>)</td></tr>
+<tr><td>The grid menu&#39;s states and their frames</td><td><code>RunGridMenu</code> (<code>src/grid_menu.c</code>)</td></tr>
+<tr><td>The heap</td><td><code>src/heap.c</code>; the area is <code>sHeapArea</code> (<code>src/lapks_player.c</code>)</td></tr>
+<tr><td>Controller input</td><td><code>ReadPadEvent</code> (<code>src/pad.c</code>), the codes in <code>include/pad.h</code></td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<nav class="pager" aria-label="Chapter navigation">
+<a class="pager-link pager-prev" href="systems--speech.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; <span class="pager-sec">&sect;9</span> Speech and the voice screen</span></a>
+<a class="pager-link pager-next" href="systems--grid.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;11</span> The grid &rarr;</span></a>
+</nav>
+</div>
+</main>
+</div>
+</body>
+</html>

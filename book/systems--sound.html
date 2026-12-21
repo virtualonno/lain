@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound — Serial Experiments Lain</title>
+<meta name="description" content="Sound — Serial Experiments Lain">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Sound — Serial Experiments Lain">
+<meta property="og:description" content="Sound — Serial Experiments Lain">
+<meta property="og:image" content="../assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sound — Serial Experiments Lain">
+<meta name="twitter:description" content="Sound — Serial Experiments Lain">
+<meta name="twitter:image" content="../assets/social-preview.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" aria-label="Table of contents">
+<div class="sidebar-head">
+<a class="brand" href="../index.html">Serial Experiments Lain</a>
+</div>
+<details class="nav-drawer" open>
+<summary class="nav-toggle">Contents</summary>
+<nav class="nav-list">
+<ul class="toc-front">
+<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
+</ul>
+<p class="toc-group-label">Reference</p>
+<ol class="toc-group">
+<li><a href="program-map.html"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
+<li><a href="formats.html"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
+<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
+</ol>
+<p class="toc-group-label">Systems</p>
+<ol class="toc-group">
+<li><a href="systems--clips.html"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
+<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
+<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
+<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
+<li><a href="systems--sound.html" class="active" aria-current="page"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
+<li><a href="systems--speech.html"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
+<li><a href="systems--frame.html"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
+<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
+<li><a href="systems--grid-menu.html"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
+<li><a href="systems--media-player.html"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
+<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
+<li><a href="systems--scenes.html"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
+<li><a href="systems--start-screen.html"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
+<li><a href="systems--system-menu.html"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
+</ol>
+<p class="toc-group-label">Appendices</p>
+<ol class="toc-group">
+<li><a href="building.html"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
+<li><a href="names.html"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
+<li><a href="assembly.html"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
+<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
+</ol>
+<div class="nav-assets">
+<p class="toc-group-label">Plates</p>
+<ul class="toc-plates">
+<li><a href="../assets/progress.png">progress.png</a></li>
+<li><a href="../assets/naming.png">naming.png</a></li>
+<li><a href="../assets/social-preview.png">social-preview.png</a></li>
+</ul>
+</div>
+</nav>
+</details>
+</aside>
+<main class="main">
+<div class="container">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Systems</span><span aria-hidden="true">/</span><span>&sect;8 Sound</span></nav>
+<article class="prose">
+<h1 id="sound">Sound</h1>
+<p>The game&#39;s own sound is one VAB bank and two SEQ sequences, all from <code>SND.BIN</code>, played through Sony&#39;s LIBSND
+(<code>src/sound.c</code>, declared in <code>include/sound.h</code>). Everything else that is heard comes from elsewhere: the XA tracks
+of media nodes and the voice screen are streamed from the disc by the media player
+(<a href="systems--media-player.html">media-player.md</a>), movies carry their own XA sound, and the spoken player name is built from
+<code>VOICE.BIN</code> and played on a voice of its own (<a href="systems--speech.html">speech.md</a>). The layout of <code>SND.BIN</code> is in
+<a href="formats.html">formats.md</a>.</p>
+<h2 id="starting-libsnd">Starting LIBSND</h2>
+<p><code>InitSound(0)</code> runs once, from <code>main</code> (<code>src/main.c</code>), before the first screen. It starts LIBSND with the master
+volume at zero (<code>SsInit</code>, <code>SsSetMVol(0, 0)</code>), gives it 23 voices (<code>SsSetReservedVoice(23)</code>), so that LIBSND keys
+on only voices 0 to 22 and voice 23 stays free for the voice screen&#39;s speech, makes room for two sequences of one
+track each (<code>SsSetTableSize(sSeqTable, 2, 1)</code>) and sets the tick mode to <code>SS_TICK240</code>.</p>
+<p>It then reads the four parts of <code>SND.BIN</code> (file 5 of the disc&#39;s file table, the same on both discs), each with
+<code>RequestFilePartRead(5, part, gSndParts, ...)</code> (<a href="systems--files.html">files.md</a>) and a loop that draws a loading frame
+(<code>DrawLoadingFrame(0)</code>) until <code>PollCdRequest</code> reports the read done:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Part</th><th>Holds</th><th>Read into</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right">0</td><td>the VAB header, 18,976 bytes</td><td><code>sVabHeader</code>, exactly that size, resident</td></tr>
+<tr><td class="align-right">1</td><td>the VAB body (the samples), 413,312 bytes</td><td>a heap block (<code>AllocHeapBlock</code>), freed once in sound memory</td></tr>
+<tr><td class="align-right">2</td><td>the grid&#39;s music, a SEQ of 1,402 bytes</td><td><code>sGridMusicData</code>, 3,072 bytes, resident</td></tr>
+<tr><td class="align-right">3</td><td>the About screen&#39;s music, a SEQ of 727 bytes</td><td><code>sAboutMusicData</code>, 3,072 bytes, resident</td></tr>
+</tbody>
+</table>
+</div>
+<p>The header is opened (<code>SsVabOpenHead</code>, the bank id kept in <code>gVabId</code>) and the body sent to sound memory
+(<code>SsVabTransBody</code>), drawing loading frames until the transfer completes. Room reverb is turned on at depth 48 on
+both sides, both sequences are opened on the bank (<code>gGridMusicSeq</code>, <code>gAboutMusicSeq</code>), the grid&#39;s music is
+selected, LIBSND is started (<code>SsStart</code>), and after ten more loading frames the master volume goes up to 127.</p>
+<p>If the header does not open or the body is refused, none of that happens: no sequence is opened, LIBSND is never
+started, the master volume stays at zero and the body&#39;s heap block is not freed. The game runs silent of its own
+sounds.</p>
+<p><code>main</code> calls <code>InitSound(1)</code> again each time it goes back to the start screen. That call does nothing: the whole
+body of <code>InitSound</code> is inside <code>if (reset == 0)</code>. The bank and the sequences loaded at boot simply stay.</p>
+<h2 id="effects">Effects</h2>
+<p><code>SoundEffectId</code> in <code>include/sound.h</code> names programs by their uses, not by sample number. For example,
+<code>SFX_CURSOR_MOVE</code> also starts a caption transition, <code>SFX_PROCEED</code> accompanies both kana acceptance and
+screen transitions, and <code>SFX_CELL_APPEAR</code> also plays at the end of two refusal animations. Zero selects
+<code>SFX_SELECT</code> in a direct call but means no cue in a clip slot.</p>
+<p>An effect is a program of the one bank, keyed on at note 60 and full volume on both sides
+(<code>SsUtKeyOn(gVabId, program, 0, 60, 0, 127, 127)</code>); LIBSND chooses the voice. There are two ways of playing one:</p>
+<ul>
+<li><code>PlaySound(program)</code> plays and forgets. It keeps the voice in <code>gSoundVoice</code> and writes 120 into <code>gUnusedSoundBuf[0]</code>; nothing reads either. Almost every sound is played this way, by the grid (<code>src/grid_scene.c</code>, <code>src/grid_menu.c</code>, <code>src/grid_nodes.c</code>, <code>src/grid_effects.c</code>), the system menu, kana entry, the continue prompt, the P2 screen (<code>RunP2Screen</code>, <code>src/loading.c</code>), the gate screen (<code>RunGateScreen</code>, <code>src/memcard.c</code>) and the media player. The program number is the caller&#39;s choice; across the menus and the media player 1 accompanies a cursor move, 0 or 26 a choice taken and 27 a choice declined or an exit.</li>
+<li><code>StartSound(program)</code> keeps the voice in <code>gStartedSoundVoice</code>, and <code>StopSound</code> keys that voice off (<code>SsUtKeyOffV</code>). Two things use it: a caption starting its transition (<code>UpdateCaption</code>, <code>src/text.c</code>, program 1, stopped when the leaving caption gives way to the new text), and an idle clip&#39;s own sound (<code>gClipSoundProgram</code>, <code>src/lapks_player.c</code>), started on each frame that carries a sound cue and stopped when the clip ends (<a href="systems--clips.html">clips.md</a>). There is only one remembered voice, so <code>StopSound</code> stops whichever of the two was started last.</li>
+</ul>
+<h2 id="music">Music</h2>
+<p>The two sequences are the game&#39;s music: the grid&#39;s and the About screen&#39;s. <code>gMusicIndex</code> says which one the
+music calls act on, 0 for the grid and 1 for About (<code>SelectMusic</code>):</p>
+<ul>
+<li><code>PlayMusic</code> sets the sequence&#39;s volume to 127 on both sides and plays it, repeating without end (<code>SsSeqPlay(seq, SSPLAY_PLAY, SSPLAY_INFINITY)</code>).</li>
+<li><code>FadeOutMusic</code> and <code>FadeInMusic</code> fade it down or up (<code>SsSeqSetDecrescendo</code> and <code>SsSeqSetCrescendo</code>, both with 127 and 240). Neither stops or starts it.</li>
+<li><code>StopGridMusic</code> stops the grid&#39;s sequence, whatever <code>gMusicIndex</code> says.</li>
+</ul>
+<p><code>RunGridMenu</code> (<code>src/grid_menu.c</code>) plays the grid&#39;s music when it starts, fades it out when it opens a node and
+before idle media, fades it back in when they return, and stops it on its way out. The About screen
+(<code>RunAboutScreen</code>, <code>src/about.c</code>) fades the grid&#39;s music out, selects and plays its own, and on leaving fades that
+out and selects and plays the grid&#39;s again.</p>
+<p><code>main</code> also mutes everything for one load: after the continue prompt&#39;s continue (<code>RunGridMenu</code> returning <code>GRID_MENU_EXIT_CONTINUE</code> (3)) the
+master volume is zero while <code>StepTimLoadSequence(1)</code> loads and 127 again afterwards.</p>
+<h2 id="the-vertical-blank">The vertical blank</h2>
+<p><code>HandleVSync</code> (<code>src/main.c</code>, <a href="systems--frame.html">frame.md</a>), the vertical-blank callback, counts the blank (<code>CountVSync</code>),
+steps XA playback (<code>PollXaPlayback</code>, <a href="systems--media-player.html">media-player.md</a>) and calls <code>SoundVSync</code>, which is empty:
+the game drives no sound of its own from the blank.</p>
+<h2 id="unused">Unused</h2>
+<p><code>sound.c</code> also defines three routines that nothing calls and its header does not declare: <code>KeyOffVoice0</code>
+(<code>SsUtKeyOff</code> on voice 0), <code>KeyOnProgram24</code> (program 24 at note 60) and <code>StopMusic</code> (stops the selected
+sequence).</p>
+</article>
+<nav class="pager" aria-label="Chapter navigation">
+<a class="pager-link pager-prev" href="systems--nodes.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; <span class="pager-sec">&sect;7</span> Nodes</span></a>
+<a class="pager-link pager-next" href="systems--speech.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;9</span> Speech and the voice screen &rarr;</span></a>
+</nav>
+</div>
+</main>
+</div>
+</body>
+</html>
