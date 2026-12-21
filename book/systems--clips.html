@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clips — Serial Experiments Lain</title>
 <meta name="description" content="Clips — Serial Experiments Lain">
+<link rel="canonical" href="https://virtualonno.github.io/lain/book/systems--clips.html">
+<meta property="og:url" content="https://virtualonno.github.io/lain/book/systems--clips.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Clips — Serial Experiments Lain">
 <meta property="og:description" content="Clips — Serial Experiments Lain">
@@ -16,69 +18,22 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="shell">
-<aside class="sidebar" aria-label="Table of contents">
-<div class="sidebar-head">
-<a class="brand" href="../index.html">Serial Experiments Lain</a>
-</div>
-<details class="nav-drawer" open>
-<summary class="nav-toggle">Contents</summary>
-<nav class="nav-list">
-<ul class="toc-front">
-<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
-</ul>
-<p class="toc-group-label">Reference</p>
-<ol class="toc-group">
-<li><a href="program-map.html"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
-<li><a href="formats.html"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
-<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
-</ol>
-<p class="toc-group-label">Systems</p>
-<ol class="toc-group">
-<li><a href="systems--clips.html" class="active" aria-current="page"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
-<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
-<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
-<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
-<li><a href="systems--sound.html"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
-<li><a href="systems--speech.html"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
-<li><a href="systems--frame.html"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
-<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
-<li><a href="systems--grid-menu.html"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
-<li><a href="systems--media-player.html"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
-<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
-<li><a href="systems--scenes.html"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
-<li><a href="systems--start-screen.html"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
-<li><a href="systems--system-menu.html"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
-</ol>
-<p class="toc-group-label">Appendices</p>
-<ol class="toc-group">
-<li><a href="building.html"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
-<li><a href="names.html"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
-<li><a href="assembly.html"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
-<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
-</ol>
-<div class="nav-assets">
-<p class="toc-group-label">Plates</p>
-<ul class="toc-plates">
-<li><a href="../assets/progress.png">progress.png</a></li>
-<li><a href="../assets/naming.png">naming.png</a></li>
-<li><a href="../assets/social-preview.png">social-preview.png</a></li>
-</ul>
-</div>
-</nav>
-</details>
-</aside>
-<main class="main">
-<div class="container">
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Systems</span><span aria-hidden="true">/</span><span>&sect;4 Clips</span></nav>
-<article class="prose">
+<main class="page">
+<header class="running-head">
+<a href="../index.html">&larr; Contents</a>
+<span class="running-title">Chapter 4. Clips</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 4</p>
 <h1 id="clips">Clips</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;4.&quot;;">
 <p>A clip is one of the short animations of Lain on the grid screen and the voice screen: a run of compressed frames,
 each with a mask, stored as a part of <code>LAPKS.BIN</code> (file 4 of the disc&#39;s file table, the same on both discs; the
-part table is <code>gLapksParts</code>, <code>src/file_parts.c</code>). <code>src/clip.c</code> opens a clip and decodes its frames into video
-memory, using the MDEC and the game&#39;s own bitstream decoder (<code>src/lib/nitrbs/</code>); <code>src/lapks_player.c</code> reads clips
+part table is <code>gLapksParts</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/file_parts.c"><code>src/file_parts.c</code></a>). <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c"><code>src/clip.c</code></a> opens a clip and decodes its frames into video
+memory, using the MDEC and the game&#39;s own bitstream decoder (<code>src/lib/nitrbs/</code>); <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c"><code>src/lapks_player.c</code></a> reads clips
 from the disc into slots on the heap and decides which one plays. Drawing the decoded frame on screen is the grid&#39;s
-(<code>DrawClipFrame</code>, <code>src/grid_scene.c</code>). Movies are a different thing, streamed <code>.STR</code> files
+(<code>DrawClipFrame</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c"><code>src/grid_scene.c</code></a>). Movies are a different thing, streamed <code>.STR</code> files
 (<a href="systems--media-player.html">media-player.md</a>), though their frames use the same bitstream.</p>
 <h2 id="a-clip">A clip</h2>
 <p>The clip&#39;s own layout, as <code>OpenClip</code> and <code>DecodeClipFrame</code> read it (the file-level description is in
@@ -108,14 +63,14 @@ current frame:</p>
 also counts frames and the vertical blanks each stage took (<code>gClipFramesDecoded</code>, <code>gClipUnpackVSyncs</code>,
 <code>gClipMaskVSyncs</code>, <code>gClipUploadVSyncs</code> and others); nothing reads those counts.</p>
 <h2 id="the-bitstream-decoder">The bitstream decoder</h2>
-<p><code>UnpackNitrBsFrame</code> (<code>src/lib/nitrbs/DECODE.s</code>, a library of the program&#39;s own, in assembly) turns a frame&#39;s
+<p><code>UnpackNitrBsFrame</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/nitrbs/DECODE.s"><code>src/lib/nitrbs/DECODE.s</code></a>, a library of the program&#39;s own, in assembly) turns a frame&#39;s
 bitstream into the command buffer the MDEC takes. Its input is the bitstream with its halfword count first; the
 output is rounded up to a 64-halfword block and padded with the MDEC&#39;s end code. Each macroblock is two chrominance
 and four luminance blocks; each block opens with a ten-bit DC level, written with the luminance or chrominance
 quantizer (<code>gLumaQuant</code>, <code>gChromaQuant</code>), and continues with variable-length AC codes, looked up eight bits at a
 time, with an escape that gives six run bits and a level byte and, when needed, more. <code>BuildSignedRunLevelCodes</code>
-(<code>src/lib/nitrbs/INIT.c</code>) prepares the code table it reads, <code>gSignedRunLevelCodes</code>: the first 111 run/level codes
-of a table, then the same codes with the level negated. Clips build it from <code>gRunLevelCodes</code> (<code>src/clip.c</code>), movies
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/nitrbs/INIT.c"><code>src/lib/nitrbs/INIT.c</code></a>) prepares the code table it reads, <code>gSignedRunLevelCodes</code>: the first 111 run/level codes
+of a table, then the same codes with the level negated. Clips build it from <code>gRunLevelCodes</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c"><code>src/clip.c</code></a>), movies
 from <code>gNitrBsRunLevelCodes</code> (<code>DECODE.s</code>); the two tables begin with the same 111 codes.</p>
 <h2 id="masks">Masks</h2>
 <p>A frame&#39;s mask is packed with LZSS. <code>DecompressClipMask</code> reads a flag byte, then for each of its eight bits,
@@ -129,7 +84,7 @@ alone, and in any other half byte each two-bit code acts on one pixel: 0 clears 
 is transparent to the GPU, so the cleared parts of the frame do not show when it is drawn as a sprite; the codes 1
 and 2 mark the pixels drawn semi-transparent where the sprite asks for it.</p>
 <h2 id="slots">Slots</h2>
-<p><code>InitClipPlaybackSlots</code> (from <code>main</code>, <code>src/main.c</code>) also sets up the heap (<a href="systems--frame.html">frame.md</a>): <code>sHeapArea</code>,
+<p><code>InitClipPlaybackSlots</code> (from <code>main</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c"><code>src/main.c</code></a>) also sets up the heap (<a href="systems--frame.html">frame.md</a>): <code>sHeapArea</code>,
 868,352 bytes in <code>lapks_player.c</code>, is handed to <code>InitHeapArea</code>, and every clip buffer is a heap block. It then
 reads two clips and waits for them: part 9 into the default idle slot (<code>sDefaultIdleSlot</code>), which stays loaded, and
 part 8 into the one idle slot (<code>sIdleSlots</code>). A slot (<code>ClipSlot</code>) holds the buffer, the read&#39;s request handle, a state (<code>enum ClipSlotState</code>: <code>CLIP_SLOT_FREE</code> (0),
@@ -155,7 +110,7 @@ two kinds:</p>
 </table>
 </div>
 <p>The voice screen plays only the first and the last of its six (<a href="systems--speech.html">speech.md</a>). Which grid action plays
-which sequence, and the set chosen for a node, are the grid&#39;s (<code>src/grid_menu.c</code>).</p>
+which sequence, and the set chosen for a node, are the grid&#39;s (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>).</p>
 <p>An idle clip&#39;s sound program is started on every frame whose sound cue is set and stopped when the clip ends
 (<code>StartSound</code>, <code>StopSound</code>, <a href="systems--sound.html">sound.md</a>). Only <code>PlayIdleClip</code> does this. The sequence players take a
 slot&#39;s sound program into <code>gClipSoundProgram</code> and clear it at the end, but never start it, so the one sequence clip
@@ -164,12 +119,11 @@ with a program, the column turn&#39;s middle clip (program 11, <code>gColumnTurn
 <p><code>DecodeSequenceClipFirstFrame</code> (with <code>gFirstFrameSlots</code>), <code>UnusedReturnOne</code> and <code>UnusedClipStub1</code> to
 <code>UnusedClipStub3</code> in <code>lapks_player.c</code> are called by nothing, and <code>sIdleLoadHolds</code> is only ever -1.</p>
 </article>
-<nav class="pager" aria-label="Chapter navigation">
-<a class="pager-link pager-prev" href="findings.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; <span class="pager-sec">&sect;3</span> What the program holds that play does not reach</span></a>
-<a class="pager-link pager-next" href="systems--files.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;5</span> Files and the discs &rarr;</span></a>
-</nav>
-</div>
+<footer class="running-foot">
+<a class="foot-prev" href="findings.html">&larr; 3. What the program holds that play does not reach</a>
+<a class="foot-center" href="../index.html">Contents</a>
+<a class="foot-next" href="systems--files.html">5. Files and the discs &rarr;</a>
+</footer>
 </main>
-</div>
 </body>
 </html>

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The system menu — Serial Experiments Lain</title>
 <meta name="description" content="The system menu — Serial Experiments Lain">
+<link rel="canonical" href="https://virtualonno.github.io/lain/book/systems--system-menu.html">
+<meta property="og:url" content="https://virtualonno.github.io/lain/book/systems--system-menu.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="The system menu — Serial Experiments Lain">
 <meta property="og:description" content="The system menu — Serial Experiments Lain">
@@ -16,71 +18,24 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="shell">
-<aside class="sidebar" aria-label="Table of contents">
-<div class="sidebar-head">
-<a class="brand" href="../index.html">Serial Experiments Lain</a>
-</div>
-<details class="nav-drawer" open>
-<summary class="nav-toggle">Contents</summary>
-<nav class="nav-list">
-<ul class="toc-front">
-<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
-</ul>
-<p class="toc-group-label">Reference</p>
-<ol class="toc-group">
-<li><a href="program-map.html"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
-<li><a href="formats.html"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
-<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
-</ol>
-<p class="toc-group-label">Systems</p>
-<ol class="toc-group">
-<li><a href="systems--clips.html"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
-<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
-<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
-<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
-<li><a href="systems--sound.html"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
-<li><a href="systems--speech.html"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
-<li><a href="systems--frame.html"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
-<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
-<li><a href="systems--grid-menu.html"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
-<li><a href="systems--media-player.html"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
-<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
-<li><a href="systems--scenes.html"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
-<li><a href="systems--start-screen.html"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
-<li><a href="systems--system-menu.html" class="active" aria-current="page"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
-</ol>
-<p class="toc-group-label">Appendices</p>
-<ol class="toc-group">
-<li><a href="building.html"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
-<li><a href="names.html"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
-<li><a href="assembly.html"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
-<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
-</ol>
-<div class="nav-assets">
-<p class="toc-group-label">Plates</p>
-<ul class="toc-plates">
-<li><a href="../assets/progress.png">progress.png</a></li>
-<li><a href="../assets/naming.png">naming.png</a></li>
-<li><a href="../assets/social-preview.png">social-preview.png</a></li>
-</ul>
-</div>
-</nav>
-</details>
-</aside>
-<main class="main">
-<div class="container">
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Systems</span><span aria-hidden="true">/</span><span>&sect;17 The system menu</span></nav>
-<article class="prose">
+<main class="page">
+<header class="running-head">
+<a href="../index.html">&larr; Contents</a>
+<span class="running-title">Chapter 17. The system menu</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 17</p>
 <h1 id="the-system-menu">The system menu</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;17.&quot;;">
 <p>Triangle (or select) on the grid opens the system menu over it: a 7 by 7 square of tiles that flip over to spell
-one of five items, Load, About, Change, Save and Exit. It lives in <code>src/system_menu.c</code> with its records in
-<code>include/system_menu.h</code>; the grid menu drives it (<code>RunGridMenu</code>, <code>src/grid_menu.c</code>,
+one of five items, Load, About, Change, Save and Exit. It lives in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c"><code>src/system_menu.c</code></a> with its records in
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/system_menu.h"><code>include/system_menu.h</code></a>; the grid menu drives it (<code>RunGridMenu</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>,
 <a href="systems--grid-menu.html">grid-menu.md</a>), and the memory card steps it runs for Save and Load are described in
 <a href="systems--memory-card.html">memory-card.md</a>. The same unit holds the message window the card steps draw, the tile grid behind
 the media player, and the two routines that draw a <code>SpriteQuad</code>, which most screens use.</p>
 <h2 id="drawing-a-spritequad">Drawing a SpriteQuad</h2>
-<p>A <code>SpriteQuad</code> (<code>include/sprite_quad.h</code>) is a <code>POLY_FT4</code> with the fields to build it: position and size, texture
+<p>A <code>SpriteQuad</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/sprite_quad.h"><code>include/sprite_quad.h</code></a>) is a <code>POLY_FT4</code> with the fields to build it: position and size, texture
 page, palette and texel corner, a colour, a scale per axis (4096 is 1) and three angles (4096 to a turn).
 <code>attribute</code> bit 22 mirrors it vertically, bit 23 horizontally, and bit 30 makes it semi-transparent.</p>
 <ul>
@@ -111,7 +66,7 @@ spaced 21 pixels apart where the faces are 24.</p>
 </tbody>
 </table>
 </div>
-<p><code>RenderMenuText</code> draws the labels into VRAM with <code>UploadTextToVram</code> (<code>src/text.c</code>): &quot;Site&quot;, &quot;Save&quot; and &quot;Exit&quot; in a
+<p><code>RenderMenuText</code> draws the labels into VRAM with <code>UploadTextToVram</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a>): &quot;Site&quot;, &quot;Save&quot; and &quot;Exit&quot; in a
 column at x 704 and &quot;Load&quot;, &quot;About&quot; and &quot;Change&quot; at x 728, 24 lines apart. N in the version line is one more than
 <code>gUpgradesApplied</code>, so it rises with each upgrade (<a href="systems--scenes.html">scenes.md</a>). No tile ever shows &quot;Site&quot;.</p>
 <h2 id="the-items">The items</h2>
@@ -220,12 +175,11 @@ sets them up before it plays a node, and the media player before it plays idle a
 <code>DrawTileGrid</code> spreads them with <code>gMenuFrame</code> as the menu&#39;s opening does, but <code>InitTileGrid</code> starts that count at
 0x8000 and <code>DrawTileGrid</code> keeps the bit set, so the factor it spreads them by is large and negative.</p>
 </article>
-<nav class="pager" aria-label="Chapter navigation">
-<a class="pager-link pager-prev" href="systems--start-screen.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; <span class="pager-sec">&sect;16</span> The start screen and the name entry</span></a>
-<a class="pager-link pager-next" href="building.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;A</span> Building &rarr;</span></a>
-</nav>
-</div>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--start-screen.html">&larr; 16. The start screen and the name entry</a>
+<a class="foot-center" href="../index.html">Contents</a>
+<a class="foot-next" href="building.html">A. Building &rarr;</a>
+</footer>
 </main>
-</div>
 </body>
 </html>

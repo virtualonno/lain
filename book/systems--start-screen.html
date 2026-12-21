@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The start screen and the name entry — Serial Experiments Lain</title>
 <meta name="description" content="The start screen and the name entry — Serial Experiments Lain">
+<link rel="canonical" href="https://virtualonno.github.io/lain/book/systems--start-screen.html">
+<meta property="og:url" content="https://virtualonno.github.io/lain/book/systems--start-screen.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="The start screen and the name entry — Serial Experiments Lain">
 <meta property="og:description" content="The start screen and the name entry — Serial Experiments Lain">
@@ -16,71 +18,24 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="shell">
-<aside class="sidebar" aria-label="Table of contents">
-<div class="sidebar-head">
-<a class="brand" href="../index.html">Serial Experiments Lain</a>
-</div>
-<details class="nav-drawer" open>
-<summary class="nav-toggle">Contents</summary>
-<nav class="nav-list">
-<ul class="toc-front">
-<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
-</ul>
-<p class="toc-group-label">Reference</p>
-<ol class="toc-group">
-<li><a href="program-map.html"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
-<li><a href="formats.html"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
-<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
-</ol>
-<p class="toc-group-label">Systems</p>
-<ol class="toc-group">
-<li><a href="systems--clips.html"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
-<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
-<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
-<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
-<li><a href="systems--sound.html"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
-<li><a href="systems--speech.html"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
-<li><a href="systems--frame.html"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
-<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
-<li><a href="systems--grid-menu.html"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
-<li><a href="systems--media-player.html"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
-<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
-<li><a href="systems--scenes.html"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
-<li><a href="systems--start-screen.html" class="active" aria-current="page"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
-<li><a href="systems--system-menu.html"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
-</ol>
-<p class="toc-group-label">Appendices</p>
-<ol class="toc-group">
-<li><a href="building.html"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
-<li><a href="names.html"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
-<li><a href="assembly.html"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
-<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
-</ol>
-<div class="nav-assets">
-<p class="toc-group-label">Plates</p>
-<ul class="toc-plates">
-<li><a href="../assets/progress.png">progress.png</a></li>
-<li><a href="../assets/naming.png">naming.png</a></li>
-<li><a href="../assets/social-preview.png">social-preview.png</a></li>
-</ul>
-</div>
-</nav>
-</details>
-</aside>
-<main class="main">
-<div class="container">
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Systems</span><span aria-hidden="true">/</span><span>&sect;16 The start screen and the name entry</span></nav>
-<article class="prose">
+<main class="page">
+<header class="running-head">
+<a href="../index.html">&larr; Contents</a>
+<span class="running-title">Chapter 16. The start screen and the name entry</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 16</p>
 <h1 id="the-start-screen-and-the-name-entry">The start screen and the name entry</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;16.&quot;;">
 <p><code>main</code> runs the start screen (<code>RunStartScreen</code>) before the grid, at boot and again whenever the grid ends without
 going on. It offers two choices: the first opens the kana name entry (<code>RunNameEntry</code>) and starts a new game with the
-name spelled there, the second loads a save from the memory card. Both are in <code>src/kana_entry.c</code>, with the screen&#39;s
-records in <code>include/kana_entry.h</code> and the romaji tables in <code>src/kana_data.s</code>; the sixteen fading lines behind the
-start screen are <code>src/line_effect.c</code>.</p>
+name spelled there, the second loads a save from the memory card. Both are in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c"><code>src/kana_entry.c</code></a>, with the screen&#39;s
+records in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/kana_entry.h"><code>include/kana_entry.h</code></a> and the romaji tables in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_data.s"><code>src/kana_data.s</code></a>; the sixteen fading lines behind the
+start screen are <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/line_effect.c"><code>src/line_effect.c</code></a>.</p>
 <h2 id="the-start-screen">The start screen</h2>
 <p><code>RunStartScreen</code> keeps the 256 by 32 area of VRAM at (320, 480) aside while it runs and puts it back when it ends.
-It first calls <code>StepTimLoadSequence(0)</code> (<code>src/loading.c</code>) until it finishes, which uploads the screen&#39;s pictures
+It first calls <code>StepTimLoadSequence(0)</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a>) until it finishes, which uploads the screen&#39;s pictures
 from <code>BIN.BIN</code> and keeps part 14 in memory as <code>gStripTim</code>. Its sprites are built from <code>gStartScreenSprites</code>. The
 screen is a state machine in one loop, a frame per pass (<code>enum StartScreenState</code>):</p>
 <div class="table-wrap">
@@ -167,7 +122,7 @@ eight kana are taken. <code>ApplySelectedKana</code> refuses what cannot stand w
 after them, or at x 136 with no cursor once eight are entered. Eight tiles ring the highlight (<code>gKanaTilePositions</code>);
 the one at position 7 − count is left out, so the gap moves round the ring as kana are entered and closes at eight.</p>
 <h2 id="the-name-it-produces">The name it produces</h2>
-<p><code>RomanizeKanaText</code> spells the codes in capital romaji, letters taken from the four tables of <code>src/kana_data.s</code>,
+<p><code>RomanizeKanaText</code> spells the codes in capital romaji, letters taken from the four tables of <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_data.s"><code>src/kana_data.s</code></a>,
 followed by a zero byte:</p>
 <ul>
 <li>Spellings follow the system of し SI, ち TI, つ TU, ふ HU and じ ZI; ん is NN; an i-column kana followed by a small ゃ, ゅ or ょ becomes one syllable (KYA, SYU, RYO, ZYA).</li>
@@ -179,12 +134,11 @@ followed by a zero byte:</p>
 (<a href="systems--memory-card.html">memory-card.md</a>), and the voice screen builds speech from its romaji (<code>BuildSpeechPcm</code>,
 <a href="systems--speech.html">speech.md</a>).</p>
 </article>
-<nav class="pager" aria-label="Chapter navigation">
-<a class="pager-link pager-prev" href="systems--scenes.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; <span class="pager-sec">&sect;15</span> The screens the grid runs</span></a>
-<a class="pager-link pager-next" href="systems--system-menu.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;17</span> The system menu &rarr;</span></a>
-</nav>
-</div>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--scenes.html">&larr; 15. The screens the grid runs</a>
+<a class="foot-center" href="../index.html">Contents</a>
+<a class="foot-next" href="systems--system-menu.html">17. The system menu &rarr;</a>
+</footer>
 </main>
-</div>
 </body>
 </html>

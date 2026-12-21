@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Building — Serial Experiments Lain</title>
 <meta name="description" content="Building — Serial Experiments Lain">
+<link rel="canonical" href="https://virtualonno.github.io/lain/book/building.html">
+<meta property="og:url" content="https://virtualonno.github.io/lain/book/building.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Building — Serial Experiments Lain">
 <meta property="og:description" content="Building — Serial Experiments Lain">
@@ -16,63 +18,16 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="shell">
-<aside class="sidebar" aria-label="Table of contents">
-<div class="sidebar-head">
-<a class="brand" href="../index.html">Serial Experiments Lain</a>
-</div>
-<details class="nav-drawer" open>
-<summary class="nav-toggle">Contents</summary>
-<nav class="nav-list">
-<ul class="toc-front">
-<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
-</ul>
-<p class="toc-group-label">Reference</p>
-<ol class="toc-group">
-<li><a href="program-map.html"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
-<li><a href="formats.html"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
-<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
-</ol>
-<p class="toc-group-label">Systems</p>
-<ol class="toc-group">
-<li><a href="systems--clips.html"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
-<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
-<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
-<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
-<li><a href="systems--sound.html"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
-<li><a href="systems--speech.html"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
-<li><a href="systems--frame.html"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
-<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
-<li><a href="systems--grid-menu.html"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
-<li><a href="systems--media-player.html"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
-<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
-<li><a href="systems--scenes.html"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
-<li><a href="systems--start-screen.html"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
-<li><a href="systems--system-menu.html"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
-</ol>
-<p class="toc-group-label">Appendices</p>
-<ol class="toc-group">
-<li><a href="building.html" class="active" aria-current="page"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
-<li><a href="names.html"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
-<li><a href="assembly.html"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
-<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
-</ol>
-<div class="nav-assets">
-<p class="toc-group-label">Plates</p>
-<ul class="toc-plates">
-<li><a href="../assets/progress.png">progress.png</a></li>
-<li><a href="../assets/naming.png">naming.png</a></li>
-<li><a href="../assets/social-preview.png">social-preview.png</a></li>
-</ul>
-</div>
-</nav>
-</details>
-</aside>
-<main class="main">
-<div class="container">
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Appendices</span><span aria-hidden="true">/</span><span>&sect;A Building</span></nav>
-<article class="prose">
+<main class="page">
+<header class="running-head">
+<a href="../index.html">&larr; Contents</a>
+<span class="running-title">Appendix A. Building</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix A</p>
 <h1 id="building">Building</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;A.&quot;;">
 <p>Serial Experiments Lain was built with SN Systems&#39; PsyQ development kit for Sony&#39;s Runtime Library 4.3 (the
 Japanese disc, DTL-S2340). The game&#39;s own code, its startup and the NITR-BS movie decoder are compiled here with
 the tools of that kit. Sony&#39;s libraries are decompiled in <code>src/lib</code> too, but Sony compiled them, LIBSN
@@ -85,7 +40,7 @@ SHA-256.</p>
 <p>Both discs boot one executable, <code>SLPS_016.03</code> on disc 1 (SLPS-01603) and <code>SLPS_016.04</code> on disc 2 (SLPS-01604):
 the same 618,496 bytes, SHA-256 <code>33e8e8f8ae7eea1a94d392dc851f639090633bcfb037de164ac5c3a39ef02f95</code>. It loads at
 <code>0x80010000</code>, starts at <code>0x8001307C</code> and stays resident; every other file on the discs is data it reads
-(<a href="formats.html">formats.md</a>). So the tree builds one program, <code>SLPS</code>, once (<code>config/lain/builds.tsv</code>).</p>
+(<a href="formats.html">formats.md</a>). So the tree builds one program, <code>SLPS</code>, once (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/builds.tsv"><code>config/lain/builds.tsv</code></a>).</p>
 <p>The image is laid out in the command file&#39;s section order: read-only data, then the code (the startup, the
 game&#39;s own 177,964 bytes, then the libraries&#39; 206,568 bytes), then initialized data; the uninitialized data
 follows it in memory.</p>
@@ -93,22 +48,22 @@ follows it in memory.</p>
 <p><code>sh build.sh</code> builds the executable from the tree, the reader&#39;s PsyQ 4.3 kit and the reader&#39;s retail executable,
 and stops with an error at the first input whose SHA-256 is not the one the tables give:</p>
 <ol>
-<li><strong>Check the tools and headers.</strong> Each tool of <code>config/lain/tools.tsv</code> is found in the reader&#39;s kit directory by file name and SHA-256, and each of the 51 kit headers by <code>config/lain/headers.sha256</code>.</li>
-<li><strong>Extract the arrays.</strong> The 113 arrays of the game&#39;s own data that the source includes but the tree does not hold (78 TMD models and 35 TIM images, 106,624 bytes) are cut from the reader&#39;s executable at the address and size <code>config/lain/assets.tsv</code> gives, checked by SHA-256 and written as the include files the units name.</li>
+<li><strong>Check the tools and headers.</strong> Each tool of <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/tools.tsv"><code>config/lain/tools.tsv</code></a> is found in the reader&#39;s kit directory by file name and SHA-256, and each of the 51 kit headers by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/headers.sha256"><code>config/lain/headers.sha256</code></a>.</li>
+<li><strong>Extract the arrays.</strong> The 113 arrays of the game&#39;s own data that the source includes but the tree does not hold (78 TMD models and 35 TIM images, 106,624 bytes) are cut from the reader&#39;s executable at the address and size <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/assets.tsv"><code>config/lain/assets.tsv</code></a> gives, checked by SHA-256 and written as the include files the units name.</li>
 <li><strong>Compile the game.</strong> Each C unit of <code>src/</code> is preprocessed by CPPPSX, compiled by CC1PSX at <code>-O2 -G8</code> and assembled by ASPSX 2.77 with its divide checks. An object left holding the placeholder words of the GTE macros would be rewritten by DMPSX; the game&#39;s own code uses no GTE instruction.</li>
-<li><strong>Assemble the hand-written units.</strong> The seven data units <code>src/*.s</code>, the startup <code>src/lib/obj/2MBYTE.s</code> and the decoder&#39;s <code>src/lib/nitrbs/DECODE.s</code> are assembled by ASMPSX.</li>
-<li><strong>Build NITRBS.</strong> The NITR-BS decoder is a library of the program&#39;s own (<code>src/lib/nitrbs/NITRBS.LST</code>), not a kit library: its C member <code>INIT.c</code> is compiled by the same CC1PSX at <code>-O0 -G0</code>, unoptimised.</li>
-<li><strong>Take Sony&#39;s libraries from the kit.</strong> The sixteen libraries the game links are the kit&#39;s archives, each checked by the SHA-256 in <code>config/lain/libraries.tsv</code>. LIBPAD is rebuilt from the kit&#39;s archive with six of its modules replaced by objects made from the reader&#39;s executable (<code>config/lain/stated.tsv</code>, below).</li>
-<li><strong>Declare the commons&#39; order</strong> (<code>config/lain/commons.tsv</code>, below).</li>
-<li><strong>Link</strong> with PSYLINK 2.73: the 47 objects in the order <code>config/lain/SLPS.LNK</code> lists them (the startup, then the 46 game units), then the seventeen libraries in its order; convert the result to a PS-X executable and compare its SHA-256 with <code>builds.tsv</code>&#39;s.</li>
+<li><strong>Assemble the hand-written units.</strong> The seven data units <code>src/*.s</code>, the startup <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/obj/2MBYTE.s"><code>src/lib/obj/2MBYTE.s</code></a> and the decoder&#39;s <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/nitrbs/DECODE.s"><code>src/lib/nitrbs/DECODE.s</code></a> are assembled by ASMPSX.</li>
+<li><strong>Build NITRBS.</strong> The NITR-BS decoder is a library of the program&#39;s own (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/nitrbs/NITRBS.LST"><code>src/lib/nitrbs/NITRBS.LST</code></a>), not a kit library: its C member <code>INIT.c</code> is compiled by the same CC1PSX at <code>-O0 -G0</code>, unoptimised.</li>
+<li><strong>Take Sony&#39;s libraries from the kit.</strong> The sixteen libraries the game links are the kit&#39;s archives, each checked by the SHA-256 in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/libraries.tsv"><code>config/lain/libraries.tsv</code></a>. LIBPAD is rebuilt from the kit&#39;s archive with six of its modules replaced by objects made from the reader&#39;s executable (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/stated.tsv"><code>config/lain/stated.tsv</code></a>, below).</li>
+<li><strong>Declare the commons&#39; order</strong> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/commons.tsv"><code>config/lain/commons.tsv</code></a>, below).</li>
+<li><strong>Link</strong> with PSYLINK 2.73: the 47 objects in the order <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/SLPS.LNK"><code>config/lain/SLPS.LNK</code></a> lists them (the startup, then the 46 game units), then the seventeen libraries in its order; convert the result to a PS-X executable and compare its SHA-256 with <code>builds.tsv</code>&#39;s.</li>
 </ol>
-<pre><code>PSYQ_4_3=/path/to/psyq-4.3 SLPS_EXE=/path/to/SLPS_016.03 sh build.sh
+<pre class="listing"><code>PSYQ_4_3=/path/to/psyq-4.3 SLPS_EXE=/path/to/SLPS_016.03 sh build.sh
 </code></pre>
 <p>The first variable names the kit&#39;s root (holding <code>PSX/INCLUDE</code>, <code>PSX/LIB</code> and the tools), the second the
 retail executable of either disc. All tools of this build are Win32 programs: on Windows they run directly,
 elsewhere a third variable names the command that runs one (<code>sh build.sh --help</code> lists every option).
 <code>--build-dir DIR</code> chooses the working directory (default <code>build-verify</code>), and <code>--report DIR</code> copies the match
-report <code>config/lain/reports/SLPS_016.03.json</code> there once the SHA-256 has passed. A successful run ends with
+report <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/reports/SLPS_016.03.json"><code>config/lain/reports/SLPS_016.03.json</code></a> there once the SHA-256 has passed. A successful run ends with
 <code>Verified 1 executable(s) cleanly.</code></p>
 <h3 id="report-publication">Report publication</h3>
 <p><code>.github/workflows/verify.yml</code> publishes the committed objdiff match report under <code>config/lain/reports/</code> on
@@ -120,19 +75,19 @@ tools, linked with the kit&#39;s libraries, give the retail executable byte for 
 (LIBPAD&#39;s six modules) and the 113 arrays (106,624) come from the reader&#39;s executable rather than from source.</p>
 <p>It does not compile the Sony modules in <code>src/lib</code>: no compiler of the 4.3 kit reproduces them (next section).</p>
 <h2 id="the-tools">The tools</h2>
-<p>All hashes are SHA-256; <code>config/lain/tools.tsv</code> lists each tool with its size and what it is used for.</p>
+<p>All hashes are SHA-256; <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/tools.tsv"><code>config/lain/tools.tsv</code></a> lists each tool with its size and what it is used for.</p>
 <div class="table-wrap">
 <table>
 <thead>
 <tr><th>Role</th><th>Tool</th><th>Version</th><th>SHA-256</th><th>Kit</th></tr>
 </thead>
 <tbody>
-<tr><td>Preprocessor</td><td>CPPPSX</td><td>2.8.0 SN32 Build 4.0.0007</td><td><code>7becd3512121a037d6c413e35ec4d895c968ec2a52e84a24020e9e21e81a1919</code></td><td>4.3</td></tr>
-<tr><td>Compiler (game, NITRBS)</td><td>CC1PSX</td><td>2.8.0 SN32 Build 4.0.0007</td><td><code>17081b8e39a92078b16aa788f419306c0d77b28c30a02b9bb9c208cac172e5be</code></td><td>4.3</td></tr>
-<tr><td>Assembler (game, NITRBS)</td><td>ASPSX</td><td>2.77</td><td><code>60a72cc29aa556cd45db1224669583e0e00ecb7b19ecc2efa5da63a6e1598bbb</code></td><td>4.3</td></tr>
-<tr><td>Assembler (hand-written units)</td><td>ASMPSX</td><td>2.45</td><td><code>c4d686bd6ec9035b3b2295429e765f90b3d997a7f2666790008676ce4d0e85fa</code></td><td>4.3</td></tr>
-<tr><td>GTE post-processor</td><td>DMPSX</td><td>3.04</td><td><code>d4b19e89d485fb5536303200f7dd53e328178d9b5e80fe079a7d4ce36955eb92</code></td><td>4.3</td></tr>
-<tr><td>Linker</td><td>PSYLINK</td><td>2.73</td><td><code>0ee365fa3d31da71ba7086ccecd3d0df2fa39d4ad429e6a983fd9e4037272c6b</code></td><td>4.3</td></tr>
+<tr><td>Preprocessor</td><td>CPPPSX</td><td>2.8.0 SN32 Build 4.0.0007</td><td class="cell-hash"><code>7becd3512121a037d6c413e35ec4d895c968ec2a52e84a24020e9e21e81a1919</code></td><td>4.3</td></tr>
+<tr><td>Compiler (game, NITRBS)</td><td>CC1PSX</td><td>2.8.0 SN32 Build 4.0.0007</td><td class="cell-hash"><code>17081b8e39a92078b16aa788f419306c0d77b28c30a02b9bb9c208cac172e5be</code></td><td>4.3</td></tr>
+<tr><td>Assembler (game, NITRBS)</td><td>ASPSX</td><td>2.77</td><td class="cell-hash"><code>60a72cc29aa556cd45db1224669583e0e00ecb7b19ecc2efa5da63a6e1598bbb</code></td><td>4.3</td></tr>
+<tr><td>Assembler (hand-written units)</td><td>ASMPSX</td><td>2.45</td><td class="cell-hash"><code>c4d686bd6ec9035b3b2295429e765f90b3d997a7f2666790008676ce4d0e85fa</code></td><td>4.3</td></tr>
+<tr><td>GTE post-processor</td><td>DMPSX</td><td>3.04</td><td class="cell-hash"><code>d4b19e89d485fb5536303200f7dd53e328178d9b5e80fe079a7d4ce36955eb92</code></td><td>4.3</td></tr>
+<tr><td>Linker</td><td>PSYLINK</td><td>2.73</td><td class="cell-hash"><code>0ee365fa3d31da71ba7086ccecd3d0df2fa39d4ad429e6a983fd9e4037272c6b</code></td><td>4.3</td></tr>
 </tbody>
 </table>
 </div>
@@ -151,12 +106,12 @@ tools and options; a reader comparing the source with the original&#39;s code me
 LIBETC&#39;s <code>intr.c</code> stamp (revision 1.75), as the 4.3 kit&#39;s archives do. Every routine of the game is reproduced
 by that kit&#39;s CC1PSX; that no other build of the compiler would reproduce them is not established.</p>
 <h2 id="sonys-libraries-built-with-tools-sony-never-shipped">Sony&#39;s libraries: built with tools Sony never shipped</h2>
-<p>Across the sixteen Runtime Library archives named in <code>config/lain/SLPS.LNK</code>, the tree contains 445 Sony module
+<p>Across the sixteen Runtime Library archives named in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/SLPS.LNK"><code>config/lain/SLPS.LNK</code></a>, the tree contains 445 Sony module
 sources in <code>src/lib/&lt;library&gt;/</code>, one file per module, with each library&#39;s member list (<code>&lt;LIBRARY&gt;.LST</code>) in archive
 order; the linker selects only the archive members the executable references (alongside the game&#39;s own <code>NITRBS</code>
 library). But the kit&#39;s own compiler is not the one that built them. Sony compiled Runtime Library 4.3 with a GNU
 C 2.7.2 and a MIPS assembler of its own, neither of which any PsyQ kit ships, and with options of its own
-(<code>config/lain/flags.tsv</code>):</p>
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/flags.tsv"><code>config/lain/flags.tsv</code></a>):</p>
 <div class="table-wrap">
 <table>
 <thead>
@@ -189,7 +144,7 @@ alone. What <code>build.sh</code> shows is the other half: the game&#39;s source
 authors linked it, gives the retail executable.</p>
 <h3 id="the-stated-modules">The stated modules</h3>
 <p>The LIBPAD the game links is not the 4.3 kit&#39;s. Six of its seven modules differ from that archive&#39;s members;
-only <code>WAITRC2</code> is the kit&#39;s. <code>config/lain/stated.tsv</code> names each section of the six by address, size and SHA-256,
+only <code>WAITRC2</code> is the kit&#39;s. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/stated.tsv"><code>config/lain/stated.tsv</code></a> names each section of the six by address, size and SHA-256,
 with the names it exports and imports:</p>
 <div class="table-wrap">
 <table>
@@ -215,11 +170,11 @@ in the kit&#39;s LIBPAD archive in place of the kit&#39;s member. The source of 
 only its name and size and leaves its placement to the linker. Two four-byte counters have more than one access
 width. <code>gVSyncCount</code> is updated as a volatile word, but the movie player times unpacking with its low halfword.
 <code>gWaitFrames</code> is a halfword for grid travel and a word for the end-roll spheres. The declarations in
-<code>include/clip.h</code> and <code>include/grid_scene.h</code> give those views the same storage in every unit.</p>
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/clip.h"><code>include/clip.h</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/grid_scene.h"><code>include/grid_scene.h</code></a> give those views the same storage in every unit.</p>
 <p>PSYLINK 2.73 places commons by name, and the names are lost: the executable keeps no symbols. With the names this tree uses, the linker
 would place the commons in another order and every address after the first would move. The original&#39;s order is
 therefore declared.</p>
-<p><code>config/lain/commons.tsv</code> lists every common in the order the original holds them, with its address and the
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/commons.tsv"><code>config/lain/commons.tsv</code></a> lists every common in the order the original holds them, with its address and the
 bytes it spans to the next. Each row is a global whose address the original&#39;s code binds, read from that code.
 It has 339 rows: 263 of the game&#39;s (227 small, in <code>.sbss</code>, and 36 large, in <code>.bss</code>), one of NITRBS&#39;s and 75 of
 Sony&#39;s libraries&#39; (all large: the libraries are built at <code>-G0</code>), which are listed at their addresses with the
@@ -236,16 +191,16 @@ read from the reader&#39;s executable, and states those by hash:</p>
 <tr><th>File</th><th>Holds</th></tr>
 </thead>
 <tbody>
-<tr><td><code>config/lain/tools.tsv</code></td><td>Each tool by file name, version, size and SHA-256, its kit, and what it is used for.</td></tr>
-<tr><td><code>config/lain/flags.tsv</code></td><td>For the game&#39;s code and each library: the compiler and its options, the assembler, divide checks.</td></tr>
-<tr><td><code>config/lain/builds.tsv</code></td><td>The executable: its command file, source and header directories, commons order and SHA-256.</td></tr>
-<tr><td><code>config/lain/SLPS.LNK</code></td><td>The link order: the startup, the 46 game units, then the libraries.</td></tr>
-<tr><td><code>config/lain/libraries.tsv</code></td><td>Each library&#39;s member list, the kit file and its SHA-256, and how a link from this tree&#39;s library source and <code>build.sh</code> each take it.</td></tr>
-<tr><td><code>config/lain/commons.tsv</code></td><td>The declared order of the uninitialized globals.</td></tr>
-<tr><td><code>config/lain/assets.tsv</code></td><td>The 113 arrays read from the executable: unit, address, size, section, SHA-256 and layout.</td></tr>
-<tr><td><code>config/lain/stated.tsv</code></td><td>LIBPAD&#39;s six modules read from the executable, section by section.</td></tr>
-<tr><td><code>config/lain/headers.sha256</code></td><td>The 51 Runtime Library 4.3 headers by SHA-256.</td></tr>
-<tr><td><code>config/lain/reports/SLPS_016.03.json</code></td><td>Per-executable match report copied out by <code>build.sh --report</code> once the SHA-256 passes.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/tools.tsv"><code>config/lain/tools.tsv</code></a></td><td>Each tool by file name, version, size and SHA-256, its kit, and what it is used for.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/flags.tsv"><code>config/lain/flags.tsv</code></a></td><td>For the game&#39;s code and each library: the compiler and its options, the assembler, divide checks.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/builds.tsv"><code>config/lain/builds.tsv</code></a></td><td>The executable: its command file, source and header directories, commons order and SHA-256.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/SLPS.LNK"><code>config/lain/SLPS.LNK</code></a></td><td>The link order: the startup, the 46 game units, then the libraries.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/libraries.tsv"><code>config/lain/libraries.tsv</code></a></td><td>Each library&#39;s member list, the kit file and its SHA-256, and how a link from this tree&#39;s library source and <code>build.sh</code> each take it.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/commons.tsv"><code>config/lain/commons.tsv</code></a></td><td>The declared order of the uninitialized globals.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/assets.tsv"><code>config/lain/assets.tsv</code></a></td><td>The 113 arrays read from the executable: unit, address, size, section, SHA-256 and layout.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/stated.tsv"><code>config/lain/stated.tsv</code></a></td><td>LIBPAD&#39;s six modules read from the executable, section by section.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/headers.sha256"><code>config/lain/headers.sha256</code></a></td><td>The 51 Runtime Library 4.3 headers by SHA-256.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/reports/SLPS_016.03.json"><code>config/lain/reports/SLPS_016.03.json</code></a></td><td>Per-executable match report copied out by <code>build.sh --report</code> once the SHA-256 passes.</td></tr>
 </tbody>
 </table>
 </div>
@@ -280,16 +235,15 @@ replay.</p>
 not claimed as verified here. Two concrete layout constraints are already established by the committed source and
 build tables:</p>
 <ol>
-<li>The six <code>LIBPAD</code> modules patched by <code>build.sh</code> from <code>config/lain/stated.tsv</code> are raw unrelocated bytes cut from the retail executable; a relocated link requires relocatable objects compiled from <code>src/lib/libpad/*.c</code> instead.</li>
-<li>Reordering <code>.bss</code> commons without <code>config/lain/commons.tsv</code> is constrained by an existing retail buffer overflow on the start screen: <code>StepLineTrails</code> sorts 2,032 <code>DrawGLine</code> packets per frame (48,768 bytes before sprites and quads) into a 36,000-byte half of <code>gPacketArea[2][36000]</code>, overflowing <code>gPacketArea[1]</code> by ~13 KB into <code>gPointDeltas</code> and inactive <code>gOtTags0</code> (<a href="findings.html#steplinetrails-overflows-gpacketarea1-by-13-kb-into-gpointdeltas-and-gottags0">findings.md</a>).</li>
+<li>The six <code>LIBPAD</code> modules patched by <code>build.sh</code> from <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/stated.tsv"><code>config/lain/stated.tsv</code></a> are raw unrelocated bytes cut from the retail executable; a relocated link requires relocatable objects compiled from <code>src/lib/libpad/*.c</code> instead.</li>
+<li>Reordering <code>.bss</code> commons without <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/commons.tsv"><code>config/lain/commons.tsv</code></a> is constrained by an existing retail buffer overflow on the start screen: <code>StepLineTrails</code> sorts 2,032 <code>DrawGLine</code> packets per frame (48,768 bytes before sprites and quads) into a 36,000-byte half of <code>gPacketArea[2][36000]</code>, overflowing <code>gPacketArea[1]</code> by ~13 KB into <code>gPointDeltas</code> and inactive <code>gOtTags0</code> (<a href="findings.html#steplinetrails-overflows-gpacketarea1-by-13-kb-into-gpointdeltas-and-gottags0">findings.md</a>).</li>
 </ol>
 </article>
-<nav class="pager" aria-label="Chapter navigation">
-<a class="pager-link pager-prev" href="systems--system-menu.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; <span class="pager-sec">&sect;17</span> The system menu</span></a>
-<a class="pager-link pager-next" href="names.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;B</span> Names &rarr;</span></a>
-</nav>
-</div>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--system-menu.html">&larr; 17. The system menu</a>
+<a class="foot-center" href="../index.html">Contents</a>
+<a class="foot-next" href="names.html">B. Names &rarr;</a>
+</footer>
 </main>
-</div>
 </body>
 </html>

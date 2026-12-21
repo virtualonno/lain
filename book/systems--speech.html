@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Speech and the voice screen — Serial Experiments Lain</title>
 <meta name="description" content="Speech and the voice screen — Serial Experiments Lain">
+<link rel="canonical" href="https://virtualonno.github.io/lain/book/systems--speech.html">
+<meta property="og:url" content="https://virtualonno.github.io/lain/book/systems--speech.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Speech and the voice screen — Serial Experiments Lain">
 <meta property="og:description" content="Speech and the voice screen — Serial Experiments Lain">
@@ -16,71 +18,24 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="shell">
-<aside class="sidebar" aria-label="Table of contents">
-<div class="sidebar-head">
-<a class="brand" href="../index.html">Serial Experiments Lain</a>
-</div>
-<details class="nav-drawer" open>
-<summary class="nav-toggle">Contents</summary>
-<nav class="nav-list">
-<ul class="toc-front">
-<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
-</ul>
-<p class="toc-group-label">Reference</p>
-<ol class="toc-group">
-<li><a href="program-map.html"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
-<li><a href="formats.html"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
-<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
-</ol>
-<p class="toc-group-label">Systems</p>
-<ol class="toc-group">
-<li><a href="systems--clips.html"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
-<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
-<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
-<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
-<li><a href="systems--sound.html"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
-<li><a href="systems--speech.html" class="active" aria-current="page"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
-<li><a href="systems--frame.html"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
-<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
-<li><a href="systems--grid-menu.html"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
-<li><a href="systems--media-player.html"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
-<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
-<li><a href="systems--scenes.html"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
-<li><a href="systems--start-screen.html"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
-<li><a href="systems--system-menu.html"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
-</ol>
-<p class="toc-group-label">Appendices</p>
-<ol class="toc-group">
-<li><a href="building.html"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
-<li><a href="names.html"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
-<li><a href="assembly.html"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
-<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
-</ol>
-<div class="nav-assets">
-<p class="toc-group-label">Plates</p>
-<ul class="toc-plates">
-<li><a href="../assets/progress.png">progress.png</a></li>
-<li><a href="../assets/naming.png">naming.png</a></li>
-<li><a href="../assets/social-preview.png">social-preview.png</a></li>
-</ul>
-</div>
-</nav>
-</details>
-</aside>
-<main class="main">
-<div class="container">
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Systems</span><span aria-hidden="true">/</span><span>&sect;9 Speech and the voice screen</span></nav>
-<article class="prose">
+<main class="page">
+<header class="running-head">
+<a href="../index.html">&larr; Contents</a>
+<span class="running-title">Chapter 9. Speech and the voice screen</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 9</p>
 <h1 id="speech-and-the-voice-screen">Speech and the voice screen</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;9.&quot;;">
 <p>The game speaks the player&#39;s name. Kana entry spells the name the player chose in romaji into <code>gPlayerName</code>
-(<code>RomanizeKanaText</code>, <code>src/kana_entry.c</code>; the name is also saved on the memory card). When a voice-screen track is
-opened, <code>src/speech.c</code> turns that spelling into one stretch of 16-bit PCM by joining short recordings from
-<code>VOICE.BIN</code>, and <code>src/voice_screen.c</code> encodes it for the sound processor and plays it on voice 23 under a portrait
+(<code>RomanizeKanaText</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c"><code>src/kana_entry.c</code></a>; the name is also saved on the memory card). When a voice-screen track is
+opened, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c"><code>src/speech.c</code></a> turns that spelling into one stretch of 16-bit PCM by joining short recordings from
+<code>VOICE.BIN</code>, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/voice_screen.c"><code>src/voice_screen.c</code></a> encodes it for the sound processor and plays it on voice 23 under a portrait
 whose mouth moves. It is the one sound the game builds at run time; the tracks themselves are XA audio streamed
 from the disc (<a href="systems--media-player.html">media-player.md</a>).</p>
 <h2 id="the-recordings">The recordings</h2>
-<p><code>VOICE.BIN</code> is file 7 of the disc&#39;s file table on both discs. Its 639 parts (<code>gVoiceParts</code>, <code>src/file_parts.c</code>)
+<p><code>VOICE.BIN</code> is file 7 of the disc&#39;s file table on both discs. Its 639 parts (<code>gVoiceParts</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/file_parts.c"><code>src/file_parts.c</code></a>)
 are bare sound, 16-bit signed little-endian samples, though the game knows them by names ending in <code>.WAV</code>. Three
 (parts 9 to 11) begin with a RIFF header; the code reads no header, so for those its bytes are joined in with the
 samples unless the head is cut (below). The names are a separate list, part 20 of <code>BIN.BIN</code> (file 3), packed with
@@ -127,7 +82,7 @@ by <code>InterpolateCurve</code>). The name list is freed and the routine return
 of recordings.</p>
 <h2 id="the-voice-screen">The voice screen</h2>
 <p>The media player hands every track from 518 on to <code>RunVoiceScreen</code> instead of playing it itself
-(<code>RunMediaPlayer</code>, <code>src/media_player.c</code>), and runs it once more as track 733 after the end roll. Its steps:</p>
+(<code>RunMediaPlayer</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>), and runs it once more as track 733 after the end roll. Its steps:</p>
 <ol>
 <li>For track 733, start the end-roll spheres (<code>InitEndRollSpheres</code>, <code>gHasEndRollSpheres</code>), stepped and drawn with the screen throughout.</li>
 <li>For tracks below 639, and for 733, build the name. The PCM is encoded to the sound processor&#39;s ADPCM in one pass (<code>EncSPU</code>, LIBPRESS), sent to sound memory (<code>SpuMalloc</code>, <code>SpuWrite</code>) and set up on voice 23 at volume 13,000 on both sides; the voice is keyed on later. <code>gSpeechFrameCount</code> is 18 frames per recording; <code>gSpeechClipCount</code>, the number of mouth cycles, at most 6. If the ADPCM block cannot be allocated or the encoder fails, the screen returns at once.</li>
@@ -173,17 +128,16 @@ memory freed (<code>SpuFree(gSpeechSpuAddr)</code>), the two strips of video mem
 loaded. That block was already freed when the name finished, so a spoken name&#39;s sound memory is freed twice; for
 tracks that speak no name the call frees whatever address the last spoken name left in <code>gSpeechSpuAddr</code>.</p>
 <h2 id="unused">Unused</h2>
-<p><code>src/speech.c</code> also has <code>FindVoicePart</code>, <code>LoadVoicePartNames</code> and <code>ReadVoicePart</code>, a name lookup, the list&#39;s load
-and a lookup-and-read, which nothing calls; <code>BuildSpeechPcm</code> does the same work inline. <code>src/voice_screen.c</code> has
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c"><code>src/speech.c</code></a> also has <code>FindVoicePart</code>, <code>LoadVoicePartNames</code> and <code>ReadVoicePart</code>, a name lookup, the list&#39;s load
+and a lookup-and-read, which nothing calls; <code>BuildSpeechPcm</code> does the same work inline. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/voice_screen.c"><code>src/voice_screen.c</code></a> has
 <code>KeyOnVoice</code> and <code>KeyOffVoice</code>, declared in its header, which key a voice on at a pitch rising with its number, and
-off; nothing calls them either. <code>src/media_player.c</code>&#39;s <code>GetCdPeakLevel5</code>, the peak scaled to 0 to 5, is not called.</p>
+off; nothing calls them either. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>&#39;s <code>GetCdPeakLevel5</code>, the peak scaled to 0 to 5, is not called.</p>
 </article>
-<nav class="pager" aria-label="Chapter navigation">
-<a class="pager-link pager-prev" href="systems--sound.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; <span class="pager-sec">&sect;8</span> Sound</span></a>
-<a class="pager-link pager-next" href="systems--frame.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;10</span> The frame &rarr;</span></a>
-</nav>
-</div>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--sound.html">&larr; 8. Sound</a>
+<a class="foot-center" href="../index.html">Contents</a>
+<a class="foot-next" href="systems--frame.html">10. The frame &rarr;</a>
+</footer>
 </main>
-</div>
 </body>
 </html>

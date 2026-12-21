@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The screens the grid runs — Serial Experiments Lain</title>
 <meta name="description" content="The screens the grid runs — Serial Experiments Lain">
+<link rel="canonical" href="https://virtualonno.github.io/lain/book/systems--scenes.html">
+<meta property="og:url" content="https://virtualonno.github.io/lain/book/systems--scenes.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="The screens the grid runs — Serial Experiments Lain">
 <meta property="og:description" content="The screens the grid runs — Serial Experiments Lain">
@@ -16,68 +18,21 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="shell">
-<aside class="sidebar" aria-label="Table of contents">
-<div class="sidebar-head">
-<a class="brand" href="../index.html">Serial Experiments Lain</a>
-</div>
-<details class="nav-drawer" open>
-<summary class="nav-toggle">Contents</summary>
-<nav class="nav-list">
-<ul class="toc-front">
-<li><a href="../index.html"><span class="toc-num" aria-hidden="true">&mdash;</span><span class="toc-title">Overview</span></a></li>
-</ul>
-<p class="toc-group-label">Reference</p>
-<ol class="toc-group">
-<li><a href="program-map.html"><span class="toc-num">1</span><span class="toc-title">Program map</span></a></li>
-<li><a href="formats.html"><span class="toc-num">2</span><span class="toc-title">The discs and their formats</span></a></li>
-<li><a href="findings.html"><span class="toc-num">3</span><span class="toc-title">What the program holds that play does not reach</span></a></li>
-</ol>
-<p class="toc-group-label">Systems</p>
-<ol class="toc-group">
-<li><a href="systems--clips.html"><span class="toc-num">4</span><span class="toc-title">Clips</span></a></li>
-<li><a href="systems--files.html"><span class="toc-num">5</span><span class="toc-title">Files and the discs</span></a></li>
-<li><a href="systems--graphics.html"><span class="toc-num">6</span><span class="toc-title">Graphics</span></a></li>
-<li><a href="systems--nodes.html"><span class="toc-num">7</span><span class="toc-title">Nodes</span></a></li>
-<li><a href="systems--sound.html"><span class="toc-num">8</span><span class="toc-title">Sound</span></a></li>
-<li><a href="systems--speech.html"><span class="toc-num">9</span><span class="toc-title">Speech and the voice screen</span></a></li>
-<li><a href="systems--frame.html"><span class="toc-num">10</span><span class="toc-title">The frame</span></a></li>
-<li><a href="systems--grid.html"><span class="toc-num">11</span><span class="toc-title">The grid</span></a></li>
-<li><a href="systems--grid-menu.html"><span class="toc-num">12</span><span class="toc-title">The grid menu</span></a></li>
-<li><a href="systems--media-player.html"><span class="toc-num">13</span><span class="toc-title">The media player</span></a></li>
-<li><a href="systems--memory-card.html"><span class="toc-num">14</span><span class="toc-title">The memory card</span></a></li>
-<li><a href="systems--scenes.html" class="active" aria-current="page"><span class="toc-num">15</span><span class="toc-title">The screens the grid runs</span></a></li>
-<li><a href="systems--start-screen.html"><span class="toc-num">16</span><span class="toc-title">The start screen and the name entry</span></a></li>
-<li><a href="systems--system-menu.html"><span class="toc-num">17</span><span class="toc-title">The system menu</span></a></li>
-</ol>
-<p class="toc-group-label">Appendices</p>
-<ol class="toc-group">
-<li><a href="building.html"><span class="toc-num">A</span><span class="toc-title">Building</span></a></li>
-<li><a href="names.html"><span class="toc-num">B</span><span class="toc-title">Names</span></a></li>
-<li><a href="assembly.html"><span class="toc-num">C</span><span class="toc-title">Assembly in the build</span></a></li>
-<li><a href="kept-constructs.html"><span class="toc-num">D</span><span class="toc-title">Constructs the original&#39;s bytes need</span></a></li>
-</ol>
-<div class="nav-assets">
-<p class="toc-group-label">Plates</p>
-<ul class="toc-plates">
-<li><a href="../assets/progress.png">progress.png</a></li>
-<li><a href="../assets/naming.png">naming.png</a></li>
-<li><a href="../assets/social-preview.png">social-preview.png</a></li>
-</ul>
-</div>
-</nav>
-</details>
-</aside>
-<main class="main">
-<div class="container">
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Overview</a><span aria-hidden="true">/</span><span>Systems</span><span aria-hidden="true">/</span><span>&sect;15 The screens the grid runs</span></nav>
-<article class="prose">
+<main class="page">
+<header class="running-head">
+<a href="../index.html">&larr; Contents</a>
+<span class="running-title">Chapter 15. The screens the grid runs</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 15</p>
 <h1 id="the-screens-the-grid-runs">The screens the grid runs</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;15.&quot;;">
 <p>Besides the media player, the grid hands the screen to a few scenes of its own, each a loop that runs to its end and
 returns: the About screen from the system menu, the upgrade and gate screens when the player opens an upgrade or a
 gate node, and the continue prompt after the end roll; the spheres of the end roll&#39;s voice track are here too. They
-are in <code>src/about.c</code>, <code>src/upgrade.c</code>, <code>src/memcard.c</code> with <code>src/special_scenes.c</code>, and <code>src/continue_prompt.c</code>. Which
-node opens which screen is decided by the node&#39;s kind in <code>RunGridMenu</code> (<code>src/grid_menu.c</code>,
+are in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/about.c"><code>src/about.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/upgrade.c"><code>src/upgrade.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a> with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/special_scenes.c"><code>src/special_scenes.c</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/continue_prompt.c"><code>src/continue_prompt.c</code></a>. Which
+node opens which screen is decided by the node&#39;s kind in <code>RunGridMenu</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>,
 <a href="systems--grid-menu.html">grid-menu.md</a>, <a href="systems--nodes.html">nodes.md</a>):</p>
 <div class="table-wrap">
 <table>
@@ -87,12 +42,12 @@ node opens which screen is decided by the node&#39;s kind in <code>RunGridMenu</
 <tbody>
 <tr><td><code>NODE_KIND_UPGRADE</code> (7)</td><td>SSkn01 to SSkn06, and SSkn04#</td><td><code>RunUpgradeScreen</code></td></tr>
 <tr><td><code>NODE_KIND_GATE</code> (8)</td><td>GaTE01 to GaTE04</td><td><code>RunGateScreen</code></td></tr>
-<tr><td><code>NODE_KIND_P2</code> (9)</td><td>P2-01 to P2-06</td><td><code>RunP2Screen</code> (<code>src/loading.c</code>), after setting the node&#39;s bit in <code>gP2NodesOpened</code></td></tr>
+<tr><td><code>NODE_KIND_P2</code> (9)</td><td>P2-01 to P2-06</td><td><code>RunP2Screen</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a>), after setting the node&#39;s bit in <code>gP2NodesOpened</code></td></tr>
 </tbody>
 </table>
 </div>
 <p>After any of the three the node is marked opened and removed from its cell; an upgrade only if it was accepted.</p>
-<p>Most of them read their pictures with the loaders in <code>src/about.c</code>, which read a napk-packed TIM from a part of
+<p>Most of them read their pictures with the loaders in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/about.c"><code>src/about.c</code></a>, which read a napk-packed TIM from a part of
 <code>BIN.BIN</code> (<a href="formats.html">formats.md</a>), wait for it, and upload it: <code>LoadTimPartAt</code> to a given place,
 <code>LoadTimPart</code> where the TIM says, and <code>LoadTimPartClut</code>, which uploads only the palette and keeps the image in
 memory for the caller.</p>
@@ -126,13 +81,13 @@ throughout:</p>
 <p>On 1 the grid menu raises <code>gUpgradesApplied</code>, which is saved with the game and shown by the system menu as its
 &quot;Application Version&quot; (<a href="systems--system-menu.html">system-menu.md</a>).</p>
 <h2 id="the-gate-screen">The gate screen</h2>
-<p><code>RunGateScreen</code> (<code>src/memcard.c</code>) shows a carousel of the gates opened so far and adds one. It loads part 25 to
+<p><code>RunGateScreen</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a>) shows a carousel of the gates opened so far and adds one. It loads part 25 to
 VRAM at (448, 256) and draws &quot;press ANY button&quot; into VRAM with <code>UploadTextToVram</code>. The carousel is built
-by <code>InitGateScene</code> and drawn each frame by <code>UpdateGateScene</code> (<code>src/special_scenes.c</code>): models 41 to 44 are the four
+by <code>InitGateScene</code> and drawn each frame by <code>UpdateGateScene</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/special_scenes.c"><code>src/special_scenes.c</code></a>): models 41 to 44 are the four
 gate slabs (<code>gGateSlabTmds</code>), a quarter turn apart on a pivot (model 40) at <code>gGateCenterX</code>, <code>gGateCenterY</code>,
 <code>gGateCenterZ</code>; as many are shown as <code>gGatesOpened</code>, and once one is the carousel turns 22 units of 4096 a frame.
 Model 46 is the new slab, placed at a random x and y at z −300, and models 47 and 48 are two planes drawn every frame.
-Behind them thirty semi-transparent sprites of <code>gGateBackdropTim</code> (<code>src/tim_data_6.s</code>) are stacked down the screen,
+Behind them thirty semi-transparent sprites of <code>gGateBackdropTim</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data_6.s"><code>src/tim_data_6.s</code></a>) are stacked down the screen,
 and each frame the screen fills a 56 by 256 area of VRAM at (384, 256) with 8 by 32 blocks copied at random from six
 beside it at (448, 328).</p>
 <p>The screen runs in four phases (<code>enum GatePhase</code>), ending at <code>GATE_PHASE_DONE</code> (4):</p>
@@ -154,7 +109,7 @@ of the carousel&#39;s angle comes on, with three <code>MoveImage</code>s through
 menu&#39;s Change asks for.</p>
 <h2 id="the-end-rolls-spheres">The end roll&#39;s spheres</h2>
 <p>After the end roll&#39;s movie the media player runs the voice screen on track 733, which calls <code>InitEndRollSpheres</code>
-(<code>src/special_scenes.c</code>), which loads parts 30 and 26 to 29 and builds a large sphere (model 41,
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/special_scenes.c"><code>src/special_scenes.c</code></a>), which loads parts 30 and 26 to 29 and builds a large sphere (model 41,
 <code>gLargeSphereTmd</code>) and five small ones around it (models 42 to 46, <code>gSmallSphereTmd</code>, at <code>gSmallSpherePositions</code>),
 all on a pivot at the origin. <code>StepAndSortEndRollSpheres(delay)</code> draws them, and every delay + 1 frames turns the
 large sphere one way and the small ones the other, 22 units each.</p>
@@ -178,7 +133,7 @@ grid&#39;s point interpolator (<code>InitPointDeltas</code>, <code>ApplyPointDel
 collapse and put back after. The voice screen itself is in <a href="systems--speech.html">speech.md</a>.</p>
 <h2 id="the-continue-prompt">The continue prompt</h2>
 <p>After the end roll, the grid menu counts it in <code>gEndRollCount</code> (up to 9999), marks the node opened and runs
-<code>RunContinuePrompt</code> (<code>src/continue_prompt.c</code>). It loads part 31 to VRAM at (768, 408), with its palettes in row 488,
+<code>RunContinuePrompt</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/continue_prompt.c"><code>src/continue_prompt.c</code></a>). It loads part 31 to VRAM at (768, 408), with its palettes in row 488,
 and offers <code>CONTINUE_CHOICE_END</code> (0, &quot;end&quot;) and <code>CONTINUE_CHOICE_CONTINUE</code> (1, &quot;continue&quot;) (<code>enum ContinueChoice</code>): up
 chooses the first, down the second, circle takes it (sound 0). The screen runs at one frame in two:</p>
 <ul>
@@ -191,15 +146,14 @@ the start screen (<a href="systems--start-screen.html">start-screen.md</a>), so 
 returns <code>GRID_MENU_EXIT_CONTINUE</code> (3): the grid menu switches <code>gCurrentDisc</code> and swaps the two discs&#39; cursors, then
 sets the cursor to column 6, row 10 and the other disc&#39;s to column 5, row 0, which overrides the swap; <code>main</code> reloads
 the grid&#39;s pictures and goes into the grid, asking for the other disc first (<a href="systems--files.html">files.md</a>).</p>
-<p>The grid&#39;s backdrop of six vertical bars, <code>gVerticalBarsTmd</code> in <code>src/vertical_bars.c</code>, is part of the grid scene
+<p>The grid&#39;s backdrop of six vertical bars, <code>gVerticalBarsTmd</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/vertical_bars.c"><code>src/vertical_bars.c</code></a>, is part of the grid scene
 (<a href="systems--grid.html">grid.md</a>).</p>
 </article>
-<nav class="pager" aria-label="Chapter navigation">
-<a class="pager-link pager-prev" href="systems--memory-card.html"><span class="pager-label">Previous</span><span class="pager-title">&larr; <span class="pager-sec">&sect;14</span> The memory card</span></a>
-<a class="pager-link pager-next" href="systems--start-screen.html"><span class="pager-label">Next</span><span class="pager-title"><span class="pager-sec">&sect;16</span> The start screen and the name entry &rarr;</span></a>
-</nav>
-</div>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--memory-card.html">&larr; 14. The memory card</a>
+<a class="foot-center" href="../index.html">Contents</a>
+<a class="foot-next" href="systems--start-screen.html">16. The start screen and the name entry &rarr;</a>
+</footer>
 </main>
-</div>
 </body>
 </html>
