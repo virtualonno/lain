@@ -30,26 +30,26 @@
 <article class="prose chapter-prose" style="--ch-prefix: &quot;17.&quot;;">
 <p>Triangle (or select) on the grid opens the system menu over it: a 7 by 7 square of tiles that flip over to spell
 one of five items, Load, About, Change, Save and Exit. It lives in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c"><code>src/system_menu.c</code></a> with its records in
-<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/system_menu.h"><code>include/system_menu.h</code></a>; the grid menu drives it (<code>RunGridMenu</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/system_menu.h"><code>include/system_menu.h</code></a>; the grid menu drives it (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>,
 <a href="systems--grid-menu.html">grid-menu.md</a>), and the memory card steps it runs for Save and Load are described in
 <a href="systems--memory-card.html">memory-card.md</a>. The same unit holds the message window the card steps draw, the tile grid behind
-the media player, and the two routines that draw a <code>SpriteQuad</code>, which most screens use.</p>
+the media player, and the two routines that draw a <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/sprite_quad.h#L12"><code>SpriteQuad</code></a>, which most screens use.</p>
 <h2 id="drawing-a-spritequad">Drawing a SpriteQuad</h2>
-<p>A <code>SpriteQuad</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/sprite_quad.h"><code>include/sprite_quad.h</code></a>) is a <code>POLY_FT4</code> with the fields to build it: position and size, texture
+<p>A <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/sprite_quad.h#L12"><code>SpriteQuad</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/sprite_quad.h"><code>include/sprite_quad.h</code></a>) is a <code>POLY_FT4</code> with the fields to build it: position and size, texture
 page, palette and texel corner, a colour, a scale per axis (4096 is 1) and three angles (4096 to a turn).
 <code>attribute</code> bit 22 mirrors it vertically, bit 23 horizontally, and bit 30 makes it semi-transparent.</p>
 <ul>
-<li><code>SortSpriteQuad</code> fills the polygon as an upright rectangle and adds it to the ordering table at the given entry.</li>
-<li><code>SortRotatedSpriteQuad</code> scales the four corners, rotates them about the centre by the three angles, and divides them by depth, with the eye 350 units in front of the nearest corner and the centre&#39;s depth drawn at its own size, so a tile turned about its Y axis narrows like a card being flipped. The rotation goes through the library&#39;s matrix routines (<code>RotMatrix_gte</code>, <code>ApplyRotMatrixLV</code>).</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1616"><code>SortSpriteQuad</code></a> fills the polygon as an upright rectangle and adds it to the ordering table at the given entry.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1656"><code>SortRotatedSpriteQuad</code></a> scales the four corners, rotates them about the centre by the three angles, and divides them by depth, with the eye 350 units in front of the nearest corner and the centre&#39;s depth drawn at its own size, so a tile turned about its Y axis narrows like a card being flipped. The rotation goes through the library&#39;s matrix routines (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/gte/rmat_01.s#L11"><code>RotMatrix_gte</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/gte/mtx_01.s#L9"><code>ApplyRotMatrixLV</code></a>).</li>
 </ul>
 <h2 id="the-tiles">The tiles</h2>
-<p><code>LoadMenuTileImage</code>, called once at boot, reads part 2 of <code>BIN.BIN</code>, a napk-packed TIM
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1580"><code>LoadMenuTileImage</code></a>, called once at boot, reads part 2 of <code>BIN.BIN</code>, a napk-packed TIM
 (<a href="formats.html">formats.md</a>), into VRAM at (640, 456) with its palette at (0, 483). The tiles&#39; faces are 16 by 16
 cells of it: <code>gTileNumbers</code> gives each of the 49 tiles one of 16 cells, and <code>gTileMirror</code> mirrors some, so that
 the square&#39;s pattern is symmetric about both axes. Each tile has a back, a 14 by 14 square of the same image,
 spaced 21 pixels apart where the faces are 24.</p>
-<p><code>StepSystemMenuOpen</code> allocates a block of 128 <code>SpriteQuad</code>s (<code>gMenuQuads</code>) from the heap, uploads the menu&#39;s texts
-(<code>RenderMenuText</code>) and sets up the quads (<code>InitMenuQuads</code>):</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L592"><code>StepSystemMenuOpen</code></a> allocates a block of 128 <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/sprite_quad.h#L12"><code>SpriteQuad</code></a>s (<code>gMenuQuads</code>) from the heap, uploads the menu&#39;s texts
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L319"><code>RenderMenuText</code></a>) and sets up the quads (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L178"><code>InitMenuQuads</code></a>):</p>
 <div class="table-wrap">
 <table>
 <thead>
@@ -66,7 +66,7 @@ spaced 21 pixels apart where the faces are 24.</p>
 </tbody>
 </table>
 </div>
-<p><code>RenderMenuText</code> draws the labels into VRAM with <code>UploadTextToVram</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a>): &quot;Site&quot;, &quot;Save&quot; and &quot;Exit&quot; in a
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L319"><code>RenderMenuText</code></a> draws the labels into VRAM with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L151"><code>UploadTextToVram</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a>): &quot;Site&quot;, &quot;Save&quot; and &quot;Exit&quot; in a
 column at x 704 and &quot;Load&quot;, &quot;About&quot; and &quot;Change&quot; at x 728, 24 lines apart. N in the version line is one more than
 <code>gUpgradesApplied</code>, so it rises with each upgrade (<a href="systems--scenes.html">scenes.md</a>). No tile ever shows &quot;Site&quot;.</p>
 <h2 id="the-items">The items</h2>
@@ -87,22 +87,22 @@ selected). <code>gMenuItems</code> gives each item the tile its label starts on,
 </table>
 </div>
 <p>A label is one letter to a tile, each tile showing a 16-pixel slice of the text; letters past column 6 go into the
-overflow quads, which stand in a row to the right of the square. <code>FlipItemToLabel</code> turns an item&#39;s tiles over to its
-label and <code>FlipItemToTiles</code> back, in 17 frames: about the Y axis to half a turn and back while spinning once about X,
+overflow quads, which stand in a row to the right of the square. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L421"><code>FlipItemToLabel</code></a> turns an item&#39;s tiles over to its
+label and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L501"><code>FlipItemToTiles</code></a> back, in 17 frames: about the Y axis to half a turn and back while spinning once about X,
 the image changing at frame 9. While one item turns to tiles and the next to its label, each uses its own overflow
 bank (<code>gOverflowBank</code>).</p>
 <h2 id="opening-and-closing">Opening and closing</h2>
-<p><code>StepSystemMenuOpen</code> is called once a frame until it returns 1, counting in <code>gMenuFrame</code>:</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L592"><code>StepSystemMenuOpen</code></a> is called once a frame until it returns 1, counting in <code>gMenuFrame</code>:</p>
 <ul>
 <li>frames 0 to 16: the tiles and their backs spread from the centre of the screen into the square, spinning;</li>
 <li>frames 17 to 81: the tiles flip over a diagonal at a time, from the bottom left corner to the top right, as <code>gTileFlipDelay</code> staggers them four frames apart; halfway through its flip the first tile of each item takes the first letter of its label;</li>
 <li>frames 82 to 98: Change turns to its label, and the menu starts with it chosen.</li>
 </ul>
-<p><code>StepSystemMenuClose</code> turns the chosen item back to tiles, then spreads the square outwards for 16 frames while the
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1470"><code>StepSystemMenuClose</code></a> turns the chosen item back to tiles, then spreads the square outwards for 16 frames while the
 tiles spin, and frees the block.</p>
 <h2 id="the-state-machine">The state machine</h2>
-<p><code>UpdateSystemMenu</code>, called once a frame between the two, reads the pad event (<code>gPadEvent</code>, <code>enum PadEvent</code>) and acts
-on <code>gMenuState</code> (<code>enum MenuState</code>). It returns a <code>MenuResult</code>: <code>MENU_RESULT_STAY</code> (0) while the menu stays,
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L724"><code>UpdateSystemMenu</code></a>, called once a frame between the two, reads the pad event (<code>gPadEvent</code>, <code>enum PadEvent</code>) and acts
+on <code>gMenuState</code> (<code>enum MenuState</code>). It returns a <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/system_menu.h#L68"><code>MenuResult</code></a>: <code>MENU_RESULT_STAY</code> (0) while the menu stays,
 <code>MENU_RESULT_EXIT</code> (1) for Exit, <code>MENU_RESULT_LOAD</code> (-1) after a load and <code>MENU_RESULT_CHANGE</code> (-2) for Change; the
 grid menu then closes the menu for Exit, or leaves the grid for the other two (<a href="systems--grid-menu.html">grid-menu.md</a>).</p>
 <div class="table-wrap">
@@ -124,20 +124,20 @@ grid menu then closes the menu for Exit, or leaves the grid for the other two (<
 <p>Circle on an item:</p>
 <ul>
 <li><strong>Load</strong> and <strong>Save</strong> ask &quot;Are you sure?&quot;, the answer starting on No. Yes goes to the card steps, No closes the question.</li>
-<li><strong>About</strong> runs the About screen (<code>RunAboutScreen</code>, <a href="systems--scenes.html">scenes.md</a>) at once, without a question, and returns to the menu.</li>
-<li><strong>Change</strong> needs all four gates opened (<code>gGatesOpened</code>); with fewer it shows &quot;Permission denied&quot;, otherwise it asks as Load does. Yes returns <code>MENU_RESULT_CHANGE</code> (-2): the grid menu swaps the grid cursor with the other disc&#39;s, switches <code>gCurrentDisc</code> and leaves the grid, and <code>main</code> asks for the other disc (<a href="systems--files.html">files.md</a>).</li>
+<li><strong>About</strong> runs the About screen (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/about.c#L154"><code>RunAboutScreen</code></a>, <a href="systems--scenes.html">scenes.md</a>) at once, without a question, and returns to the menu.</li>
+<li><strong>Change</strong> needs all four gates opened (<code>gGatesOpened</code>); with fewer it shows &quot;Permission denied&quot;, otherwise it asks as Load does. Yes returns <code>MENU_RESULT_CHANGE</code> (-2): the grid menu swaps the grid cursor with the other disc&#39;s, switches <code>gCurrentDisc</code> and leaves the grid, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a> asks for the other disc (<a href="systems--files.html">files.md</a>).</li>
 <li><strong>Exit</strong> closes the menu.</li>
 </ul>
-<p><code>StepConfirmOpen</code> and <code>StepConfirmClose</code> are the same routine twice: neither animates the question. A move plays
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L685"><code>StepConfirmOpen</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L703"><code>StepConfirmClose</code></a> are the same routine twice: neither animates the question. A move plays
 sound 1 twice in the same frame, once when the press is read and once when the move starts. <code>gMenuAnimating</code> is
 set and cleared around the animations, and nothing reads it.</p>
-<p>Leaving by Load or Change returns without <code>StepSystemMenuClose</code>, so the block of quads is not freed;
-<code>FreeMenuQuads</code>, which would free it, is called by nothing.</p>
+<p>Leaving by Load or Change returns without <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1470"><code>StepSystemMenuClose</code></a>, so the block of quads is not freed;
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1604"><code>FreeMenuQuads</code></a>, which would free it, is called by nothing.</p>
 <h2 id="the-message-window">The message window</h2>
 <p><code>DrawMessageWindow(n)</code> draws message <code>n</code> (<code>enum MessageId</code>, 1-based into <code>gMessageImages</code>) centred across the screen
 with its top at y 156, over as many rows of window as the message says, each row a 144-pixel piece and its mirror
 image (<code>gMessageWindowQuads</code>). A message is a picture of text in texture page 30 with its palette at (0, 485), not a
-string; its first call sets the window up (<code>InitMessageWindow</code>). The card steps of the system menu and of the start
+string; its first call sets the window up (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L57"><code>InitMessageWindow</code></a>). The card steps of the system menu and of the start
 screen show:</p>
 <div class="table-wrap">
 <table>
@@ -169,11 +169,11 @@ in <code>MENU_LOAD</code>, it runs <code>enum MemCardLoadStep</code> (<code>MEMC
 the start screen&#39;s load. Both step tables are given in <a href="systems--memory-card.html">memory-card.md</a>. <code>gMenuCounter</code> times the
 messages and counts the retries.</p>
 <h2 id="the-tile-grid-of-the-media-player">The tile grid of the media player</h2>
-<p><code>InitTileGrid</code>, <code>DrawTileGrid</code> and <code>FreeTileGrid</code> set up the same 49 tiles and backs as a block of 98 quads for the
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1512"><code>InitTileGrid</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1547"><code>DrawTileGrid</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1610"><code>FreeTileGrid</code></a> set up the same 49 tiles and backs as a block of 98 quads for the
 media player (<a href="systems--media-player.html">media-player.md</a>), drawn into its ordering table at the depth given. The grid menu
 sets them up before it plays a node, and the media player before it plays idle audio.
-<code>DrawTileGrid</code> spreads them with <code>gMenuFrame</code> as the menu&#39;s opening does, but <code>InitTileGrid</code> starts that count at
-0x8000 and <code>DrawTileGrid</code> keeps the bit set, so the factor it spreads them by is large and negative.</p>
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1547"><code>DrawTileGrid</code></a> spreads them with <code>gMenuFrame</code> as the menu&#39;s opening does, but <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1512"><code>InitTileGrid</code></a> starts that count at
+0x8000 and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1547"><code>DrawTileGrid</code></a> keeps the bit set, so the factor it spreads them by is large and negative.</p>
 </article>
 <footer class="running-foot">
 <a class="foot-prev" href="systems--start-screen.html">&larr; 16. The start screen and the name entry</a>

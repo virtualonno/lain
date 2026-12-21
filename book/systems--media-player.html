@@ -29,14 +29,14 @@
 </header>
 <article class="prose chapter-prose" style="--ch-prefix: &quot;13.&quot;;">
 <p>Opening a media node on the grid runs the media player: <code>RunMediaPlayer(track, &amp;endRollOrWord, imageParts)</code>
-(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>), called by <code>RunGridMenu</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>) with the node&#39;s track, its end-roll flag (bit 27
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>), called by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>) with the node&#39;s track, its end-roll flag (bit 27
 of the node&#39;s flags) and its three image parts. A track is a movie, streamed from the disc and decoded by the MDEC,
 or an XA audio channel, played by the drive straight into the sound processor while the screen shows the node&#39;s
 images and words. The same unit plays idle media when the grid is left alone, and the end roll. A node&#39;s track from
 518 on is not played here but by the voice screen (<a href="systems--speech.html">speech.md</a>). The cube of the player&#39;s Play and Exit
 controls is <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_cube.c"><code>src/media_cube.c</code></a> and its models <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_cube_tmd.c"><code>src/media_cube_tmd.c</code></a>.</p>
 <h2 id="tracks">Tracks</h2>
-<p><code>gTracks</code> has 736 entries (<code>Track</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h"><code>include/media_player.h</code></a>), and a node&#39;s track is its own index in <code>gNodes</code>.
+<p><code>gTracks</code> has 736 entries (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h#L37"><code>Track</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h"><code>include/media_player.h</code></a>), and a node&#39;s track is its own index in <code>gNodes</code>.
 <code>xaFile</code> is 0 for a movie and otherwise a row of <code>gXaFiles</code> counted from 1; <code>source</code> is the movie&#39;s row of the
 disc&#39;s file table, or the XA channel; <code>length</code> is the movie&#39;s frame count, or the channel&#39;s size in bytes.</p>
 <div class="table-wrap">
@@ -51,7 +51,7 @@ disc&#39;s file table, or the XA channel; <code>length</code> is the movie&#39;s
 <tr><td>699 to 708</td><td>XA tracks of the gate and P2 nodes, which do not play them</td><td>idle media on disc 2</td></tr>
 <tr><td>709 to 732</td><td>movies no node plays</td><td>idle media</td></tr>
 <tr><td>733, 734</td><td>XA tracks</td><td>the voice screen after the end roll</td></tr>
-<tr><td>735</td><td>the end roll movie</td><td><code>PlayEndRoll</code></td></tr>
+<tr><td>735</td><td>the end roll movie</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1048"><code>PlayEndRoll</code></a></td></tr>
 </tbody>
 </table>
 </div>
@@ -59,12 +59,12 @@ disc&#39;s file table, or the XA channel; <code>length</code> is the movie&#39;s
 <code>gDiscFiles</code>, is the current disc&#39;s (<a href="systems--files.html">files.md</a>), so the same track can name a different file on each
 disc.</p>
 <h2 id="what-the-player-returns">What the player returns</h2>
-<p><code>RunMediaPlayer</code> mutes the CD audio, records the track and its images, and for a track from 518 on runs
-<code>RunVoiceScreen</code> and returns <code>MEDIA_RESULT_COMPLETE</code> (2). Otherwise it shows the caption &quot;Play&quot; and calls
-<code>PlayMediaTrack</code> until the player asks to leave (<code>gPlayerExit</code>): a track that ends leaves the player on its screen,
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L78"><code>RunMediaPlayer</code></a> mutes the CD audio, records the track and its images, and for a track from 518 on runs
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/voice_screen.c#L65"><code>RunVoiceScreen</code></a> and returns <code>MEDIA_RESULT_COMPLETE</code> (2). Otherwise it shows the caption &quot;Play&quot; and calls
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L210"><code>PlayMediaTrack</code></a> until the player asks to leave (<code>gPlayerExit</code>): a track that ends leaves the player on its screen,
 ready to play again. It returns <code>gPlayerResult</code> (<code>enum MediaPlayerResult</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h"><code>include/media_player.h</code></a>), which starts
 at <code>MEDIA_RESULT_NONE</code> (0) and becomes <code>MEDIA_RESULT_COMPLETE</code> (2) once a movie has run to its end or once an XA
-track has (when <code>PollXaPlayback</code> sees <code>CdlComplete</code> and <code>gXaSector</code> is past <code>gXaEndSector</code> or more than 300 sectors
+track has (when <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L761"><code>PollXaPlayback</code></a> sees <code>CdlComplete</code> and <code>gXaSector</code> is past <code>gXaEndSector</code> or more than 300 sectors
 before <code>gXaStartSector</code>), and stores <code>gChosenWord</code>, the focused word&#39;s slot plus one when the player
 left by a word (0 otherwise), through <code>endRollOrWord</code>.</p>
 <p><code>gEndRollState</code> (<code>enum EndRollState</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h"><code>include/media_player.h</code></a>) tracks the end roll:</p>
@@ -76,25 +76,25 @@ left by a word (0 otherwise), through <code>endRollOrWord</code>.</p>
 <tbody>
 <tr><td><code>END_ROLL_NONE</code></td><td class="align-right">0</td><td>normal playback; words are drawn and focusable, leaving is allowed</td></tr>
 <tr><td><code>END_ROLL_READY</code></td><td class="align-right">1</td><td>node has the end-roll flag (bit 27); words are hidden and unfocusable until Play is pressed</td></tr>
-<tr><td><code>END_ROLL_PENDING</code></td><td class="align-right">2</td><td>Play was pressed on an end-roll node: leaving is refused and XA end sets <code>gTrackDone</code> instead of rewinding (also set by <code>PlayIdleAudio</code> and <code>StepVoiceScreen</code> for one-shot XA playback)</td></tr>
-<tr><td><code>END_ROLL_PLAYING</code></td><td class="align-right">3</td><td><code>PlayEndRoll</code> is streaming the end-roll movie and <code>GetMovieFrame</code> tracks <code>gEndRollSegments</code></td></tr>
+<tr><td><code>END_ROLL_PENDING</code></td><td class="align-right">2</td><td>Play was pressed on an end-roll node: leaving is refused and XA end sets <code>gTrackDone</code> instead of rewinding (also set by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L993"><code>PlayIdleAudio</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/voice_screen.c#L260"><code>StepVoiceScreen</code></a> for one-shot XA playback)</td></tr>
+<tr><td><code>END_ROLL_PLAYING</code></td><td class="align-right">3</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1048"><code>PlayEndRoll</code></a> is streaming the end-roll movie and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L644"><code>GetMovieFrame</code></a> tracks <code>gEndRollSegments</code></td></tr>
 </tbody>
 </table>
 </div>
-<p>Once an <code>END_ROLL_PENDING</code> track has ended, <code>RunMediaPlayer</code> plays the end roll (<code>PlayEndRoll</code>), runs the voice screen
+<p>Once an <code>END_ROLL_PENDING</code> track has ended, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L78"><code>RunMediaPlayer</code></a> plays the end roll (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1048"><code>PlayEndRoll</code></a>), runs the voice screen
 as track 733 and returns <code>MEDIA_RESULT_END_ROLL</code> (1). The four nodes with the flag (<code>Cou053</code>, <code>Dia048</code>, <code>Lda237</code>,
 <code>Tda092</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/nodes.c"><code>src/nodes.c</code></a>) are all XA tracks on disc 2, so the branch that marks a movie&#39;s node opened before the end
 roll never runs.</p>
 <h2 id="the-players-screen">The player&#39;s screen</h2>
-<p>On its first round <code>PlayMediaTrack</code> loads the player&#39;s interface image (part 21 of <code>BIN.BIN</code>, napk-packed, to
-448,0; <code>LoadMediaPlayerHudTimInline</code>) and sets up its sprites: the progress bar and its frame, the name plate, and
+<p>On its first round <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L210"><code>PlayMediaTrack</code></a> loads the player&#39;s interface image (part 21 of <code>BIN.BIN</code>, napk-packed, to
+448,0; <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L179"><code>LoadMediaPlayerHudTimInline</code></a>) and sets up its sprites: the progress bar and its frame, the name plate, and
 three word plates with the node&#39;s words. Each frame then:</p>
 <ul>
 <li>clears the draw buffer to black for an XA track; for a movie the buffer receives the decoded frame, or the still;</li>
-<li>steps the caption (<code>UpdateCaption</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a>) and the track image (<code>UpdateTrackImage</code>);</li>
+<li>steps the caption (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L1130"><code>UpdateCaption</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a>) and the track image (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1322"><code>UpdateTrackImage</code></a>);</li>
 <li>draws the progress bar&#39;s frame and, while a track plays, the bar itself from <code>gTrackProgress</code> (0 to 18);</li>
-<li>for an XA track, draws the level meter, the three words and their focus lines, the animated image-corner mark, the track image (<code>gTrackImage</code>, a <code>TrackImage</code> union used as a <code>SpriteQuad</code> here and as a <code>GsSPRITE</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/voice_screen.c"><code>src/voice_screen.c</code></a>) and the system menu&#39;s tile grid (<code>DrawTileGrid</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c"><code>src/system_menu.c</code></a>);</li>
-<li>draws the cube (<code>DrawMediaPlayerCube</code>), and ends with <code>VSync(5)</code>, or <code>VSync(0)</code> while a movie is under way.</li>
+<li>for an XA track, draws the level meter, the three words and their focus lines, the animated image-corner mark, the track image (<code>gTrackImage</code>, a <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h#L101"><code>TrackImage</code></a> union used as a <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/sprite_quad.h#L12"><code>SpriteQuad</code></a> here and as a <code>GsSPRITE</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/voice_screen.c"><code>src/voice_screen.c</code></a>) and the system menu&#39;s tile grid (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1547"><code>DrawTileGrid</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c"><code>src/system_menu.c</code></a>);</li>
+<li>draws the cube (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_cube.c#L83"><code>DrawMediaPlayerCube</code></a>), and ends with <code>VSync(5)</code>, or <code>VSync(0)</code> while a movie is under way.</li>
 </ul>
 <p>While the caption moves no input is read. Otherwise the pad event (<code>enum PadEvent</code>, <a href="systems--frame.html">frame.md</a>) acts on
 <code>gPlayerSelection</code> (<code>enum PlayerSelection</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h"><code>include/media_player.h</code></a>):</p>
@@ -106,7 +106,7 @@ three word plates with the node&#39;s words. Each frame then:</p>
 <tbody>
 <tr><td>up</td><td><code>PLAYER_SELECT_EXIT</code> (0)</td><td><code>PLAYER_SELECT_PLAY</code> (1), caption &quot;Play&quot;</td></tr>
 <tr><td>down</td><td><code>PLAYER_SELECT_PLAY</code> (1)</td><td><code>PLAYER_SELECT_EXIT</code> (0), caption &quot;Exit&quot;</td></tr>
-<tr><td>circle</td><td><code>PLAYER_SELECT_PLAY</code></td><td>an XA track starts (<code>StartXaTrack</code>); a movie is started once the caption &quot;Exit&quot; has arrived (<code>gMovieStartPending</code>)</td></tr>
+<tr><td>circle</td><td><code>PLAYER_SELECT_PLAY</code></td><td>an XA track starts (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L735"><code>StartXaTrack</code></a>); a movie is started once the caption &quot;Exit&quot; has arrived (<code>gMovieStartPending</code>)</td></tr>
 <tr><td>circle</td><td><code>PLAYER_SELECT_EXIT</code>, or <code>PLAYER_SELECT_WORD</code> (2)</td><td>leave, unless <code>gEndRollState</code> is <code>END_ROLL_PENDING</code>; leaving by a word sets <code>gChosenWord</code></td></tr>
 <tr><td>right</td><td><code>PLAYER_SELECT_PLAY</code> or <code>PLAYER_SELECT_EXIT</code>, XA only</td><td>focus the words (<code>PLAYER_SELECT_WORD</code>)</td></tr>
 <tr><td>left</td><td><code>PLAYER_SELECT_WORD</code></td><td>back to <code>PLAYER_SELECT_PLAY</code> or <code>PLAYER_SELECT_EXIT</code></td></tr>
@@ -120,10 +120,10 @@ leaving 27 (<a href="systems--sound.html">sound.md</a>).</p>
 frame moves every word one position and the focus point (<code>gFocusRingPos</code>) one the other way, until the focus meets
 a word, which becomes <code>gFocusedWord</code> and is drawn highlighted.</p>
 <h2 id="the-cube">The cube</h2>
-<p><code>InitMediaPlayerCube</code>, called each time the player starts, builds the cube from nine models: a point model
-(<code>gModels[40]</code>, <code>gPointTmd</code>, at <code>gCubePosition</code>) and eight pieces linked to it (<code>gModels[41]</code> to <code>[48]</code>), four Play
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_cube.c#L45"><code>InitMediaPlayerCube</code></a>, called each time the player starts, builds the cube from nine models: a point model
+(<code>gModels[40]</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/level_label_tmd.s#L14"><code>gPointTmd</code></a>, at <code>gCubePosition</code>) and eight pieces linked to it (<code>gModels[41]</code> to <code>[48]</code>), four Play
 (<code>CUBE_PIECE_PLAY</code> (0)) and four Exit (<code>CUBE_PIECE_EXIT</code> (1)) pieces (<code>enum CubePieceKind</code>) as <code>gCubePieceKinds</code> says
-(<code>gPlayPieceTmd</code>, <code>gExitPieceTmd</code>), and uploads their two textures (<code>gCubePieceTim</code>, <code>gCubePieceSelectedTim</code>,
+(<code>gPlayPieceTmd</code>, <code>gExitPieceTmd</code>), and uploads their two textures (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data_4.s#L6"><code>gCubePieceTim</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data_4.s#L10"><code>gCubePieceSelectedTim</code></a>,
 <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data_4.s"><code>src/tim_data_4.s</code></a>). In <code>gCubePhase</code> (<code>enum CubePhase</code>), <code>CUBE_ASSEMBLING</code> (0) moves each piece a tenth of the way
 from its start (<code>gCubePieceStarts</code>) to its corner (<code>gCubeCorners</code>) for ten frames; after that <code>CUBE_ASSEMBLED</code> (1)
 draws the cube assembled. The four pieces of the selected control are drawn with their selected models
@@ -135,152 +135,152 @@ units a frame about its vertical axis. While a word is focused or the caption mo
 out the sectors to play from <code>start</code>, the first sector of the XA file (<code>gDiscFiles[gXaFiles[gTrackXaFile - 1]].sector</code>),
 splitting at track 518 (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>):</p>
 <ul>
-<li><strong>Tracks below 518</strong> (media-player XA tracks): double-precision arithmetic trims <code>5139.200000000001</code> bytes (<code>2.2 × 2,336</code>, or <code>70.4</code> sectors) before scaling by <code>32.0 / 2336.0</code> and truncating to <code>int</code>: <code>end = (int)((double)start + (length - 5139.200000000001) / 2336.0 * 32.0)</code>. <code>StartXaRead</code> also enables the SPU interrupt (<code>SpuSetIRQ</code>) for the level meter.</li>
+<li><strong>Tracks below 518</strong> (media-player XA tracks): double-precision arithmetic trims <code>5139.200000000001</code> bytes (<code>2.2 × 2,336</code>, or <code>70.4</code> sectors) before scaling by <code>32.0 / 2336.0</code> and truncating to <code>int</code>: <code>end = (int)((double)start + (length - 5139.200000000001) / 2336.0 * 32.0)</code>. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1513"><code>StartXaRead</code></a> also enables the SPU interrupt (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/spu/s_si.c#L7"><code>SpuSetIRQ</code></a>) for the level meter.</li>
 <li><strong>Tracks from 518 on</strong> (voice-screen and disc-2 idle XA tracks): integer division precedes multiplication with no trim: <code>end = start + (length / 2336 * 32)</code>, leaving the SPU interrupt off.</li>
 </ul>
 <p>Worked examples on either side of the track-518 boundary:</p>
 <ul>
-<li><strong>Track 517 (<code>Tda092</code>, Site B / disc 2, below 518):</strong> <code>xaFile = 19</code> (<code>gDisc2Files[53].sector = 246,123</code>), <code>source = 23</code>, <code>length = 1,065,216</code> bytes (<code>456 × 2,336</code>). Double subtraction yields <code>end = (int)(246123.0 + (1065216 - 5139.200000000001) / 2336.0 * 32.0) = (int)(246123.0 + 14521.6) = 260,644</code> (71 sectors shorter than <code>246,123 + 456 × 32 = 260,715</code>), with <code>gProgressStep = (260644 - 246123) / 18 = 806</code> sectors per bar step. On every fourth VBlank (<code>(VSync(-1) &amp; 3) == 0</code>) where <code>CdSync</code> returns <code>CdlComplete</code>, <code>PollXaPlayback</code> stops once <code>gXaSector &gt; 260,644</code> or <code>gXaSector &lt; 246,123 - 300</code> (<code>245,823</code>).</li>
-<li><strong>Track 518 (<code>TaK001</code>, Site A / disc 1, from 518 on):</strong> <code>xaFile = 9</code> (<code>gDisc1Files[63].sector = 192,623</code>), <code>source = 11</code>, <code>length = 14,016</code> bytes (<code>6 × 2,336</code>). Integer division before multiplication yields <code>end = 192623 + (14016 / 2336) * 32 = 192623 + 192 = 192,815</code>, with <code>gProgressStep = (192815 - 192623) / 18 = 10</code> (on the sole XA track whose byte length is not a multiple of 2,336 — track 631, <code>TaK114</code>, <code>length = 75,000</code> — integer division before multiplication drops the 248-byte remainder: <code>75000 / 2336 * 32 = 1,024</code> sectors rather than <code>1,027</code>). <code>PollXaPlayback</code> stops once <code>gXaSector &gt; 192,815</code> or <code>gXaSector &lt; 192,623 - 300</code> (<code>192,323</code>).</li>
+<li><strong>Track 517 (<code>Tda092</code>, Site B / disc 2, below 518):</strong> <code>xaFile = 19</code> (<code>gDisc2Files[53].sector = 246,123</code>), <code>source = 23</code>, <code>length = 1,065,216</code> bytes (<code>456 × 2,336</code>). Double subtraction yields <code>end = (int)(246123.0 + (1065216 - 5139.200000000001) / 2336.0 * 32.0) = (int)(246123.0 + 14521.6) = 260,644</code> (71 sectors shorter than <code>246,123 + 456 × 32 = 260,715</code>), with <code>gProgressStep = (260644 - 246123) / 18 = 806</code> sectors per bar step. On every fourth VBlank (<code>(VSync(-1) &amp; 3) == 0</code>) where <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/cd/sys.c#L94"><code>CdSync</code></a> returns <code>CdlComplete</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L761"><code>PollXaPlayback</code></a> stops once <code>gXaSector &gt; 260,644</code> or <code>gXaSector &lt; 246,123 - 300</code> (<code>245,823</code>).</li>
+<li><strong>Track 518 (<code>TaK001</code>, Site A / disc 1, from 518 on):</strong> <code>xaFile = 9</code> (<code>gDisc1Files[63].sector = 192,623</code>), <code>source = 11</code>, <code>length = 14,016</code> bytes (<code>6 × 2,336</code>). Integer division before multiplication yields <code>end = 192623 + (14016 / 2336) * 32 = 192623 + 192 = 192,815</code>, with <code>gProgressStep = (192815 - 192623) / 18 = 10</code> (on the sole XA track whose byte length is not a multiple of 2,336 — track 631, <code>TaK114</code>, <code>length = 75,000</code> — integer division before multiplication drops the 248-byte remainder: <code>75000 / 2336 * 32 = 1,024</code> sectors rather than <code>1,027</code>). <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L761"><code>PollXaPlayback</code></a> stops once <code>gXaSector &gt; 192,815</code> or <code>gXaSector &lt; 192,623 - 300</code> (<code>192,323</code>).</li>
 </ul>
-<p><code>StartXaRead</code> sets the drive to double speed, real-time audio and the subheader filter
-(<code>CdlModeSpeed | CdlModeRT | CdlModeSF</code>) and starts reading (<code>RestartXaRead</code>, <code>CdlReadS</code>). The drive was already
-moved to the file&#39;s start by <code>SeekXaFile</code> (or <code>SeekCurrentXaFile</code> in <code>PlayIdleAudio</code>).</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1513"><code>StartXaRead</code></a> sets the drive to double speed, real-time audio and the subheader filter
+(<code>CdlModeSpeed | CdlModeRT | CdlModeSF</code>) and starts reading (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1438"><code>RestartXaRead</code></a>, <code>CdlReadS</code>). The drive was already
+moved to the file&#39;s start by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1612"><code>SeekXaFile</code></a> (or <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L974"><code>SeekCurrentXaFile</code></a> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L993"><code>PlayIdleAudio</code></a>).</p>
 <p>The audio needs no help from the game while it plays: the drive decodes the selected channel and sends it to the
-sound processor&#39;s CD input. The game only watches. <code>PollXaPlayback</code>, run from the vertical-blank callback
-(<code>HandleVSync</code>, <a href="systems--frame.html">frame.md</a>) on every fourth blank while <code>gXaReading</code> is set, asks the drive for its state
+sound processor&#39;s CD input. The game only watches. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L761"><code>PollXaPlayback</code></a>, run from the vertical-blank callback
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L104"><code>HandleVSync</code></a>, <a href="systems--frame.html">frame.md</a>) on every fourth blank while <code>gXaReading</code> is set, asks the drive for its state
 without waiting (<code>CdSync(1, ...)</code>):</p>
 <ul>
-<li>after a disc error it starts the read again (<code>RestartXaRead</code>, which reads from where the head is: the start position it computes is not passed on);</li>
+<li>after a disc error it starts the read again (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1438"><code>RestartXaRead</code></a>, which reads from where the head is: the start position it computes is not passed on);</li>
 <li>once a position report has arrived (<code>CdlGetlocP</code>), it takes the absolute sector into <code>gXaSector</code> and moves the progress (<code>gTrackProgress</code>, eighteenths of the track) forward, then asks for the next report;</li>
 <li>when <code>gXaSector</code> is past the end, or more than 300 sectors before the start, the track is over: the interrupt is turned off, the CD audio muted, the drive paused, the progress cleared and the result set. Unless an end roll is pending, the first image is shown again and the drive moved back to the file&#39;s start for the next Play; with one pending (<code>END_ROLL_PENDING</code> (2)) the track is ended instead (<code>gTrackDone</code>).</li>
 </ul>
 <p><code>gEndRollState</code> is compared with the drive&#39;s status there, which at that point is always <code>CdlComplete</code>.</p>
 <h3 id="track-images">Track images</h3>
 <p>A node has up to three images, parts of the current disc&#39;s site file (<code>SITEA.BIN</code> or <code>SITEB.BIN</code>, file 6) given by
-<code>imageParts</code> (-1 for none). <code>LoadTrackImages</code> reads each, unpacks it (napk, <a href="formats.html">formats.md</a>), loads the
+<code>imageParts</code> (-1 for none). <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1232"><code>LoadTrackImages</code></a> reads each, unpacks it (napk, <a href="formats.html">formats.md</a>), loads the
 8-bit image and its palette into video memory (at 320,0, 320,256 and 448,256, palettes on rows 201 to 203), and
 moves it three units up and left to drop its border; <code>sTrackImageSizes</code> keeps each one&#39;s shown size. The first is
-shown at once. <code>UpdateTrackImage</code> steps <code>gImageChangeStep</code> (<code>enum ImageChangeStep</code>): <code>IMAGE_CHANGE_SQUASH</code> (0) squashes the sprite&#39;s
+shown at once. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1322"><code>UpdateTrackImage</code></a> steps <code>gImageChangeStep</code> (<code>enum ImageChangeStep</code>): <code>IMAGE_CHANGE_SQUASH</code> (0) squashes the sprite&#39;s
 height to nothing in steps of a quarter, <code>IMAGE_CHANGE_SWITCH</code> (1) switches image, and <code>IMAGE_CHANGE_GROW</code> (2) grows
 it back, switching at progress 6 to the second image and at 12 to the third, or with only two images at 9 to the second. A
 missing image stops the changes.</p>
 <h3 id="the-level-meter">The level meter</h3>
 <p>Fifteen bars of up to seven 16-pixel cells (<code>sMeterRows</code>), one above the other, show the loudness while an XA track
-plays. The middle bar&#39;s length is the level (<code>GetCdPeakLevel</code>, below, at most 7); the bars on either side step down
+plays. The middle bar&#39;s length is the level (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1562"><code>GetCdPeakLevel</code></a>, below, at most 7); the bars on either side step down
 one at a time from it, and a bar that would be empty gets a small random length instead (0 to 4, or 0 to 2 when the
 level is 0). The outer half of each bar&#39;s cells use the next palette row.</p>
 <h3 id="reading-the-sound-back">Reading the sound back</h3>
 <p>The sound processor keeps the CD audio it has just played in a small ring in sound memory, and can raise an
-interrupt when that ring reaches a set address. The player uses this to measure the loudness. <code>PlayMediaTrack</code> (and
+interrupt when that ring reaches a set address. The player uses this to measure the loudness. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L210"><code>PlayMediaTrack</code></a> (and
 the voice screen, the same way) allocates <code>gDecodedAudio</code> (4 KB), sets two callbacks and the interrupt address
 0x100:</p>
 <ul>
-<li><code>ReadDecodedAudio</code>, the interrupt callback, turns the interrupt off and starts a transfer of the decoded CD audio into <code>gDecodedAudio</code> (<code>SpuReadDecodedData(gDecodedAudio, gDecodedDataFlag)</code>, the flag 5);</li>
-<li><code>SwapSpuIrqAddr</code>, the transfer callback, moves the interrupt address between 0 and 0x200 (<code>gSpuIrqAddr</code>) and turns the interrupt back on.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1379"><code>ReadDecodedAudio</code></a>, the interrupt callback, turns the interrupt off and starts a transfer of the decoded CD audio into <code>gDecodedAudio</code> (<code>SpuReadDecodedData(gDecodedAudio, gDecodedDataFlag)</code>, the flag 5);</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1385"><code>SwapSpuIrqAddr</code></a>, the transfer callback, moves the interrupt address between 0 and 0x200 (<code>gSpuIrqAddr</code>) and turns the interrupt back on.</li>
 </ul>
-<p><code>GetCdPeakLevel</code> scans one half of the left channel&#39;s samples in <code>gDecodedAudio</code> (the first 256 when the interrupt
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1562"><code>GetCdPeakLevel</code></a> scans one half of the left channel&#39;s samples in <code>gDecodedAudio</code> (the first 256 when the interrupt
 address is 0, the second 256 otherwise, each less its last 50) for the largest magnitude, and divides it by 4,681,
 giving 0 to 7. The interrupt is turned off and the callbacks cleared when the track ends or the player leaves.</p>
 <h2 id="dual-media-pipelines">Dual media pipelines</h2>
 <figure class="diagram-figure">
-<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 717.8 743" width="717.8" height="743" role="img" aria-label="Flowchart">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 717.8 746.5" width="717.8" height="746.5" role="img" aria-label="Flowchart">
 <defs>
 <marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
 <marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
 </defs>
-<rect x="167.6" y="22" width="382.6" height="392" fill="none" stroke="#333333" stroke-width="0.85" stroke-dasharray="4,3"/>
-<rect x="173.6" y="15" width="364.6" height="15" fill="#ffffff" stroke="none"/>
-<text x="177.6" y="25.5" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10.5" font-style="italic" fill="#000000">.STR Movie Pipeline (gTrackXaFile == 0: tracks 0..56, 709..732, 735)</text>
-<rect x="14" y="442" width="689.8" height="287" fill="none" stroke="#333333" stroke-width="0.85" stroke-dasharray="4,3"/>
-<rect x="20" y="435" width="380.2" height="15" fill="#ffffff" stroke="none"/>
-<text x="24" y="445.5" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10.5" font-style="italic" fill="#000000">.XA Audio, VBlank Stop Clock, and SPU Level Meter (gTrackXaFile != 0)</text>
-<path d="M 358.9 96 L 358.9 128" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
-<path d="M 358.9 172 L 358.9 204" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
-<path d="M 358.9 248 L 358.9 280" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
-<path d="M 358.9 324 L 358.9 356" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
-<path d="M 178 560.2 C 190 560.2 190 531.5 202 531.5 L 205.7 531.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
-<path d="M 178 626.8 C 190 626.8 190 640.5 202 640.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
-<path d="M 348.1 640.5 C 360.1 640.5 360.1 663 372.1 663" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
-<path d="M 344.3 531.5 L 372.1 531.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
-<path d="M 520.7 531.5 C 532.7 531.5 532.7 593.5 544.7 593.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
-<rect x="229.2" y="52" width="259.4" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
-<text x="358.9" y="70.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="358.9">CD-ROM CdlRead2 (2x RT) → gStreamRing</tspan><tspan x="358.9" dy="15">(32 sectors, 0x10000 B via StSetRing)</tspan></text>
-<rect x="208.1" y="128" width="301.7" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
-<text x="358.9" y="146.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="358.9">ReadMovieFrame / GetMovieFrame (StGetNext) →</tspan><tspan x="358.9" dy="15">MovieFrame header + progress (stop at length - 4)</tspan></text>
-<rect x="219.6" y="204" width="278.5" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
-<text x="358.9" y="222.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="358.9">UnpackNitrBsFrame (gNitrBsRunLevelCodes)</tspan><tspan x="358.9" dy="15">→ sMovieDecoder.runLevel[2] (2 × 0x28000 B)</tspan></text>
-<rect x="217.1" y="280" width="283.6" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
-<text x="358.9" y="298.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="358.9">DecodeNextMovieFrame → DecDCTin (mode 2</tspan><tspan x="358.9" dy="15">16-bit / mode 3 24-bit) + DecDCTout → slice[2]</tspan></text>
-<rect x="203" y="356" width="311.9" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
-<text x="358.9" y="374.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="358.9">MDEC IRQ callback LoadDecodedSlice →</tspan><tspan x="358.9" dy="15">LoadImage to VRAM draw buffer (or still at 320,240)</tspan></text>
-<rect x="30" y="541.5" width="148" height="104" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
-<text x="104" y="559.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="104">StartXaTrack:</tspan><tspan x="104" dy="15">CdlSetfilter (file 1,</tspan><tspan x="104" dy="15">chan) + end sector</tspan><tspan x="104" dy="15">(below 518: double -</tspan><tspan x="104" dy="15">5139.2; ≥ 518: int /</tspan><tspan x="104" dy="15">2336 * 32) → CdlReadS</tspan></text>
-<rect x="205.7" y="494.5" width="138.6" height="74" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
-<text x="275" y="512.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="275">CD hardware</tspan><tspan x="275" dy="15">ADPCM decode →</tspan><tspan x="275" dy="15">SPU CD audio mix</tspan><tspan x="275" dy="15">(SpuSetCommonAttr)</tspan></text>
-<rect x="202" y="588.5" width="146.1" height="104" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
-<text x="275" y="606.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="275">HandleVSync (every</tspan><tspan x="275" dy="15">4th VBlank) →</tspan><tspan x="275" dy="15">PollXaPlayback:</tspan><tspan x="275" dy="15">CdSync + CdlGetlocP</tspan><tspan x="275" dy="15">→ gXaSector,</tspan><tspan x="275" dy="15">gTrackProgress (0..18)</tspan></text>
-<rect x="372.5" y="611" width="147.8" height="104" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
-<text x="446.4" y="629.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="446.4">Stop when gXaSector</tspan><tspan x="446.4" dy="15">above gXaEndSector or</tspan><tspan x="446.4" dy="15">below gXaStartSector</tspan><tspan x="446.4" dy="15">- 300 → pause, mute,</tspan><tspan x="446.4" dy="15">MEDIA_RESULT_</tspan><tspan x="446.4" dy="15">COMPLETE</tspan></text>
-<rect x="372.1" y="472" width="148.6" height="119" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
-<text x="446.4" y="490.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="446.4">Tracks below 518: SPU</tspan><tspan x="446.4" dy="15">IRQ (0x100 ↔ 0x200/0)</tspan><tspan x="446.4" dy="15">→ ReadDecodedAudio</tspan><tspan x="446.4" dy="15">(SpuReadDecodedData</tspan><tspan x="446.4" dy="15">→ 4 KiB</tspan><tspan x="446.4" dy="15">gDecodedAudio) →</tspan><tspan x="446.4" dy="15">SwapSpuIrqAddr</tspan></text>
-<rect x="544.7" y="549" width="143.2" height="89" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
-<text x="616.2" y="567.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="616.2">GetCdPeakLevel</tspan><tspan x="616.2" dy="15">(inactive 256-sample</tspan><tspan x="616.2" dy="15">half minus 50, max /</tspan><tspan x="616.2" dy="15">4,681 → 0..7) → 15-bar</tspan><tspan x="616.2" dy="15">meter sMeterRows</tspan></text>
+<rect x="158" y="25.5" width="401.8" height="392" fill="none" stroke="#333333" stroke-width="0.85" stroke-dasharray="4,3"/>
+<rect x="164" y="18" width="385.8" height="17" fill="#ffffff" stroke="none"/>
+<text x="168" y="29" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10.5" font-style="italic" fill="#000000"><tspan x="168">.STR Movie Pipeline (gTrackXaFile == 0: tracks 0..56, 709..732, 735)</tspan></text>
+<rect x="14" y="445.5" width="689.8" height="287" fill="none" stroke="#333333" stroke-width="0.85" stroke-dasharray="4,3"/>
+<rect x="20" y="438" width="402.4" height="17" fill="#ffffff" stroke="none"/>
+<text x="24" y="449" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10.5" font-style="italic" fill="#000000"><tspan x="24">.XA Audio, VBlank Stop Clock, and SPU Level Meter (gTrackXaFile != 0)</tspan></text>
+<path d="M 358.9 99.5 L 358.9 131.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 358.9 175.5 L 358.9 207.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 358.9 251.5 L 358.9 283.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 358.9 327.5 L 358.9 359.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 178 563.7 C 190 563.7 190 535 202 535 L 205.7 535" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 178 630.3 C 190 630.3 190 644 202 644" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 348.1 644 C 360.1 644 360.1 666.5 372.1 666.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 344.3 535 L 372.1 535" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 520.7 535 C 532.7 535 532.7 597 544.7 597" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="229.2" y="55.5" width="259.4" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="358.9" y="73.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="358.9">CD-ROM CdlRead2 (2x RT) → gStreamRing</tspan><tspan x="358.9" dy="15">(32 sectors, 0x10000 B via StSetRing)</tspan></text>
+<rect x="208.1" y="131.5" width="301.7" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="358.9" y="149.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="358.9">ReadMovieFrame / GetMovieFrame (StGetNext) →</tspan><tspan x="358.9" dy="15">MovieFrame header + progress (stop at length - 4)</tspan></text>
+<rect x="219.6" y="207.5" width="278.5" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="358.9" y="225.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="358.9">UnpackNitrBsFrame (gNitrBsRunLevelCodes)</tspan><tspan x="358.9" dy="15">→ sMovieDecoder.runLevel[2] (2 × 0x28000 B)</tspan></text>
+<rect x="217.1" y="283.5" width="283.6" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="358.9" y="301.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="358.9">DecodeNextMovieFrame → DecDCTin (mode 2</tspan><tspan x="358.9" dy="15">16-bit / mode 3 24-bit) + DecDCTout → slice[2]</tspan></text>
+<rect x="203" y="359.5" width="311.9" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="358.9" y="377.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="358.9">MDEC IRQ callback LoadDecodedSlice →</tspan><tspan x="358.9" dy="15">LoadImage to VRAM draw buffer (or still at 320,240)</tspan></text>
+<rect x="30" y="545" width="148" height="104" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="104" y="563.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="104">StartXaTrack:</tspan><tspan x="104" dy="15">CdlSetfilter (file 1,</tspan><tspan x="104" dy="15">chan) + end sector</tspan><tspan x="104" dy="15">(below 518: double -</tspan><tspan x="104" dy="15">5139.2; ≥ 518: int /</tspan><tspan x="104" dy="15">2336 * 32) → CdlReadS</tspan></text>
+<rect x="205.7" y="498" width="138.6" height="74" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="275" y="516.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="275">CD hardware</tspan><tspan x="275" dy="15">ADPCM decode →</tspan><tspan x="275" dy="15">SPU CD audio mix</tspan><tspan x="275" dy="15">(SpuSetCommonAttr)</tspan></text>
+<rect x="202" y="592" width="146.1" height="104" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="275" y="610.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="275">HandleVSync (every</tspan><tspan x="275" dy="15">4th VBlank) →</tspan><tspan x="275" dy="15">PollXaPlayback:</tspan><tspan x="275" dy="15">CdSync + CdlGetlocP</tspan><tspan x="275" dy="15">→ gXaSector,</tspan><tspan x="275" dy="15">gTrackProgress (0..18)</tspan></text>
+<rect x="372.5" y="614.5" width="147.8" height="104" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="446.4" y="632.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="446.4">Stop when gXaSector</tspan><tspan x="446.4" dy="15">above gXaEndSector or</tspan><tspan x="446.4" dy="15">below gXaStartSector</tspan><tspan x="446.4" dy="15">- 300 → pause, mute,</tspan><tspan x="446.4" dy="15">MEDIA_RESULT_</tspan><tspan x="446.4" dy="15">COMPLETE</tspan></text>
+<rect x="372.1" y="475.5" width="148.6" height="119" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="446.4" y="493.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="446.4">Tracks below 518: SPU</tspan><tspan x="446.4" dy="15">IRQ (0x100 ↔ 0x200/0)</tspan><tspan x="446.4" dy="15">→ ReadDecodedAudio</tspan><tspan x="446.4" dy="15">(SpuReadDecodedData</tspan><tspan x="446.4" dy="15">→ 4 KiB</tspan><tspan x="446.4" dy="15">gDecodedAudio) →</tspan><tspan x="446.4" dy="15">SwapSpuIrqAddr</tspan></text>
+<rect x="544.7" y="552.5" width="143.2" height="89" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="616.2" y="570.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="616.2">GetCdPeakLevel</tspan><tspan x="616.2" dy="15">(inactive 256-sample</tspan><tspan x="616.2" dy="15">half minus 50, max /</tspan><tspan x="616.2" dy="15">4,681 → 0..7) → 15-bar</tspan><tspan x="616.2" dy="15">meter sMeterRows</tspan></text>
 </svg>
 </figure>
 <h2 id="movies">Movies</h2>
-<p>A movie is an <code>.STR</code> file read by Sony&#39;s streaming library into a ring of 32 sectors (<code>gStreamRing</code>, <code>StSetRing</code>,
-<code>StSetStream</code>) and decoded with the MDEC. Each frame in the ring is a <code>MovieFrame</code>: the two quantizers, the frame&#39;s
+<p>A movie is an <code>.STR</code> file read by Sony&#39;s streaming library into a ring of 32 sectors (<code>gStreamRing</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/cd/cdrom.c#L9"><code>StSetRing</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/cd/c_005.c#L13"><code>StSetStream</code></a>) and decoded with the MDEC. Each frame in the ring is a <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h#L66"><code>MovieFrame</code></a>: the two quantizers, the frame&#39;s
 number and its bitstream, the same NITR-BS bitstream as a clip&#39;s (<a href="systems--clips.html">clips.md</a>). The decoder&#39;s state is
-<code>sMovieDecoder</code> (<code>MovieDecoder</code>): two buffers of MDEC commands (<code>runLevel</code>, 0x28000 bytes each), two slice buffers
+<code>sMovieDecoder</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h#L52"><code>MovieDecoder</code></a>): two buffers of MDEC commands (<code>runLevel</code>, 0x28000 bytes each), two slice buffers
 (<code>slice</code>), and the frame and slice rectangles.</p>
-<p><code>StartMovie(sector)</code> allocates the buffers, resets the MDEC with <code>LoadDecodedSlice</code> as its output callback, starts
-the stream at double speed and real time (<code>StartStreamRead</code>, retrying seek and read until the read starts), builds
+<p><code>StartMovie(sector)</code> allocates the buffers, resets the MDEC with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L601"><code>LoadDecodedSlice</code></a> as its output callback, starts
+the stream at double speed and real time (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1367"><code>StartStreamRead</code></a>, retrying seek and read until the read starts), builds
 the code table (<code>BuildSignedRunLevelCodes(gNitrBsRunLevelCodes)</code>) and unpacks the first frame
-(<code>UnpackNitrBsFrame</code>). If no frame comes it seeks again and retries. Each frame after that, <code>DecodeNextMovieFrame</code>:</p>
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/nitrbs/DECODE.s#L73"><code>UnpackNitrBsFrame</code></a>). If no frame comes it seeks again and retries. Each frame after that, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L823"><code>DecodeNextMovieFrame</code></a>:</p>
 <ol>
-<li>starts the MDEC on the unpacked frame (<code>DecDCTin</code>, mode <code>gDecodeMode</code>, 2) and asks for the first slice (<code>DecDCTout</code>);</li>
-<li>meanwhile takes the next frame from the ring (<code>ReadMovieFrame</code>, <code>GetMovieFrame</code>, <code>StGetNext</code>, each retried up to 2,000 times) and unpacks it into the other command buffer, then frees its ring sectors;</li>
-<li>waits for the MDEC to finish the frame (<code>WaitMovieFrameDone</code>, which after 0x800000 turns gives up and marks it done).</li>
+<li>starts the MDEC on the unpacked frame (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/press/libpress.c#L160"><code>DecDCTin</code></a>, mode <code>gDecodeMode</code>, 2) and asks for the first slice (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/press/libpress.c#L175"><code>DecDCTout</code></a>);</li>
+<li>meanwhile takes the next frame from the ring (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L705"><code>ReadMovieFrame</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L644"><code>GetMovieFrame</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/cd/c_009.c#L12"><code>StGetNext</code></a>, each retried up to 2,000 times) and unpacks it into the other command buffer, then frees its ring sectors;</li>
+<li>waits for the MDEC to finish the frame (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L689"><code>WaitMovieFrameDone</code></a>, which after 0x800000 turns gives up and marks it done).</li>
 </ol>
-<p><code>LoadDecodedSlice</code> runs each time the MDEC has filled a slice: it asks for the next slice into the other buffer,
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L601"><code>LoadDecodedSlice</code></a> runs each time the MDEC has filled a slice: it asks for the next slice into the other buffer,
 or, at the frame&#39;s right edge, marks the frame done, and loads the slice it was given into video memory: into the
 draw buffer, or, before the movie has started, into the area at 320,240. A slice is a column 16 pixels wide and the
 frame&#39;s height, in 16-bit colour (<code>gSliceWidth</code>, <code>gSliceBufferSize</code> 0x1E00).</p>
-<p><code>GetMovieFrame</code> also keeps the progress (the frame count from the sector header over an eighteenth of the length)
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L644"><code>GetMovieFrame</code></a> also keeps the progress (the frame count from the sector header over an eighteenth of the length)
 and ends the movie when that count, plus one, reaches the track&#39;s length less 4 (<code>gPlayerResult</code> becomes <code>MEDIA_RESULT_COMPLETE</code> (2)).</p>
 <p>In the player a movie runs in three states (<code>gMovieState</code>, <code>enum MovieState</code>): <code>MOVIE_DECODE_STILL</code> (-1) decodes the
 first frame into the still area at 320,240 and then pauses the drive, <code>MOVIE_STILL</code> (0) shows that still each frame
 and waits, and <code>MOVIE_PLAYING</code> (1), set once the caption &quot;Exit&quot; has arrived after Play, restarts the stream
-(<code>CdRead2</code>) and decodes into the draw buffer. When the movie ends or the player leaves, <code>StopMovie</code> clears the MDEC
-callback, releases the ring (<code>StUnSetRing</code>) and frees the buffers; it pauses the drive only in <code>MOVIE_PLAYING</code>, which
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/cd/cdread2.c#L11"><code>CdRead2</code></a>) and decodes into the draw buffer. When the movie ends or the player leaves, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1396"><code>StopMovie</code></a> clears the MDEC
+callback, releases the ring (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/cd/c_003.c#L12"><code>StUnSetRing</code></a>) and frees the buffers; it pauses the drive only in <code>MOVIE_PLAYING</code>, which
 the player has already reset to <code>MOVIE_DECODE_STILL</code>. On a later round of the same player the still is not loaded
 again.</p>
 <h2 id="idle-media">Idle media</h2>
-<p>After 500 frames left alone (<code>gIdleFrames</code>), <code>RunGridMenu</code> calls <code>PlayIdleMedia</code>, which mutes the CD audio and, at
-random, plays an idle movie (<code>PlayIdleMovie</code>) or an idle XA track (<code>PlayIdleAudio</code>, over the tile grid). Either
+<p>After 500 frames left alone (<code>gIdleFrames</code>), <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a> calls <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1413"><code>PlayIdleMedia</code></a>, which mutes the CD audio and, at
+random, plays an idle movie (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L883"><code>PlayIdleMovie</code></a>) or an idle XA track (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L993"><code>PlayIdleAudio</code></a>, over the tile grid). Either
 ends at the track&#39;s end or when circle is pressed.</p>
 <ul>
-<li><strong>The movie</strong> is one of the tracks 709 to 730 on disc 1, or 724 to 731 on disc 2 (scaled from <code>rand</code>); once <code>gP2NodesOpened</code> is 63, disc 2 has a one-in-three chance of 731 or 732 instead. It plays full screen, without the player&#39;s interface.</li>
+<li><strong>The movie</strong> is one of the tracks 709 to 730 on disc 1, or 724 to 731 on disc 2 (scaled from <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/c2/rand.c#L5"><code>rand</code></a>); once <code>gP2NodesOpened</code> is 63, disc 2 has a one-in-three chance of 731 or 732 instead. It plays full screen, without the player&#39;s interface.</li>
 <li><strong>The track</strong> is one of ten from <code>gIdleTrackBase</code> (169 on disc 1, 699 on disc 2), shown with its images from <code>gIdleTrackImageParts</code>.</li>
 </ul>
 <h2 id="the-end-roll">The end roll</h2>
-<p><code>PlayEndRoll</code> plays track 735 in 24-bit colour. It sets the display to 24 bits (<code>GsInitGraph2(320, 240, 4, 0, 1)</code>),
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1048"><code>PlayEndRoll</code></a> plays track 735 in 24-bit colour. It sets the display to 24 bits (<code>GsInitGraph2(320, 240, 4, 0, 1)</code>),
 widens the frame to 480 video-memory columns (<code>gMovieWidth</code>, 320 pixels of three bytes), slices of 24 columns
 (<code>gSliceWidth</code>, <code>gSliceBufferSize</code> 0x2D00), the MDEC&#39;s mode to 3 and the streaming library&#39;s mode to 1, under which
-<code>LoadDecodedSlice</code> also services the library&#39;s CD interrupt (<code>StCdInterrupt</code>). It reads a still image, part 554 of
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L601"><code>LoadDecodedSlice</code></a> also services the library&#39;s CD interrupt (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/cd/c_011.c#L46"><code>StCdInterrupt</code></a>). It reads a still image, part 554 of
 <code>SITEB.BIN</code> (napk; the end roll follows only disc 2 nodes), into <code>gEndRollStill</code>, plays the movie to its end, then
 frees everything and puts the 16-bit settings and display back.</p>
-<p>The end roll is cut into segments (<code>gEndRollSegments</code>, <code>EndRollSegment</code>: a still flag, a first and a last frame),
+<p>The end roll is cut into segments (<code>gEndRollSegments</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h#L73"><code>EndRollSegment</code></a>: a still flag, a first and a last frame),
 one for each node of kind <code>NODE_KIND_DC</code> (4) in node order. A segment whose node has never been opened (bit 26 of its flags) shows
 the still instead of the movie: its frames are not unpacked or decoded, and the still is drawn in their place
 (<code>gEndRollStillShown</code>). The segment counter stops at 54, so the last two of the 57 segments never begin.</p>
 <h2 id="the-cd-mix">The CD mix</h2>
-<p>The CD input&#39;s volume is set through <code>SpuSetCommonAttr</code> everywhere: <code>UnmuteCdAudio</code> sets the master volume and the
-CD volume to 0x3FFF, <code>MuteCdAudio</code> the CD volume to 0 and the master volume up to 0x4FFF. Idle media and the end
+<p>The CD input&#39;s volume is set through <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/spu/s_sca.c#L9"><code>SpuSetCommonAttr</code></a> everywhere: <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1545"><code>UnmuteCdAudio</code></a> sets the master volume and the
+CD volume to 0x3FFF, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1529"><code>MuteCdAudio</code></a> the CD volume to 0 and the master volume up to 0x4FFF. Idle media and the end
 roll set the same pairs themselves.</p>
 <h2 id="unused-and-never-set">Unused and never set</h2>
-<p><code>GetCdPeakLevel5</code> (the peak over 0 to 5) is called by nothing. <code>gMovieStartBlocked</code> and <code>gTrackImageScaleDisabled</code>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1587"><code>GetCdPeakLevel5</code></a> (the peak over 0 to 5) is called by nothing. <code>gMovieStartBlocked</code> and <code>gTrackImageScaleDisabled</code>
 are cleared and tested but never set, and several bytes and words of the unit are written and never read
 (<code>gTrackCancelled</code>, <code>gCompletedFrameIndex</code>, <code>gMovieBitstreamHead</code>, <code>gUnpackVSyncs</code>, and those named <code>gUnused...</code>).
 <code>media_cube_tmd.c</code> also holds <code>gUnusedBandTmd</code>, which nothing reads, and the tetrahedron drawn on each level&#39;s text

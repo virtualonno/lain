@@ -29,24 +29,24 @@
 </header>
 <article class="prose chapter-prose" style="--ch-prefix: &quot;7.&quot;;">
 <p>Everything the player opens on the site is a node: a movie, a sound file, Lain&#39;s voice, a gate, a P2 file, an
-upgrade. The game holds all 716 of them, for both Sites, in one table, <code>gNodes</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/nodes.c"><code>src/nodes.c</code></a>, record <code>Node</code> in
+upgrade. The game holds all 716 of them, for both Sites, in one table, <code>gNodes</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/nodes.c"><code>src/nodes.c</code></a>, record <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/nodes.h#L26"><code>Node</code></a> in
 <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/nodes.h"><code>include/nodes.h</code></a>). The table is also the whole of the player&#39;s progress through them: which nodes are shown and
 which opened live in each node&#39;s <code>flags</code>, and the save keeps those bits. Placing the nodes on the grid, deciding
 which are visible, and opening and unlocking them is <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c"><code>src/grid_nodes.c</code></a>; the menu that walks the grid and opens
 them is in <a href="systems--grid-menu.html">grid-menu.md</a>, the scene that draws them in <a href="systems--grid.html">grid.md</a>.</p>
 <h2 id="the-record">The record</h2>
-<p>A <code>Node</code> is 40 bytes:</p>
+<p>A <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/nodes.h#L26"><code>Node</code></a> is 40 bytes:</p>
 <div class="table-wrap">
 <table>
 <thead>
 <tr><th>Field</th><th>What it holds</th></tr>
 </thead>
 <tbody>
-<tr><td><code>name</code></td><td>The node&#39;s name, such as <code>Dc1001</code>; the caption shows its first six characters (<code>CopyCellNodeText</code>)</td></tr>
+<tr><td><code>name</code></td><td>The node&#39;s name, such as <code>Dc1001</code>; the caption shows its first six characters (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L168"><code>CopyCellNodeText</code></a>)</td></tr>
 <tr><td><code>titles[4]</code></td><td>Indexes into <code>gTitles</code> (51 strings, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/string_tables.c"><code>src/string_tables.c</code></a>), drawn on the caption&#39;s four title plates</td></tr>
 <tr><td><code>words[3]</code></td><td>Indexes into <code>gWords</code> (417 strings), -1 for none: shown before a media node opens, and its links</td></tr>
 <tr><td><code>imageParts[3]</code></td><td>Parts of the current Site&#39;s file (<code>gSiteAParts</code> or <code>gSiteBParts</code>) the media player shows as the track&#39;s images, -1 for none</td></tr>
-<tr><td><code>track</code></td><td>The track <code>RunMediaPlayer</code> plays; equal to the node&#39;s own index in every entry</td></tr>
+<tr><td><code>track</code></td><td>The track <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L78"><code>RunMediaPlayer</code></a> plays; equal to the node&#39;s own index in every entry</td></tr>
 <tr><td><code>gridPos</code></td><td>Where the node sits: bit 15 the Site (set for Site B), bits 3 to 14 its row counted from 1 (0 is off the grid), bits 0 to 2 its column</td></tr>
 <tr><td><code>flags</code></td><td>Bits 16 to 19 an upgrade count; 20 to 23 the kind; 24 shown; 25 shown at the start; 26 opened; 27 an end-roll node; 28 to 31 an end-roll threshold. Bits 0 to 15 are 0</td></tr>
 <tr><td><code>unlockedBy</code></td><td>The node whose opening shows this one, 0xFFFF for none</td></tr>
@@ -59,7 +59,7 @@ them is in <a href="systems--grid-menu.html">grid-menu.md</a>, the scene that dr
 <h2 id="kinds">Kinds</h2>
 <p>The kind (<code>enum NodeKind</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/nodes.h"><code>include/nodes.h</code></a>) decides what opening a node does and which cell model stands for it
 on the grid (<code>gNodeKindModelTypes</code>, an index into <code>gCellTmds</code> and <code>gCellTims</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c"><code>src/graphics.c</code></a>). Kinds below
-<code>NODE_KIND_UPGRADE</code> are media nodes (<code>IsCursorNodeMedia</code>).</p>
+<code>NODE_KIND_UPGRADE</code> are media nodes (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c#L211"><code>IsCursorNodeMedia</code></a>).</p>
 <div class="table-wrap">
 <table>
 <thead>
@@ -72,9 +72,9 @@ on the grid (<code>gNodeKindModelTypes</code>, an index into <code>gCellTmds</co
 <tr><td><code>NODE_KIND_DC</code> (4)</td><td>Dc</td><td>57</td><td>the media player</td><td><code>gMovieCellTmd</code></td></tr>
 <tr><td><code>NODE_KIND_DIA</code> (5)</td><td>Dia</td><td>48</td><td>the media player</td><td><code>gPsychiatryCellTmd</code></td></tr>
 <tr><td><code>NODE_KIND_TRANSFER</code> (6)</td><td>Eda, Ekm, Ere, TaK</td><td>202</td><td>the media player; the 181 TaK nodes&#39; tracks (518 to 698) go on to the voice screen</td><td><code>gTransferCellTmd</code></td></tr>
-<tr><td><code>NODE_KIND_UPGRADE</code> (7)</td><td>SSkn</td><td>7</td><td>the upgrade screen (<code>RunUpgradeScreen</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/upgrade.c"><code>src/upgrade.c</code></a>)</td><td><code>gSaiseikunCellTmd</code></td></tr>
-<tr><td><code>NODE_KIND_GATE</code> (8)</td><td>GaTE</td><td>4</td><td>the gate screen (<code>RunGateScreen</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a>)</td><td><code>gTransferCellTmd</code></td></tr>
-<tr><td><code>NODE_KIND_P2</code> (9)</td><td>P2-</td><td>6</td><td>the P2 screen (<code>RunP2Screen</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a>)</td><td><code>gTransferCellTmd</code></td></tr>
+<tr><td><code>NODE_KIND_UPGRADE</code> (7)</td><td>SSkn</td><td>7</td><td>the upgrade screen (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/upgrade.c#L56"><code>RunUpgradeScreen</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/upgrade.c"><code>src/upgrade.c</code></a>)</td><td><code>gSaiseikunCellTmd</code></td></tr>
+<tr><td><code>NODE_KIND_GATE</code> (8)</td><td>GaTE</td><td>4</td><td>the gate screen (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L49"><code>RunGateScreen</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a>)</td><td><code>gTransferCellTmd</code></td></tr>
+<tr><td><code>NODE_KIND_P2</code> (9)</td><td>P2-</td><td>6</td><td>the P2 screen (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c#L163"><code>RunP2Screen</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a>)</td><td><code>gTransferCellTmd</code></td></tr>
 </tbody>
 </table>
 </div>
@@ -83,28 +83,28 @@ likewise unused). An opened node uses the model eight entries further on, the <c
 picture. The media player and the voice screen are in <a href="systems--media-player.html">media-player.md</a>.</p>
 <h2 id="placing-nodes-on-the-grid">Placing nodes on the grid</h2>
 <p>A Site is a stack of levels, each three rows of eight cells: 22 levels on Site A, 13 on Site B
-(<code>GetGridLevelCount</code>, by <code>gCurrentDisc</code>, 0 for Site A). <code>gGridCells[23][24]</code> holds one <code>GridCell</code> per cell of the
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L2112"><code>GetGridLevelCount</code></a>, by <code>gCurrentDisc</code>, 0 for Site A). <code>gGridCells[23][24]</code> holds one <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/grid_nodes.h#L5"><code>GridCell</code></a> per cell of the
 current Site: the node in it (<code>nodeIndex</code>, -1 for none), the model type, the cell&#39;s model slot in the scene and its
 projected screen position. In <code>Node.gridPos</code>, bits 3 to 14 store a 1-based on-disc row <em>r</em> (0 is off the grid) and
-bits 0 to 2 store column <em>c</em>; <code>BuildNodeGrid</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c"><code>src/grid_nodes.c</code></a>) decrements <em>r</em> to a 0-based grid row
+bits 0 to 2 store column <em>c</em>; <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c#L72"><code>BuildNodeGrid</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c"><code>src/grid_nodes.c</code></a>) decrements <em>r</em> to a 0-based grid row
 <em>r</em>₀ = <em>r</em> - 1 (<code>row--</code>) and maps it to level <em>r</em>₀ / 3, cell <em>c</em> + 8 × (<em>r</em>₀ mod 3). For example, <code>Cou001</code>
 (<code>gNodes[57]</code>, <code>gridPos = 0x005e</code>) has column <code>0x005e &amp; 7 = 6</code> and 1-based on-disc row <code>0x005e &gt;&gt; 3 = 11</code>, which
 decrements to 0-based row <code>10</code> -&gt; level <code>10 / 3 = 3</code>, cell <code>6 + 8 × (10 mod 3) = 14</code> (<code>gGridCells[3][14]</code>). Row
 numbers grow upward: the cursor&#39;s up moves to the next row, and past the third row of a level to the level above.</p>
-<p><code>BuildNodeGrid</code> empties every level, then walks the table and places each node of the current Site whose row is not 0
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c#L72"><code>BuildNodeGrid</code></a> empties every level, then walks the table and places each node of the current Site whose row is not 0
 and that is visible, with the model type of its kind, plus 8 when it is opened. Site A has 453 nodes (rows up to 66),
 Site B 263 (rows up to 39); no two share a cell. The ten Env nodes have a <code>gridPos</code> of 0 and are never placed. The
-grid is rebuilt at boot and before each return to the start screen (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c"><code>src/main.c</code></a>), and by <code>RestoreGridCursor</code> after a
+grid is rebuilt at boot and before each return to the start screen (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c"><code>src/main.c</code></a>), and by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1039"><code>RestoreGridCursor</code></a> after a
 load from the start screen or the system menu, a Site change or the continue prompt.</p>
 <h2 id="visible-and-openable">Visible and openable</h2>
-<p><code>IsNodeVisible</code> lets a node onto the grid when all of these hold:</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c#L43"><code>IsNodeVisible</code></a> lets a node onto the grid when all of these hold:</p>
 <ul>
 <li>its shown bit (24) is set;</li>
 <li>it is not a Site B node while the player is on Site A;</li>
 <li>it is not an upgrade node (<code>NODE_KIND_UPGRADE</code>) whose upgrade count is below <code>gUpgradesApplied</code>;</li>
 <li>its end-roll threshold is 0, or, once the end roll has been seen (<code>gEndRollCount</code> above 0), at most <code>gEndRollCount</code> + 1.</li>
 </ul>
-<p>Being visible is not being openable. Pressing circle on a node asks <code>PickCursorClipSet</code>, which lets it open only
+<p>Being visible is not being openable. Pressing circle on a node asks <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c#L191"><code>PickCursorClipSet</code></a>, which lets it open only
 when the threshold is at most <code>gEndRollCount</code> and the upgrade count at most <code>gUpgradesApplied</code>. For an open node
 one of Lain&#39;s opening clip sets (<code>OPEN_CLIP_SPIN_AWAY</code> (0) or <code>OPEN_CLIP_COLLAPSE_SPLIT</code> (1) in
 <code>enum NodeOpenClipSet</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/lapks_player.h"><code>include/lapks_player.h</code></a>) plays and the node opens; for a locked one a refusal set
@@ -123,22 +123,22 @@ no shown node names one. <code>MarkNodeOpened(id, soundPlayed)</code>, called wh
 </ol>
 <p>Two unlocks cross Sites: <code>Cou016</code> on Site A shows <code>Dc1055</code> on Site B, and <code>Dc1001</code> shows <code>Dc1058</code>. Those nodes
 appear the next time Site B&#39;s grid is built.</p>
-<p><code>ResetNodeStates</code>, run when the game returns to the start screen, clears every opened bit and puts bit 25 back into
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c#L220"><code>ResetNodeStates</code></a>, run when the game returns to the start screen, clears every opened bit and puts bit 25 back into
 bit 24, which returns the table to its first state. The save keeps, for each node, bytes 34 to 37 of its record:
 bits 16 to 31 of <code>flags</code> and <code>unlockedBy</code> (<a href="systems--memory-card.html">memory-card.md</a>).</p>
 <h2 id="words-and-links">Words and links</h2>
 <p>A media node&#39;s three words are uploaded beside its name as it opens. In the media player the player can choose a
-word; <code>RunMediaPlayer</code> hands back its slot plus one, and the menu looks for another node sharing it
-(<code>FindNodeSharingWord</code>): the first visible node after this one in the table, wrapping round to the start, that has
+word; <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L78"><code>RunMediaPlayer</code></a> hands back its slot plus one, and the menu looks for another node sharing it
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c#L111"><code>FindNodeSharingWord</code></a>): the first visible node after this one in the table, wrapping round to the start, that has
 the same word in any slot and stands on the current grid. If there is one the view moves to it and the cursor lands
-on it; if not, sound 28 plays and a panel (<code>DrawNoSharedNodePanel</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a>) stays until circle
+on it; if not, sound 28 plays and a panel (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L1031"><code>DrawNoSharedNodePanel</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a>) stays until circle
 (<a href="systems--grid-menu.html">grid-menu.md</a>).</p>
 <h2 id="end-roll-nodes">End-roll nodes</h2>
 <p>Four nodes have bit 27: <code>Cou053</code>, <code>Dia048</code>, <code>Lda237</code> and <code>Tda092</code>, the last of their families. The menu passes the bit
-into <code>RunMediaPlayer</code>. Once the player starts such a node&#39;s track the player&#39;s Exit no longer leaves, and when the
-track is over the end roll plays (<code>PlayEndRoll</code>), then the voice screen with track 733, and the media player
+into <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L78"><code>RunMediaPlayer</code></a>. Once the player starts such a node&#39;s track the player&#39;s Exit no longer leaves, and when the
+track is over the end roll plays (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1048"><code>PlayEndRoll</code></a>), then the voice screen with track 733, and the media player
 returns <code>MEDIA_RESULT_END_ROLL</code>. The menu then adds one to <code>gEndRollCount</code> (up to 9999), marks the node opened and runs the continue prompt
-(<code>RunContinuePrompt</code>). The end roll has a segment for each of the 57 Dc nodes, a still in place of each one not
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/continue_prompt.c#L40"><code>RunContinuePrompt</code></a>). The end roll has a segment for each of the 57 Dc nodes, a still in place of each one not
 opened, but it goes no further than segment 54, so the last two are never reached.</p>
 <h2 id="progress-counters">Progress counters</h2>
 <p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a> keeps the counters the nodes move. The first four are in the save:</p>
@@ -159,7 +159,7 @@ opened, but it goes no further than segment 54, so the last two are never reache
 </tbody>
 </table>
 </div>
-<p>The last four are not saved: they start again at 0 whenever <code>RestoreGridCursor</code> rebuilds the grid, and only the
+<p>The last four are not saved: they start again at 0 whenever <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1039"><code>RestoreGridCursor</code></a> rebuilds the grid, and only the
 save file&#39;s title shows them, one chosen at random (<a href="systems--memory-card.html">memory-card.md</a>).</p>
 </article>
 <footer class="running-foot">

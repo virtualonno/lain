@@ -34,7 +34,7 @@ set-up, the two ordering tables and their packet areas, the frame&#39;s beginnin
 helpers, image upload, and the view, light and palette helpers; <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a> draws text by writing glyphs into video
 memory. When a frame is begun and shown is in <a href="systems--frame.html">frame.md</a>; what the grid draws is in <a href="systems--grid.html">grid.md</a>.</p>
 <h2 id="the-display">The display</h2>
-<p><code>InitGraphics</code> (called once from <code>main</code>) resets the GPU and the GTE and sets up a 320 by 240 screen,
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L33"><code>InitGraphics</code></a> (called once from <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a>) resets the GPU and the GTE and sets up a 320 by 240 screen,
 non-interlaced, dithered and 16-bit (<code>GsInitGraph(320, 240, 4, 1, 0)</code>), with the two display buffers one above
 the other at video-memory rows 0 and 240 (<code>GsDefDispBuff2(0, 0, 0, 240)</code>). The geometry offset is the screen&#39;s
 centre, (160, 120). It finishes by clearing the 320 by 512 strip at the left of video memory to black, both
@@ -52,64 +52,64 @@ buffers and the 32 rows below them.</p>
 </tbody>
 </table>
 </div>
-<p>3D models are sorted into <code>gOt</code> (<code>SortModel</code>: <code>GsSortObject4</code> with a shift of 0, the scratchpad as its work area).
-Sprites and text are sorted into <code>gSubOt</code>, the clip frames and a few other sprites into <code>gOt</code>. <code>EndFrame</code> links the
-whole 2D table into the 3D one with <code>GsSortOt</code>; <code>GsClearOt</code> gave the 2D table point 0, so it goes in at the 3D
+<p>3D models are sorted into <code>gOt</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L293"><code>SortModel</code></a>: <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/libgs/OBJT2.c#L85"><code>GsSortObject4</code></a> with a shift of 0, the scratchpad as its work area).
+Sprites and text are sorted into <code>gSubOt</code>, the clip frames and a few other sprites into <code>gOt</code>. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L310"><code>EndFrame</code></a> links the
+whole 2D table into the 3D one with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/libgs/gs_114.c#L6"><code>GsSortOt</code></a>; <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/libgs/gs_113.c#L6"><code>GsClearOt</code></a> gave the 2D table point 0, so it goes in at the 3D
 table&#39;s entry 0, which is drawn last: the 2D layer lies over the scene. Screens without a 3D scene draw <code>gSubOt</code>
-alone. <code>GsSortClear</code> starts every table drawn with a clear to black, white on the disc-change screen.</p>
+alone. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/libgs/GS_001.c#L116"><code>GsSortClear</code></a> starts every table drawn with a clear to black, white on the disc-change screen.</p>
 <h2 id="models">Models</h2>
-<p>A <code>Model</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/graphics.h"><code>include/graphics.h</code></a>) is one LIBGS object (<code>GsDOBJ2</code>) with its coordinate system (<code>GsCOORDINATE2</code>),
+<p>A <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/graphics.h#L10"><code>Model</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/graphics.h"><code>include/graphics.h</code></a>) is one LIBGS object (<code>GsDOBJ2</code>) with its coordinate system (<code>GsCOORDINATE2</code>),
 a rotation (<code>rot</code>), and the TMD&#39;s object count and first object. The program keeps three pools of them,
 <code>gModels[51]</code>, <code>gCellModels[103]</code> and <code>gLevelModels[21]</code>, used by the grid and its scenes. A model is set up with:</p>
 <ul>
-<li><code>SetModelTmd(tmd, model)</code>, which maps the TMD where it lies (<code>GsMapModelingData</code>) and records its objects.</li>
-<li><code>LinkModelObjects(model, parent)</code> links each object (<code>GsLinkObject4</code>) to the model&#39;s coordinate system, counts them in <code>gLinkedObjectCount</code>, and makes the system a child of <code>parent</code> when one is given.</li>
-<li><code>InitModelCoordinate</code>, which sets the coordinate system to world and the rotation to zero.</li>
+<li><code>SetModelTmd(tmd, model)</code>, which maps the TMD where it lies (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/libgs/gs_105.c#L9"><code>GsMapModelingData</code></a>) and records its objects.</li>
+<li><code>LinkModelObjects(model, parent)</code> links each object (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/libgs/objt.c#L16"><code>GsLinkObject4</code></a>) to the model&#39;s coordinate system, counts them in <code>gLinkedObjectCount</code>, and makes the system a child of <code>parent</code> when one is given.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L387"><code>InitModelCoordinate</code></a>, which sets the coordinate system to world and the rotation to zero.</li>
 </ul>
 <p>Each frame a caller sets the model&#39;s position in <code>coord.coord.t</code> and its angles in <code>rot</code>, builds the matrix
-with <code>UpdateModelMatrix</code> (<code>RotMatrix</code> from the identity), and sorts it with <code>SortModel</code>, which loads each
-object&#39;s local light and screen matrices before sorting it. <code>UpdateCoordinatePairMatrices</code> and
-<code>InitChildCoordinatePair</code> do the same for two coordinate systems sharing one rotation.</p>
-<p><code>SetTmdVertex</code>, <code>GetTmdVertex</code> and <code>SetTmdNormal</code> read and write a TMD object&#39;s vertex and normal arrays in
+with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L396"><code>UpdateModelMatrix</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/gte/fgo_01.s#L18"><code>RotMatrix</code></a> from the identity), and sorts it with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L293"><code>SortModel</code></a>, which loads each
+object&#39;s local light and screen matrices before sorting it. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L421"><code>UpdateCoordinatePairMatrices</code></a> and
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L516"><code>InitChildCoordinatePair</code></a> do the same for two coordinate systems sharing one rotation.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L585"><code>SetTmdVertex</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L590"><code>GetTmdVertex</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L595"><code>SetTmdNormal</code></a> read and write a TMD object&#39;s vertex and normal arrays in
 place, which is how the grid bends and morphs its models. A morph moves a set of points toward a target over a
-number of steps: <code>InitPointDeltas</code> divides each point&#39;s distance to its target by the step count into
-<code>gPointDeltas</code> (up to 256 points), and each call of <code>ApplyPointDeltas</code> adds them once and returns the steps
+number of steps: <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L633"><code>InitPointDeltas</code></a> divides each point&#39;s distance to its target by the step count into
+<code>gPointDeltas</code> (up to 256 points), and each call of <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L650"><code>ApplyPointDeltas</code></a> adds them once and returns the steps
 left. The division is an integer one, so a morph can stop short of its target by its remainder. <code>gPointDeltaMode</code>
 (<code>enum PointDeltaMode</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/graphics.h"><code>include/graphics.h</code></a>) records which morph is active: <code>POINT_DELTA_NONE</code> (0), the ring
 shapes <code>POINT_DELTA_RING_FLAT</code> (1), <code>POINT_DELTA_RING_BENT_DOWN</code> (2), <code>POINT_DELTA_RING_BENT_UP</code> (3) and
 <code>POINT_DELTA_RING_DIP</code> (4), <code>POINT_DELTA_CELL_FLIGHT</code> (5) for a flying cell, and <code>POINT_DELTA_SPHERE_COLLAPSE</code>
 (6) for the end roll&#39;s spheres.</p>
-<p><code>ProjectModelToScreen</code> and <code>ProjectCoordinatePairToScreen</code> find where a coordinate system&#39;s origin falls on the
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L526"><code>ProjectModelToScreen</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L561"><code>ProjectCoordinatePairToScreen</code></a> find where a coordinate system&#39;s origin falls on the
 screen: the local-to-screen translation scaled by the projection distance over its depth, plus the screen
 centre. A depth of 0 is taken as 40.</p>
-<p><code>EvalBezier</code> and <code>WeightBezierPoints</code> evaluate Bezier curves in <code>double</code>, which the console computes in
-software: <code>WeightBezierPoints</code> multiplies each control point by its binomial coefficient and <code>EvalBezier</code> sums the
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L251"><code>EvalBezier</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L605"><code>WeightBezierPoints</code></a> evaluate Bezier curves in <code>double</code>, which the console computes in
+software: <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L605"><code>WeightBezierPoints</code></a> multiplies each control point by its binomial coefficient and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L251"><code>EvalBezier</code></a> sums the
 weighted points against powers of t and 1 - t. Up to 12 control points. The grid&#39;s flights and the special
 scenes use them.</p>
 <h2 id="images">Images</h2>
-<p>Images are TIMs. <code>UploadTim</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c"><code>src/graphics.c</code></a>) loads a TIM&#39;s pixels, and its palette when it has one, to the places
+<p>Images are TIMs. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L441"><code>UploadTim</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c"><code>src/graphics.c</code></a>) loads a TIM&#39;s pixels, and its palette when it has one, to the places
 the TIM itself records; it is how the grid, its effects and the special scenes load the TIMs linked into the
 executable. The loading screens, the text and the menus, which read their images from the disc, use LIBGPU&#39;s
-<code>OpenTIM</code> and <code>ReadTIM</code> instead and place the pixels and palette at positions of their own, after <code>UnpackNapk</code> when
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/gpu/tmd.c#L37"><code>OpenTIM</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/gpu/tmd.c#L43"><code>ReadTIM</code></a> instead and place the pixels and palette at positions of their own, after <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/napk.c#L11"><code>UnpackNapk</code></a> when
 the part is packed (<a href="systems--files.html">files.md</a>).</p>
 <p><code>StepClutFade(image, target)</code> moves every entry of <code>image</code>&#39;s palette one level of 32 toward <code>target</code>&#39;s in each
 colour channel, keeping each entry&#39;s top bit from the target, and reloads the palette; <code>gClutFading</code> stays
 nonzero until the two are equal. The grid uses it to fade the cursor&#39;s highlight into a cell&#39;s icon palette.
-<code>StepClutToBlack</code> does the same toward black.</p>
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L188"><code>StepClutToBlack</code></a> does the same toward black.</p>
 <h2 id="the-view-lights-and-fog">The view, lights and fog</h2>
-<p><code>SetViewMode</code> chooses one of three fixed views into <code>gView</code> using <code>enum ViewMode</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/graphics.h"><code>include/graphics.h</code></a>):
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L331"><code>SetViewMode</code></a> chooses one of three fixed views into <code>gView</code> using <code>enum ViewMode</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/graphics.h"><code>include/graphics.h</code></a>):
 <code>VIEW_FRONT_RETURN</code> (3) the front view (<code>gFrontView</code>), <code>VIEW_TOP</code> (2) the top view (<code>gTopView</code>), <code>VIEW_DESCENT</code>
 (4) the high top view (<code>gHighTopView</code>); any other mode falls back to <code>VIEW_FRONT_RETURN</code>, and <code>VIEW_FRONT</code> (1) is
 set by the grid scene once a path settles on the front view. It also sets the
-projection distance to 350; <code>InitView</code> sets <code>VIEW_FRONT_RETURN</code> and the clip planes (near 100, far 1,000).
-<code>SetViewLights</code> loads three flat lights into <code>gFlatLights</code>: the top view&#39;s set (<code>gTopViewLights</code>) in <code>VIEW_TOP</code>
+projection distance to 350; <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L322"><code>InitView</code></a> sets <code>VIEW_FRONT_RETURN</code> and the clip planes (near 100, far 1,000).
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L67"><code>SetViewLights</code></a> loads three flat lights into <code>gFlatLights</code>: the top view&#39;s set (<code>gTopViewLights</code>) in <code>VIEW_TOP</code>
 and <code>VIEW_DESCENT</code>, the front view&#39;s (<code>gFrontViewLights</code>) otherwise. The ambient colour is <code>GsSetAmbient(128, 128, 128)</code>.</p>
-<p><code>StepLightFade</code>, which the grid scene calls every frame, moves one light two steps a frame toward a target colour,
-but only after <code>StartLightFade</code> has started a fade, and nothing calls <code>StartLightFade</code>. Nothing calls <code>EnableFog</code>
-either, so the light mode stays 0 and <code>DisableFog</code> (called by the gate screen, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a>) has nothing to turn
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L87"><code>StepLightFade</code></a>, which the grid scene calls every frame, moves one light two steps a frame toward a target colour,
+but only after <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L357"><code>StartLightFade</code></a> has started a fade, and nothing calls <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L357"><code>StartLightFade</code></a>. Nothing calls <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L376"><code>EnableFog</code></a>
+either, so the light mode stays 0 and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L369"><code>DisableFog</code></a> (called by the gate screen, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a>) has nothing to turn
 off.</p>
 <h2 id="text">Text</h2>
-<p>The font is a 4-bit TIM, <code>BIN.BIN</code> part 1, read by <code>InitText</code> into <code>sFontTim</code>. Only its palette goes to video
+<p>The font is a 4-bit TIM, <code>BIN.BIN</code> part 1, read by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L303"><code>InitText</code></a> into <code>sFontTim</code>. Only its palette goes to video
 memory (row 481); the pixels stay in main memory, <code>gFontPixels</code>, 128 bytes a row, and are copied glyph by glyph
 by the processor. A text is built in <code>sTextImage</code>, a 256 by 24 4-bit image, and uploaded to video memory as a
 64 by 24, 16 or 8 block; sprites then show that block.</p>
@@ -121,14 +121,14 @@ by the processor. A text is built in <code>sTextImage</code>, a 256 by 24 4-bit 
 <tr><th>Face</th><th>Atlas rows</th><th>Size field</th><th>Advance</th></tr>
 </thead>
 <tbody>
-<tr><td>Large (<code>CopyLargeGlyph</code>)</td><td>bands 0, 1 16 high from row 0; 2 up 24 high from row 32</td><td>width</td><td>its width; a 16-pixel cell if fixed</td></tr>
+<tr><td>Large (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L59"><code>CopyLargeGlyph</code></a>)</td><td>bands 0, 1 16 high from row 0; 2 up 24 high from row 32</td><td>width</td><td>its width; a 16-pixel cell if fixed</td></tr>
 <tr><td>Small</td><td>bands 8 rows apart from row 80</td><td>height</td><td>8</td></tr>
 </tbody>
 </table>
 </div>
 <p><code>UploadTextToVram(text, x, y, mode, fixedWidth)</code> (<code>enum TextUploadMode</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/text.h"><code>include/text.h</code></a>) clears <code>sTextImage</code>, copies the string in the large face (<code>TEXT_UPLOAD_LARGE</code> (0)) or the small one (<code>TEXT_UPLOAD_SMALL</code> (1)), rounds each position up to an even pixel (a byte holds two), uploads the block at (x, y) and returns the width in pixels. <code>TEXT_UPLOAD_CLEAR</code> (2) uploads an empty 8-row block, which clears one. Characters from 128 up have no glyph.</p>
-<p>The caption that follows the grid&#39;s cursor is <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a>&#39;s other half. <code>SetCellCaption</code> writes the node&#39;s name (up to six characters) into its own block at (256, 480), one 16-pixel cell a glyph, and gives each glyph a sprite (<code>PrepareCaptionSprites</code>): the first glyph takes the palette at (16, 481) and the others (32, 481), unless a caption style is set (<code>SetCaptionStyle</code>, <code>enum CaptionStyle</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/text.h"><code>include/text.h</code></a>: <code>CAPTION_STYLE_CELL</code> (0), <code>CAPTION_STYLE_PLAIN</code> (1), <code>CAPTION_STYLE_RESTORE_CELL</code> (2)), when all take the first. The node&#39;s four titles go in the small face to (384, 480), (384, 496), (448, 480) and (448, 496). <code>UpdateCaption</code> draws the caption each frame in one of three states, <code>gCaptionState</code> (<code>enum CaptionState</code>): <code>CAPTION_IDLE</code> (0, standing: <code>DrawCaption</code> draws the name, its two bars, and the title plates), <code>CAPTION_LEAVING</code> (1) and <code>CAPTION_ARRIVING</code> (2, each glyph on its own delay), while <code>gCaptionTextOnly</code> (<code>enum CaptionDisplay</code>: <code>CAPTION_DISPLAY_FULL</code> (0), <code>CAPTION_DISPLAY_TEXT_ONLY</code> (1), <code>CAPTION_DISPLAY_MOVE</code> (2)) controls whether the bars and title plates are drawn, and <code>SetTemporaryCaption</code> swaps another text in and back.
-<code>DrawNoSharedNodePanel</code> draws the panel the grid shows when no other node shares the word chosen in the
+<p>The caption that follows the grid&#39;s cursor is <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a>&#39;s other half. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L268"><code>SetCellCaption</code></a> writes the node&#39;s name (up to six characters) into its own block at (256, 480), one 16-pixel cell a glyph, and gives each glyph a sprite (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L108"><code>PrepareCaptionSprites</code></a>): the first glyph takes the palette at (16, 481) and the others (32, 481), unless a caption style is set (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L1157"><code>SetCaptionStyle</code></a>, <code>enum CaptionStyle</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/text.h"><code>include/text.h</code></a>: <code>CAPTION_STYLE_CELL</code> (0), <code>CAPTION_STYLE_PLAIN</code> (1), <code>CAPTION_STYLE_RESTORE_CELL</code> (2)), when all take the first. The node&#39;s four titles go in the small face to (384, 480), (384, 496), (448, 480) and (448, 496). <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L1130"><code>UpdateCaption</code></a> draws the caption each frame in one of three states, <code>gCaptionState</code> (<code>enum CaptionState</code>): <code>CAPTION_IDLE</code> (0, standing: <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L430"><code>DrawCaption</code></a> draws the name, its two bars, and the title plates), <code>CAPTION_LEAVING</code> (1) and <code>CAPTION_ARRIVING</code> (2, each glyph on its own delay), while <code>gCaptionTextOnly</code> (<code>enum CaptionDisplay</code>: <code>CAPTION_DISPLAY_FULL</code> (0), <code>CAPTION_DISPLAY_TEXT_ONLY</code> (1), <code>CAPTION_DISPLAY_MOVE</code> (2)) controls whether the bars and title plates are drawn, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L1111"><code>SetTemporaryCaption</code></a> swaps another text in and back.
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L1031"><code>DrawNoSharedNodePanel</code></a> draws the panel the grid shows when no other node shares the word chosen in the
 media player.</p>
 <p>The text of a node comes from <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/string_tables.c"><code>src/string_tables.c</code></a>: a node&#39;s <code>titles[4]</code> index <code>gTitles</code> (51 strings), its
 <code>words[3]</code> index <code>gWords</code> (417). The words are shown when a media node is opened, in the small face from
@@ -141,25 +141,25 @@ media player.</p>
 <tr><th>Where</th><th>What</th><th>Placed by</th></tr>
 </thead>
 <tbody>
-<tr><td>(0, 0) and (0, 240), 320 by 240</td><td>The two display buffers</td><td><code>InitGraphics</code></td></tr>
-<tr><td>(256, 480), 64 by 24</td><td>The caption&#39;s name</td><td><code>PrepareCaptionSprites</code></td></tr>
-<tr><td>(320, 480), 64 by 32</td><td><code>BIN.BIN</code> part 0, the caption&#39;s bars and title plates</td><td><code>InitText</code></td></tr>
-<tr><td>(384, 480) to (511, 511)</td><td>The caption&#39;s four titles</td><td><code>SetCellCaption</code></td></tr>
-<tr><td>(0, 481) to (0, 484)</td><td>Palettes: the font, part 0, the menu tiles, part 9</td><td><code>InitText</code>, <code>LoadMenuTileImage</code></td></tr>
+<tr><td>(0, 0) and (0, 240), 320 by 240</td><td>The two display buffers</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L33"><code>InitGraphics</code></a></td></tr>
+<tr><td>(256, 480), 64 by 24</td><td>The caption&#39;s name</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L108"><code>PrepareCaptionSprites</code></a></td></tr>
+<tr><td>(320, 480), 64 by 32</td><td><code>BIN.BIN</code> part 0, the caption&#39;s bars and title plates</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L303"><code>InitText</code></a></td></tr>
+<tr><td>(384, 480) to (511, 511)</td><td>The caption&#39;s four titles</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L268"><code>SetCellCaption</code></a></td></tr>
+<tr><td>(0, 481) to (0, 484)</td><td>Palettes: the font, part 0, the menu tiles, part 9</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L303"><code>InitText</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1580"><code>LoadMenuTileImage</code></a></td></tr>
 <tr><td>(512, 256)</td><td>&quot;press ANY button&quot;</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a></td></tr>
-<tr><td>(640, 256), palette (640, 376)</td><td>The loading animation</td><td><code>LoadLoadingImage</code>, <code>LoadAltLoadingImage</code></td></tr>
-<tr><td>(640, 456), 62 by 48</td><td>The system menu&#39;s tiles, <code>BIN.BIN</code> part 2</td><td><code>LoadMenuTileImage</code></td></tr>
+<tr><td>(640, 256), palette (640, 376)</td><td>The loading animation</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c#L588"><code>LoadLoadingImage</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c#L614"><code>LoadAltLoadingImage</code></a></td></tr>
+<tr><td>(640, 456), 62 by 48</td><td>The system menu&#39;s tiles, <code>BIN.BIN</code> part 2</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1580"><code>LoadMenuTileImage</code></a></td></tr>
 <tr><td>(704, 296) to (791, 511)</td><td>The system menu&#39;s labels and prompts</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c"><code>src/system_menu.c</code></a></td></tr>
-<tr><td>(960, 256)</td><td>The debug font</td><td><code>FntLoad</code> in <code>main</code></td></tr>
-<tr><td>(960, 416), 62 by 96</td><td><code>BIN.BIN</code> part 9, with the no-shared-node panel</td><td><code>InitText</code></td></tr>
+<tr><td>(960, 256)</td><td>The debug font</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/gpu/font.c#L210"><code>FntLoad</code></a> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a></td></tr>
+<tr><td>(960, 416), 62 by 96</td><td><code>BIN.BIN</code> part 9, with the no-shared-node panel</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L303"><code>InitText</code></a></td></tr>
 </tbody>
 </table>
 </div>
-<p>The TIMs that <code>UploadTim</code> loads carry their own positions; the media player and the clips place theirs in their
+<p>The TIMs that <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L441"><code>UploadTim</code></a> loads carry their own positions; the media player and the clips place theirs in their
 own code (<a href="systems--media-player.html">media-player.md</a>).</p>
 <h2 id="the-video-memory-dump">The video-memory dump</h2>
 <p><code>DumpVramTim(name, pixelMode, x, y, width, height, clutX, clutY)</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/vram_dump.c"><code>src/vram_dump.c</code></a>) writes a rectangle of
-video memory to a file on the development host as a TIM, through LIBSN&#39;s <code>PCcreat</code>, <code>PCwrite</code> and <code>PCclose</code>, in
+video memory to a file on the development host as a TIM, through LIBSN&#39;s <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/libsn/creat.s#L8"><code>PCcreat</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/libsn/write.c#L9"><code>PCwrite</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/libsn/close.s#L8"><code>PCclose</code></a>, in
 blocks of 4,096 bytes. <code>pixelMode</code> (<code>enum TimPixelMode</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/vram_dump.h"><code>include/vram_dump.h</code></a>: <code>TIM_PIXEL_4BIT</code> (0),
 <code>TIM_PIXEL_8BIT</code> (1) and <code>TIM_PIXEL_16BIT</code> (2)) selects 4-, 8- and 16-bit pixels; the first two also store a 256-entry
 palette from (<code>clutX</code>, <code>clutY</code>). <code>width</code> counts pixels and is rounded up to fill whole 16-bit units. The file it
@@ -172,13 +172,13 @@ Nothing calls it; on a retail console there is no host to write to.</p>
 <tr><th>What</th><th>Where</th></tr>
 </thead>
 <tbody>
-<tr><td>The display, the tables, a frame&#39;s start and end</td><td><code>InitGraphics</code>, <code>BeginFrame</code>, <code>EndFrame</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c"><code>src/graphics.c</code></a>)</td></tr>
-<tr><td>A model</td><td><code>Model</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/graphics.h"><code>include/graphics.h</code></a>); <code>SetModelTmd</code>, <code>LinkModelObjects</code>, <code>UpdateModelMatrix</code>, <code>SortModel</code></td></tr>
-<tr><td>Morphs and curves</td><td><code>InitPointDeltas</code>, <code>ApplyPointDeltas</code>, <code>EvalBezier</code>, <code>WeightBezierPoints</code></td></tr>
-<tr><td>Palette fades</td><td><code>StepClutFade</code>, <code>StepClutToBlack</code></td></tr>
-<tr><td>Text and the caption</td><td><code>UploadTextToVram</code>, <code>SetCellCaption</code>, <code>UpdateCaption</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a>)</td></tr>
+<tr><td>The display, the tables, a frame&#39;s start and end</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L33"><code>InitGraphics</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L284"><code>BeginFrame</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L310"><code>EndFrame</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c"><code>src/graphics.c</code></a>)</td></tr>
+<tr><td>A model</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/graphics.h#L10"><code>Model</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/graphics.h"><code>include/graphics.h</code></a>); <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L470"><code>SetModelTmd</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L482"><code>LinkModelObjects</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L396"><code>UpdateModelMatrix</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L293"><code>SortModel</code></a></td></tr>
+<tr><td>Morphs and curves</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L633"><code>InitPointDeltas</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L650"><code>ApplyPointDeltas</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L251"><code>EvalBezier</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L605"><code>WeightBezierPoints</code></a></td></tr>
+<tr><td>Palette fades</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L122"><code>StepClutFade</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L188"><code>StepClutToBlack</code></a></td></tr>
+<tr><td>Text and the caption</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L151"><code>UploadTextToVram</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L268"><code>SetCellCaption</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L1130"><code>UpdateCaption</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a>)</td></tr>
 <tr><td>Node titles and words</td><td><code>gTitles</code>, <code>gWords</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/string_tables.c"><code>src/string_tables.c</code></a>)</td></tr>
-<tr><td>The dump</td><td><code>DumpVramTim</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/vram_dump.c"><code>src/vram_dump.c</code></a>)</td></tr>
+<tr><td>The dump</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/vram_dump.c#L21"><code>DumpVramTim</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/vram_dump.c"><code>src/vram_dump.c</code></a>)</td></tr>
 </tbody>
 </table>
 </div>

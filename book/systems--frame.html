@@ -28,31 +28,31 @@
 <h1 id="the-frame">The frame</h1>
 </header>
 <article class="prose chapter-prose" style="--ch-prefix: &quot;10.&quot;;">
-<p>Serial Experiments Lain has no single frame loop. <code>main</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c"><code>src/main.c</code></a>) brings the machine up once and then
+<p>Serial Experiments Lain has no single frame loop. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c"><code>src/main.c</code></a>) brings the machine up once and then
 alternates between two long-running screens, the start screen and the grid menu; each screen, and every
 smaller screen they open, runs its own loop and draws and shows its own frames with the helpers in
 <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c"><code>src/graphics.c</code></a>. The display buffers and ordering tables themselves are in <a href="systems--graphics.html">graphics.md</a>,
 reading from the disc in <a href="systems--files.html">files.md</a>, the start screen in <a href="systems--start-screen.html">start-screen.md</a> and
 the grid menu in <a href="systems--grid-menu.html">grid-menu.md</a>.</p>
 <h2 id="boot">Boot</h2>
-<p><code>main</code> calls <code>SetMem(2)</code> (2 MB of main memory) and <code>ResetCallback</code>, then initialises in this order:</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a> calls <code>SetMem(2)</code> (2 MB of main memory) and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/etc/intr.c#L66"><code>ResetCallback</code></a>, then initialises in this order:</p>
 <ol>
-<li><code>OpenHostLog</code> with <code>d:\usr\tmp\psx.log</code>: the host log, empty in this build (below).</li>
-<li><code>InitGraphics</code>: the GPU, the GTE, the two display buffers and the ordering tables (<a href="systems--graphics.html">graphics.md</a>).</li>
-<li>The debug font: <code>FntLoad(960, 256)</code>, and a print stream of 256 by 200 at (16, 16) opened with <code>FntOpen</code> and made the dump font with <code>SetDumpFnt</code>.</li>
-<li><code>InitCdRequests</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c"><code>src/cd.c</code></a>), the CD request machine (<a href="systems--files.html">files.md</a>).</li>
-<li><code>InitClipPlaybackSlots</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c"><code>src/lapks_player.c</code></a>): the clip decoder, the game&#39;s heap, the loading image, and the first two clips read from <code>LAPKS.BIN</code>.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/host_log.c#L9"><code>OpenHostLog</code></a> with <code>d:\usr\tmp\psx.log</code>: the host log, empty in this build (below).</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L33"><code>InitGraphics</code></a>: the GPU, the GTE, the two display buffers and the ordering tables (<a href="systems--graphics.html">graphics.md</a>).</li>
+<li>The debug font: <code>FntLoad(960, 256)</code>, and a print stream of 256 by 200 at (16, 16) opened with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/gpu/font.c#L220"><code>FntOpen</code></a> and made the dump font with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/gpu/font.c#L202"><code>SetDumpFnt</code></a>.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L250"><code>InitCdRequests</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c"><code>src/cd.c</code></a>), the CD request machine (<a href="systems--files.html">files.md</a>).</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c#L66"><code>InitClipPlaybackSlots</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c"><code>src/lapks_player.c</code></a>): the clip decoder, the game&#39;s heap, the loading image, and the first two clips read from <code>LAPKS.BIN</code>.</li>
 <li><code>InitSound(0)</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c"><code>src/sound.c</code></a>): LIBSND, the sound bank and the two music sequences from <code>SND.BIN</code> (<a href="systems--sound.html">sound.md</a>).</li>
-<li><code>InitMemCard</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a>, <a href="systems--memory-card.html">memory-card.md</a>) and <code>InitPads</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/pad.c"><code>src/pad.c</code></a>).</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L243"><code>InitMemCard</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a>, <a href="systems--memory-card.html">memory-card.md</a>) and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/pad.c#L134"><code>InitPads</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/pad.c"><code>src/pad.c</code></a>).</li>
 <li><code>InitText(68, 49)</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a>): the font images from <code>BIN.BIN</code>, and the caption&#39;s position.</li>
-<li><code>LoadMenuTileImage</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c"><code>src/system_menu.c</code></a>), then the grid: <code>InitGridScene</code>, <code>InitGridState</code>, <code>BuildNodeGrid</code>, and <code>LoadGridEntryClip</code>, which starts reading the clip that plays as the grid opens.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1580"><code>LoadMenuTileImage</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c"><code>src/system_menu.c</code></a>), then the grid: <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L48"><code>InitGridScene</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L2122"><code>InitGridState</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c#L72"><code>BuildNodeGrid</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c#L403"><code>LoadGridEntryClip</code></a>, which starts reading the clip that plays as the grid opens.</li>
 <li><code>VSyncCallback(HandleVSync)</code>.</li>
 </ol>
 <p>Once the loading image is in, every load in this sequence waits for its read by calling <code>DrawLoadingFrame(0)</code>
 (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a>) in a loop, so the loading animation runs while the program boots; the vertical-blank handler
 is installed only at the end.</p>
-<p><code>InitProgram</code> and <code>InitGraphicsAndFont</code> repeat this sequence, the whole of it and its steps 2 and 3;
-<code>ResetForStartScreen</code> repeats the reset <code>main</code> makes before it goes back to the start screen. Nothing calls the
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L111"><code>InitProgram</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L97"><code>InitGraphicsAndFont</code></a> repeat this sequence, the whole of it and its steps 2 and 3;
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L132"><code>ResetForStartScreen</code></a> repeats the reset <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a> makes before it goes back to the start screen. Nothing calls the
 three.</p>
 <h2 id="the-outer-loop">The outer loop</h2>
 <pre class="listing"><code>for (;;) {
@@ -70,22 +70,22 @@ three.</p>
     LoadLoadingImage, InitGridState, ResetNodeStates, BuildNodeGrid, InitSound(1), LoadGridEntryClip
 }
 </code></pre>
-<p>Before going back to the grid each case calls <code>RestoreGridCursor</code>, frees the idle clips (<code>FreeIdleClips</code>) and
-starts the entry clip&#39;s read again (<code>LoadGridEntryClip</code>). Continuing after the end roll also mutes the music
-(<code>SsSetMVol(0, 0)</code>), runs the start screen&#39;s image loading again (<code>LoadLoadingImage</code>, then
-<code>StepTimLoadSequence(1)</code> until it finishes), restores the volume and reloads the text images (<code>InitText</code>).
-<code>siteChange</code> is 1 only on the pass after a Site change; <code>EnsureSiteDisc</code> passes it to the disc-change
+<p>Before going back to the grid each case calls <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1039"><code>RestoreGridCursor</code></a>, frees the idle clips (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c#L684"><code>FreeIdleClips</code></a>) and
+starts the entry clip&#39;s read again (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c#L403"><code>LoadGridEntryClip</code></a>). Continuing after the end roll also mutes the music
+(<code>SsSetMVol(0, 0)</code>), runs the start screen&#39;s image loading again (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c#L588"><code>LoadLoadingImage</code></a>, then
+<code>StepTimLoadSequence(1)</code> until it finishes), restores the volume and reloads the text images (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L303"><code>InitText</code></a>).
+<code>siteChange</code> is 1 only on the pass after a Site change; <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_change.c#L144"><code>EnsureSiteDisc</code></a> passes it to the disc-change
 screen it draws. Both a Site change and continuing after the end roll switch <code>gCurrentDisc</code> before
-<code>RunGridMenu</code> returns, so the next <code>EnsureSiteDisc</code> asks for the other disc. Before and
-after each start screen <code>main</code> writes the heap&#39;s free space to the host log (<code>GetLeftMemory</code>), which this
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a> returns, so the next <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_change.c#L144"><code>EnsureSiteDisc</code></a> asks for the other disc. Before and
+after each start screen <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a> writes the heap&#39;s free space to the host log (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c#L182"><code>GetLeftMemory</code></a>), which this
 build discards.</p>
-<p><code>InitSound(1)</code> does nothing: every step of <code>InitSound</code> sits under <code>reset == 0</code>.</p>
+<p><code>InitSound(1)</code> does nothing: every step of <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c#L21"><code>InitSound</code></a> sits under <code>reset == 0</code>.</p>
 <h2 id="one-frame">One frame</h2>
-<p>A screen&#39;s frame begins with <code>BeginFrame</code> and ends with a swap. <code>BeginFrame</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c"><code>src/graphics.c</code></a>) sets the view
-(<code>GsSetRefView2(&amp;gView)</code>), records the buffer being built in <code>gActiveBuffer</code> (<code>GsGetActiveBuff</code>), points
+<p>A screen&#39;s frame begins with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L284"><code>BeginFrame</code></a> and ends with a swap. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L284"><code>BeginFrame</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c"><code>src/graphics.c</code></a>) sets the view
+(<code>GsSetRefView2(&amp;gView)</code>), records the buffer being built in <code>gActiveBuffer</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/libgs/gs_002.c#L7"><code>GsGetActiveBuff</code></a>), points
 LIBGS&#39;s packet work area at that buffer&#39;s half of <code>gPacketArea</code>, and clears both of its ordering tables,
 <code>gOt[gActiveBuffer]</code> (3D) and <code>gSubOt[gActiveBuffer]</code> (2D).</p>
-<p>The grid menu ends its frames with <code>EndFrame</code>:</p>
+<p>The grid menu ends its frames with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L310"><code>EndFrame</code></a>:</p>
 <pre class="listing"><code>DrawSync(0)                                   the GPU has finished the last table
 GsSortOt(&amp;gSubOt[gActiveBuffer], &amp;gOt[gActiveBuffer])   the 2D table goes into the 3D one
 DrawSync(0); VSync(0)                         wait for the vertical blank
@@ -96,12 +96,12 @@ GsDrawOt(&amp;gOt[gActiveBuffer])                 start the GPU on this frame&#3
 </code></pre>
 <p>The 2D screens (the loading animation, the continue prompt, the start screen and others) draw only into
 <code>gSubOt</code> and end the frame with the same sequence on <code>gSubOt[gActiveBuffer]</code> alone, written out in each
-routine. <code>GsDrawOt</code> returns at once: the GPU draws one frame&#39;s table while the program builds the next into
+routine. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/libgs/gs_111.c#L6"><code>GsDrawOt</code></a> returns at once: the GPU draws one frame&#39;s table while the program builds the next into
 the other buffer&#39;s table and packet area, and the next frame&#39;s first <code>DrawSync(0)</code> is where the program waits
 for it.</p>
-<p>A grid frame is <code>BeginFrame</code>, <code>UpdateGridScene</code> (the 3D grid, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c"><code>src/grid_scene.c</code></a>), the clip&#39;s frame when one
-is showing (<code>DrawClipFrame</code>), <code>StepHorizonAndStreaks</code>, and <code>EndFrame</code>; each of <code>RunGridMenu</code>&#39;s states
-does its own work, often input (<code>HandleGridInput</code>), before, among or after these (<a href="systems--grid.html">grid.md</a>,
+<p>A grid frame is <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L284"><code>BeginFrame</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L242"><code>UpdateGridScene</code></a> (the 3D grid, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c"><code>src/grid_scene.c</code></a>), the clip&#39;s frame when one
+is showing (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L733"><code>DrawClipFrame</code></a>), <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c#L787"><code>StepHorizonAndStreaks</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L310"><code>EndFrame</code></a>; each of <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a>&#39;s states
+does its own work, often input (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L703"><code>HandleGridInput</code></a>), before, among or after these (<a href="systems--grid.html">grid.md</a>,
 <a href="systems--grid-menu.html">grid-menu.md</a>).</p>
 <h2 id="timing">Timing</h2>
 <p>A frame lasts at least one vertical blank and the program keeps no other clock: every swap waits for the next
@@ -113,41 +113,41 @@ each frame (the continue prompt calls <code>VSync(0)</code> twice). The Japanese
 decoders&#39; stages and, on the grid, the ring&#39;s dip, at most once every 3,600 blanks, and its ripple&#39;s decay, a
 step every 30 (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c"><code>src/grid_effects.c</code></a>).</p>
 <h2 id="the-vertical-blank">The vertical blank</h2>
-<p><code>HandleVSync</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c"><code>src/main.c</code></a>) runs at every vertical blank once boot ends:</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L104"><code>HandleVSync</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c"><code>src/main.c</code></a>) runs at every vertical blank once boot ends:</p>
 <ul>
-<li><code>CountVSync</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c"><code>src/clip.c</code></a>) adds one to <code>gVSyncCount</code>.</li>
-<li><code>PollXaPlayback</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>, <a href="systems--media-player.html">media-player.md</a>), on every fourth blank (<code>VSync(-1) &amp; 3</code>) while an XA track plays, asks the drive for its position (<code>CdlGetlocP</code>), moves the track&#39;s progress, and stops the track when the read has left its sectors; a disc error restarts the read.</li>
-<li><code>SoundVSync</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c"><code>src/sound.c</code></a>) is empty.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c#L326"><code>CountVSync</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c"><code>src/clip.c</code></a>) adds one to <code>gVSyncCount</code>.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L761"><code>PollXaPlayback</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>, <a href="systems--media-player.html">media-player.md</a>), on every fourth blank (<code>VSync(-1) &amp; 3</code>) while an XA track plays, asks the drive for its position (<code>CdlGetlocP</code>), moves the track&#39;s progress, and stops the track when the read has left its sectors; a disc error restarts the read.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c#L85"><code>SoundVSync</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c"><code>src/sound.c</code></a>) is empty.</li>
 </ul>
 <h2 id="the-heap">The heap</h2>
 <p>The game allocates from one heap, <code>sHeapArea</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c"><code>src/lapks_player.c</code></a>: 868,352 bytes, handed to
-<code>InitHeapArea</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c"><code>src/heap.c</code></a>) by <code>InitClipPlaybackSlots</code> at boot. Clips, read buffers, unpacked images and the
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c#L134"><code>InitHeapArea</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c"><code>src/heap.c</code></a>) by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c#L66"><code>InitClipPlaybackSlots</code></a> at boot. Clips, read buffers, unpacked images and the
 memory card&#39;s transfer buffer all come from it.</p>
-<p>Each block starts with a 16-byte <code>HeapBlock</code> header: a tag, the size after the header, and the next and
+<p>Each block starts with a 16-byte <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c#L8"><code>HeapBlock</code></a> header: a tag, the size after the header, and the next and
 previous blocks in address order. The tag is the ASCII of &quot;Free&quot; (0x46726565) or &quot;Use!&quot; (0x55736521).</p>
 <ul>
 <li><code>AllocHeapBlock(size)</code> rounds the size up to a multiple of 4 and takes the first free block large enough, starting at <code>gHeapSearchStart</code>. If more than 31 bytes would be left over it splits the block, the remainder becoming a free block after it; otherwise the whole block is used. It returns the address after the header, or 0 when the size is 0, nothing fits, the heap is not set up, or a tag is neither word.</li>
 <li><code>FreeHeapBlock(address)</code> marks the block free and merges it with a free block before and after it, moving <code>gHeapSearchStart</code> back when the freed block lies before it.</li>
-<li><code>gHeapUsed</code> adds header and size when a block is allocated; freeing subtracts the size, and a header for each merge. <code>GetLeftMemory</code> returns <code>gHeapSize - gHeapUsed</code>; <code>gHeapPeakUsed</code> keeps the highest <code>gHeapUsed</code>.</li>
+<li><code>gHeapUsed</code> adds header and size when a block is allocated; freeing subtracts the size, and a header for each merge. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c#L182"><code>GetLeftMemory</code></a> returns <code>gHeapSize - gHeapUsed</code>; <code>gHeapPeakUsed</code> keeps the highest <code>gHeapUsed</code>.</li>
 </ul>
-<p><code>CheckHeapBlock</code>, which checks a block&#39;s tags and its neighbours&#39;, looks for the header 8 bytes before the
-address it is given, not 16; nothing calls it, nor <code>GetHeapPeakUsed</code>. <code>LoadMenuTileImage</code>
-(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c"><code>src/system_menu.c</code></a>) hands its read buffer, taken from <code>AllocHeapBlock</code>, to the C library&#39;s <code>free</code>, so the
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c#L153"><code>CheckHeapBlock</code></a>, which checks a block&#39;s tags and its neighbours&#39;, looks for the header 8 bytes before the
+address it is given, not 16; nothing calls it, nor <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c#L148"><code>GetHeapPeakUsed</code></a>. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1580"><code>LoadMenuTileImage</code></a>
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c"><code>src/system_menu.c</code></a>) hands its read buffer, taken from <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c#L31"><code>AllocHeapBlock</code></a>, to the C library&#39;s <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/c2/malloc.s#L11"><code>free</code></a>, so the
 game heap never sees that block freed.</p>
-<p>When the heap is full, a clip poller whose loader got no buffer (<code>PollGridEntryClip</code> and the others) prints
-&quot;MEMORY TOO FEW&quot; to the debug font, and <code>PurgeIdle</code> prints &quot;PurgeIdle&quot;. Nothing calls <code>FntFlush</code>, so the debug font&#39;s text is never drawn.</p>
+<p>When the heap is full, a clip poller whose loader got no buffer (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c#L656"><code>PollGridEntryClip</code></a> and the others) prints
+&quot;MEMORY TOO FEW&quot; to the debug font, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c#L45"><code>PurgeIdle</code></a> prints &quot;PurgeIdle&quot;. Nothing calls <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/gpu/font.c#L256"><code>FntFlush</code></a>, so the debug font&#39;s text is never drawn.</p>
 <h2 id="the-host-log">The host log</h2>
-<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/host_log.c"><code>src/host_log.c</code></a> holds <code>OpenHostLog</code>, <code>HostLogPrintf</code> and two more routines, all empty: the calls to them from
-<code>main</code>, <code>InitProgram</code> and the heap&#39;s corruption checks do nothing. <code>AllocHeapBlock</code> and <code>CheckHeapBlock</code>
-report through the C library&#39;s <code>printf</code> instead.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/host_log.c"><code>src/host_log.c</code></a> holds <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/host_log.c#L9"><code>OpenHostLog</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/host_log.c#L5"><code>HostLogPrintf</code></a> and two more routines, all empty: the calls to them from
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L111"><code>InitProgram</code></a> and the heap&#39;s corruption checks do nothing. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c#L31"><code>AllocHeapBlock</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c#L153"><code>CheckHeapBlock</code></a>
+report through the C library&#39;s <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/c2/printf.c#L6"><code>printf</code></a> instead.</p>
 <h2 id="controllers">Controllers</h2>
-<p><code>InitPads</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/pad.c"><code>src/pad.c</code></a>) gives LIBPAD two 36-byte receive buffers (<code>PadInitDirect</code>, <code>PadStartCom</code>), one a port;
-the game reads only the first. Once a frame, a screen that takes input calls <code>ReadPadEvent</code>, which turns the
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/pad.c#L134"><code>InitPads</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/pad.c"><code>src/pad.c</code></a>) gives LIBPAD two 36-byte receive buffers (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/libpad/PADPORTD.c#L18"><code>PadInitDirect</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/libpad/PADENTRY.c#L9"><code>PadStartCom</code></a>), one a port;
+the game reads only the first. Once a frame, a screen that takes input calls <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/pad.c#L62"><code>ReadPadEvent</code></a>, which turns the
 first controller&#39;s state into one number in <code>gPadEvent</code>, the pad event (<code>enum PadEvent</code> in
 <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/pad.h"><code>include/pad.h</code></a>):</p>
 <ul>
 <li>Nothing is read unless LIBPAD has found the controller (<code>PadGetState(0)</code>) and it is a digital pad (type 4) or an analog one (type 7).</li>
-<li>One event a frame, the first that holds in this order: circle, cross, start, triangle or select, square, L1, L2, R1, R2; then on an analog pad the right stick (X before Y) and the left stick; then the direction buttons (<code>ReadPadDirection</code>). A stick counts as pushed outside 0x50 to 0xB0, its rest being 0x80.</li>
+<li>One event a frame, the first that holds in this order: circle, cross, start, triangle or select, square, L1, L2, R1, R2; then on an analog pad the right stick (X before Y) and the left stick; then the direction buttons (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/pad.c#L33"><code>ReadPadDirection</code></a>). A stick counts as pushed outside 0x50 to 0xB0, its rest being 0x80.</li>
 <li>An event the same as the last one is reported as <code>PAD_EVENT_NONE</code> (0), so holding a button gives one event; it gives another only after something else has been reported, release included. There is no repeat.</li>
 </ul>
 <p><code>gSceneCommand</code> (<code>enum SceneCommand</code>), cleared here, is not input: the grid menu writes it to tell the grid scene what to animate
@@ -160,12 +160,12 @@ grid.</p>
 <tr><th>What</th><th>Where</th></tr>
 </thead>
 <tbody>
-<tr><td>Boot and the outer loop, the vertical-blank handler</td><td><code>main</code>, <code>HandleVSync</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c"><code>src/main.c</code></a>)</td></tr>
-<tr><td>Beginning and ending a frame</td><td><code>BeginFrame</code>, <code>EndFrame</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c"><code>src/graphics.c</code></a>)</td></tr>
-<tr><td>The loading animation&#39;s frame</td><td><code>DrawLoadingFrame</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a>)</td></tr>
-<tr><td>The grid menu&#39;s states and their frames</td><td><code>RunGridMenu</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>)</td></tr>
+<tr><td>Boot and the outer loop, the vertical-blank handler</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L104"><code>HandleVSync</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c"><code>src/main.c</code></a>)</td></tr>
+<tr><td>Beginning and ending a frame</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L284"><code>BeginFrame</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L310"><code>EndFrame</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c"><code>src/graphics.c</code></a>)</td></tr>
+<tr><td>The loading animation&#39;s frame</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c#L644"><code>DrawLoadingFrame</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a>)</td></tr>
+<tr><td>The grid menu&#39;s states and their frames</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>)</td></tr>
 <tr><td>The heap</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c"><code>src/heap.c</code></a>; the area is <code>sHeapArea</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c"><code>src/lapks_player.c</code></a>)</td></tr>
-<tr><td>Controller input</td><td><code>ReadPadEvent</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/pad.c"><code>src/pad.c</code></a>), the codes in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/pad.h"><code>include/pad.h</code></a></td></tr>
+<tr><td>Controller input</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/pad.c#L62"><code>ReadPadEvent</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/pad.c"><code>src/pad.c</code></a>), the codes in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/pad.h"><code>include/pad.h</code></a></td></tr>
 </tbody>
 </table>
 </div>

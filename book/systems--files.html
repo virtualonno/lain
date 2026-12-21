@@ -36,7 +36,7 @@ media player streams with its own calls, are in <a href="systems--media-player.h
 <h2 id="the-two-discs">The two discs</h2>
 <p>Both discs carry the same executable (<code>SLPS_016.03</code> on disc 1, <code>SLPS_016.04</code> on disc 2) and the same first
 files; they differ in their site archive and their movies and XA audio. The program addresses files by their
-row in <code>gDiscFiles</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>): 100 rows of <code>DiscFile</code>, a first sector and a size in bytes.</p>
+row in <code>gDiscFiles</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>): 100 rows of <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h#L47"><code>DiscFile</code></a>, a first sector and a size in bytes.</p>
 <div class="table-wrap">
 <table>
 <thead>
@@ -59,15 +59,15 @@ row in <code>gDiscFiles</code> (<a class="src-ref" href="https://github.com/virt
 follows, starts at sector 10,917 on disc 1 and 10,073 on disc 2. The table&#39;s sizes of the two small files are
 rounded up to a multiple of four (72 and 20 for 69 and 18 bytes).</p>
 <p>Each disc has its own table compiled in, <code>gDisc1Files</code> (69 rows) and <code>gDisc2Files</code> (57).
-<code>EnsureSiteDisc</code> copies the one for <code>gCurrentDisc</code> into <code>gDiscFiles</code>, always 100 rows, so the rows past each
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_change.c#L144"><code>EnsureSiteDisc</code></a> copies the one for <code>gCurrentDisc</code> into <code>gDiscFiles</code>, always 100 rows, so the rows past each
 table&#39;s end take whatever follows it in memory. Until the first copy, <code>gDiscFiles</code> holds disc 1&#39;s 69 rows,
 compiled in, and zeros after them.</p>
 <h2 id="which-disc-is-in">Which disc is in</h2>
-<p><code>gCurrentDisc</code> is the disc the game wants: 0 for disc 1 (Site A), 1 for disc 2 (Site B). <code>InitGridState</code>
+<p><code>gCurrentDisc</code> is the disc the game wants: 0 for disc 1 (Site A), 1 for disc 2 (Site B). <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L2122"><code>InitGridState</code></a>
 sets it to 0, loading a save sets it from the save, and a Site change from the system menu or continuing after
 the end roll flips it.</p>
-<p><code>IdentifyDisc</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_id.c"><code>src/disc_id.c</code></a>) looks for <code>\LAIN_1.INF;1</code> and then <code>\LAIN_2.INF;1</code> with <code>CdSearchFile</code> and
-answers 0, 1, or -1 for neither. <code>EnsureSiteDisc</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_change.c"><code>src/disc_change.c</code></a>), which <code>main</code> calls before every run of
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_id.c#L131"><code>IdentifyDisc</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_id.c"><code>src/disc_id.c</code></a>) looks for <code>\LAIN_1.INF;1</code> and then <code>\LAIN_2.INF;1</code> with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/cd/iso9660.c#L47"><code>CdSearchFile</code></a> and
+answers 0, 1, or -1 for neither. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_change.c#L144"><code>EnsureSiteDisc</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_change.c"><code>src/disc_change.c</code></a>), which <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a> calls before every run of
 the grid menu (<a href="systems--frame.html">frame.md</a>), skips the screen when the answer is <code>gCurrentDisc</code>. Otherwise it shows
 the disc-change screen until the right disc is in:</p>
 <pre class="listing"><code>loop:
@@ -76,8 +76,8 @@ the disc-change screen until the right disc is in:</p>
     DISC_POLL_READY: IdentifyDisc() == gCurrentDisc ?  done : answer DISC_POLL_WRONG_DISC (&quot;WRONG DISC&quot;)
     DISC_POLL_WRONG_DISC or DISC_POLL_NO_DISC: show &quot;WRONG DISC&quot; or &quot;No DISC&quot; and go round again
 </code></pre>
-<p><code>PollDiscChange</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_id.c"><code>src/disc_id.c</code></a>) watches the drive through blocking <code>CdControlB</code> commands and returns a
-<code>DiscPollStatus</code> (<code>enum DiscPollStatus</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/disc_id.h"><code>include/disc_id.h</code></a>), using <code>SeekToDiscStartInline</code> (<code>enum DiscSeekResult</code>:
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_id.c#L65"><code>PollDiscChange</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_id.c"><code>src/disc_id.c</code></a>) watches the drive through blocking <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/cd/sys.c#L130"><code>CdControlB</code></a> commands and returns a
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/disc_id.h#L4"><code>DiscPollStatus</code></a> (<code>enum DiscPollStatus</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/disc_id.h"><code>include/disc_id.h</code></a>), using <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_id.c#L19"><code>SeekToDiscStartInline</code></a> (<code>enum DiscSeekResult</code>:
 <code>DISC_SEEK_TIMEOUT</code> (0), <code>DISC_SEEK_ERROR</code> (1), <code>DISC_SEEK_OK</code> (2), <code>DISC_SEEK_SHELL_OPEN</code> (<code>CdlStatShellOpen</code>)):</p>
 <div class="table-wrap">
 <table>
@@ -86,7 +86,7 @@ the disc-change screen until the right disc is in:</p>
 </thead>
 <tbody>
 <tr><td><code>DISC_POLL_NO_DISC</code> (-2)</td><td>drive stayed without motor for 300 polls, reported errors for 600, or seek returned <code>DISC_SEEK_TIMEOUT</code></td></tr>
-<tr><td><code>DISC_POLL_WRONG_DISC</code> (-1)</td><td>seek returned <code>DISC_SEEK_ERROR</code> (result[1] bit 0x40), or <code>IdentifyDisc</code> mismatched <code>gCurrentDisc</code></td></tr>
+<tr><td><code>DISC_POLL_WRONG_DISC</code> (-1)</td><td>seek returned <code>DISC_SEEK_ERROR</code> (result[1] bit 0x40), or <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_id.c#L131"><code>IdentifyDisc</code></a> mismatched <code>gCurrentDisc</code></td></tr>
 <tr><td><code>DISC_POLL_WAIT_LID</code> (0)</td><td>waiting for the lid to open and close (also returned on <code>DISC_SEEK_SHELL_OPEN</code>)</td></tr>
 <tr><td><code>DISC_POLL_CHECKING</code> (1)</td><td>drive spinning up and reading the table of contents</td></tr>
 <tr><td><code>DISC_POLL_READY</code> (2)</td><td>seek to the disc&#39;s start returned <code>DISC_SEEK_OK</code></td></tr>
@@ -95,22 +95,22 @@ the disc-change screen until the right disc is in:</p>
 </div>
 <p>After any terminal status (<code>DISC_POLL_NO_DISC</code>, <code>DISC_POLL_WRONG_DISC</code>, or <code>DISC_POLL_READY</code>) it waits for the lid
 again.</p>
-<p>The screen, <code>DrawDiscChangeScreen</code>, draws on a white background from <code>BIN.BIN</code> part 24 (in video memory at
+<p>The screen, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_change.c#L58"><code>DrawDiscChangeScreen</code></a>, draws on a white background from <code>BIN.BIN</code> part 24 (in video memory at
 (768, 256)): &quot;DISC Change Request&quot;, or &quot;Change SITE&quot; after a Site change; &quot;Please insert DISC 1&quot; or &quot;2&quot; from
 <code>gCurrentDisc</code>; and the status line. The labels are in <code>gDiscChangeSprites</code>.</p>
 <h2 id="the-read-queue">The read queue</h2>
 <p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c"><code>src/cd.c</code></a> reads one request at a time; after a read&#39;s first command, everything happens in LIBCD&#39;s
 callbacks. There are 24 request slots,
-<code>sCdRequests</code>, each a <code>CdRequest</code>: busy, done, the first sector, the size in bytes, the destination, and
-<code>ahead</code>, the number of requests queued before it. <code>InitCdRequests</code> (at boot) frees the slots and calls
-<code>CdInit</code>.</p>
+<code>sCdRequests</code>, each a <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L12"><code>CdRequest</code></a>: busy, done, the first sector, the size in bytes, the destination, and
+<code>ahead</code>, the number of requests queued before it. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L250"><code>InitCdRequests</code></a> (at boot) frees the slots and calls
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/cd/event.c#L18"><code>CdInit</code></a>.</p>
 <p><code>RequestFilePartRead(file, part, parts, dest)</code> takes a free slot, sets its sector to the file&#39;s first sector
 plus the part&#39;s (<code>gDiscFiles[file].sector + parts[part].sector</code>) and its size to the part&#39;s, and returns the
 slot&#39;s number, or -1 when all 24 are taken. When no read is under way it starts this one; otherwise the request
 waits its turn. <code>PollCdRequest(handle)</code> answers 0 while the request is pending, 1 once when it is done (which
 frees the slot), and -1 for a free slot. Every part the program reads is one of these calls followed by a loop
 of polls, most drawing a loading frame each time round (<a href="systems--frame.html">frame.md</a>).</p>
-<p>The read runs as a state machine in <code>gCdReadState</code> (<code>enum CdReadState</code>), advanced by <code>HandleCdSync</code> each time the drive completes a
+<p>The read runs as a state machine in <code>gCdReadState</code> (<code>enum CdReadState</code>), advanced by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L63"><code>HandleCdSync</code></a> each time the drive completes a
 command:</p>
 <div class="table-wrap">
 <table>
@@ -118,18 +118,18 @@ command:</p>
 <tr><th>State</th><th>Waiting for</th><th>Then</th></tr>
 </thead>
 <tbody>
-<tr><td><code>CD_READ_IDLE</code> (0)</td><td>nothing (idle)</td><td>started by <code>RequestFileRead</code> / <code>RequestFilePartRead</code> / <code>RequestNamedFileRead</code></td></tr>
+<tr><td><code>CD_READ_IDLE</code> (0)</td><td>nothing (idle)</td><td>started by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L136"><code>RequestFileRead</code></a> / <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L173"><code>RequestFilePartRead</code></a> / <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L211"><code>RequestNamedFileRead</code></a></td></tr>
 <tr><td><code>CD_READ_WAIT_SETLOC</code> (1)</td><td><code>CdlSetloc</code> (the first sector)</td><td><code>CdlSetmode</code>: double speed, whole sectors with their headers</td></tr>
-<tr><td><code>CD_READ_WAIT_SETMODE</code> (2)</td><td><code>CdlSetmode</code>, or <code>CdlSetloc</code> on a retry or the next request</td><td>install <code>HandleCdReady</code>, <code>CdlReadN</code></td></tr>
+<tr><td><code>CD_READ_WAIT_SETMODE</code> (2)</td><td><code>CdlSetmode</code>, or <code>CdlSetloc</code> on a retry or the next request</td><td>install <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L261"><code>HandleCdReady</code></a>, <code>CdlReadN</code></td></tr>
 <tr><td><code>CD_READ_WAIT_READ</code> (3)</td><td><code>CdlReadN</code></td><td><code>CD_READ_READING</code></td></tr>
 <tr><td><code>CD_READ_READING</code> (4)</td><td>the <code>CdlPause</code> at the end of the read</td><td>the request is done; seek for the next (<code>CD_READ_WAIT_SETMODE</code>), or <code>CD_READ_IDLE</code></td></tr>
 </tbody>
 </table>
 </div>
-<p><code>HandleCdReady</code> runs for each sector as it arrives. It reads the sector&#39;s header first and checks the sector&#39;s
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L261"><code>HandleCdReady</code></a> runs for each sector as it arrives. It reads the sector&#39;s header first and checks the sector&#39;s
 number: the first must be the one sought, each next one more than the last. It then copies up to 2,048 bytes
 straight to the destination; the last sector&#39;s copy is rounded up to a whole word, so a read can write up to 3
-bytes past its size (inside the block when the destination came from <code>AllocHeapBlock</code>, which rounds sizes up the
+bytes past its size (inside the block when the destination came from <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c#L31"><code>AllocHeapBlock</code></a>, which rounds sizes up the
 same way). After the last sector, or on a sector out of order, it removes itself and pauses the drive. In <code>CD_READ_READING</code>
 the pause&#39;s completion ends the request if every byte arrived; otherwise the request starts again from its first
 sector and its destination&#39;s start. A disc error pauses the drive during a read and is retried the same way,
@@ -137,15 +137,15 @@ and before one restarts the request from <code>CD_READ_WAIT_SETLOC</code>; <code
 <p>When a request ends, every pending request&#39;s <code>ahead</code> goes down by one and the one that reaches 0 is next, so
 requests are read in the order they were made.</p>
 <p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c"><code>src/cd.c</code></a> has three more ways in that nothing calls. <code>RequestFileRead(file, dest)</code> reads a whole file by its
-row. <code>RequestNamedFileRead(name, dest)</code> finds a file by name with <code>CdSearchFile</code>, but stores what it found only
-in the slot&#39;s unread <code>file.pos</code> field, so its seek would go to the sector the slot last held. <code>FindFileSector</code> returns
-a named file&#39;s first sector and size, and <code>SeekCurrentRequest</code> restarts the current request.</p>
+row. <code>RequestNamedFileRead(name, dest)</code> finds a file by name with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/cd/iso9660.c#L47"><code>CdSearchFile</code></a>, but stores what it found only
+in the slot&#39;s unread <code>file.pos</code> field, so its seek would go to the sector the slot last held. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L314"><code>FindFileSector</code></a> returns
+a named file&#39;s first sector and size, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L302"><code>SeekCurrentRequest</code></a> restarts the current request.</p>
 <h2 id="parts">Parts</h2>
-<p>A part is a <code>FilePart</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/cd.h"><code>include/cd.h</code></a>): its first sector counted from the start of its file, and its size in
+<p>A part is a <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/cd.h#L7"><code>FilePart</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/cd.h"><code>include/cd.h</code></a>): its first sector counted from the start of its file, and its size in
 bytes. The tables are in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/file_parts.c"><code>src/file_parts.c</code></a>. A part starts on a sector boundary; a read takes whole sectors from
 the drive and keeps the part&#39;s size.</p>
 <p>The buffer a part is read into is the caller&#39;s, mostly a heap block of the part&#39;s size
-(<a href="systems--frame.html#the-heap">frame.md</a>). One is not: <code>InitText</code> reads <code>BIN.BIN</code> part 1, the font (17,568 bytes), into
+(<a href="systems--frame.html#the-heap">frame.md</a>). One is not: <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L303"><code>InitText</code></a> reads <code>BIN.BIN</code> part 1, the font (17,568 bytes), into
 <code>sFontTim</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a>), which is 17,536 bytes long, so the read writes 32 bytes past its end.</p>
 <p>Many parts are packed. <code>UnpackNapk(packed, packedSize)</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/napk.c"><code>src/napk.c</code></a>) checks for the tag &quot;napk&quot;, allocates a
 heap block of the unpacked size that follows it, and unpacks into it: flag bytes, literal bytes and two-byte
@@ -155,10 +155,10 @@ caller frees the packed buffer and, when done, the unpacked one.</p>
 <p><code>StepTimLoadSequence(discardPart14)</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a>) loads the images the screens share, one step per call in
 <code>gTimLoadStep</code> (<code>enum TimLoadStep</code>): <code>TIM_LOAD_START</code> (0) advances without drawing a loading frame,
 <code>TIM_LOAD_DRAW_FIRST</code> (1) draws the first loading frame, and each image takes two steps (<code>TIM_LOAD_REQUEST_*</code>
-then <code>TIM_LOAD_UPLOAD_*</code>, which polls the read, unpacks with <code>UnpackNapk</code>, and uploads with <code>OpenTIM</code>, <code>ReadTIM</code>,
-<code>LoadClut</code> and <code>LoadImage</code>). Every call but the first and the last draws a loading frame, and the last resets
-<code>gTimLoadStep</code> to <code>TIM_LOAD_START</code> and returns 1. <code>RunStartScreen</code> runs it before the start screen with 0, and
-<code>main</code> again after the end roll with 1. The <code>BIN.BIN</code> parts it loads:</p>
+then <code>TIM_LOAD_UPLOAD_*</code>, which polls the read, unpacks with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/napk.c#L11"><code>UnpackNapk</code></a>, and uploads with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/gpu/tmd.c#L37"><code>OpenTIM</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/gpu/tmd.c#L43"><code>ReadTIM</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/gpu/ext.c#L31"><code>LoadClut</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/gpu/sys.c#L212"><code>LoadImage</code></a>). Every call but the first and the last draws a loading frame, and the last resets
+<code>gTimLoadStep</code> to <code>TIM_LOAD_START</code> and returns 1. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L99"><code>RunStartScreen</code></a> runs it before the start screen with 0, and
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a> again after the end roll with 1. The <code>BIN.BIN</code> parts it loads:</p>
 <div class="table-wrap">
 <table>
 <thead>
@@ -183,11 +183,11 @@ then <code>TIM_LOAD_UPLOAD_*</code>, which polls the read, unpacks with <code>Un
 <p>With <code>discardPart14</code> set, part 14 is read and dropped: the start screen frees <code>gStripTim</code> when it ends, and is
 not run again on that path.</p>
 <p>The loading animation itself is <code>BIN.BIN</code> part 42 at boot, before the start screen comes back and after the end
-roll (<code>LoadLoadingImage</code>, with its palette at (640, 376)), and part 43 before each run of the grid and as the voice
-screen ends (<code>LoadAltLoadingImage</code>, which keeps the palette already loaded). Both
-go to (640, 256) as 29 frames of 24 by 40 in rows of ten; <code>DrawLoadingFrame</code> shows the next frame each call.</p>
-<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a> also holds the P2 screen (<code>RunP2Screen</code>, entered from the grid menu): <code>BIN.BIN</code> parts 32 to
-41 placed by <code>LoadTimPartAt</code>, the pieces shown for the bits set in <code>gP2NodesOpened</code>, and &quot;press ANY button&quot;
+roll (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c#L588"><code>LoadLoadingImage</code></a>, with its palette at (640, 376)), and part 43 before each run of the grid and as the voice
+screen ends (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c#L614"><code>LoadAltLoadingImage</code></a>, which keeps the palette already loaded). Both
+go to (640, 256) as 29 frames of 24 by 40 in rows of ten; <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c#L644"><code>DrawLoadingFrame</code></a> shows the next frame each call.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a> also holds the P2 screen (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c#L163"><code>RunP2Screen</code></a>, entered from the grid menu): <code>BIN.BIN</code> parts 32 to
+41 placed by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/about.c#L82"><code>LoadTimPartAt</code></a>, the pieces shown for the bits set in <code>gP2NodesOpened</code>, and &quot;press ANY button&quot;
 blinking once 30 frames have passed; any pad event leaves.</p>
 <h2 id="where-to-look">Where to look</h2>
 <div class="table-wrap">
@@ -197,12 +197,12 @@ blinking once 30 frames have passed; any pad event leaves.</p>
 </thead>
 <tbody>
 <tr><td>The file tables</td><td><code>gDiscFiles</code>, <code>gDisc1Files</code>, <code>gDisc2Files</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>)</td></tr>
-<tr><td>Which disc is in</td><td><code>IdentifyDisc</code>, <code>PollDiscChange</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_id.c"><code>src/disc_id.c</code></a>)</td></tr>
-<tr><td>The disc-change screen</td><td><code>EnsureSiteDisc</code>, <code>DrawDiscChangeScreen</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_change.c"><code>src/disc_change.c</code></a>)</td></tr>
-<tr><td>Reading</td><td><code>RequestFilePartRead</code>, <code>PollCdRequest</code>, <code>HandleCdSync</code>, <code>HandleCdReady</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c"><code>src/cd.c</code></a>)</td></tr>
+<tr><td>Which disc is in</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_id.c#L131"><code>IdentifyDisc</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_id.c#L65"><code>PollDiscChange</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_id.c"><code>src/disc_id.c</code></a>)</td></tr>
+<tr><td>The disc-change screen</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_change.c#L144"><code>EnsureSiteDisc</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_change.c#L58"><code>DrawDiscChangeScreen</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_change.c"><code>src/disc_change.c</code></a>)</td></tr>
+<tr><td>Reading</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L173"><code>RequestFilePartRead</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L328"><code>PollCdRequest</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L63"><code>HandleCdSync</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L261"><code>HandleCdReady</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c"><code>src/cd.c</code></a>)</td></tr>
 <tr><td>The part tables</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/file_parts.c"><code>src/file_parts.c</code></a></td></tr>
-<tr><td>Unpacking</td><td><code>UnpackNapk</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/napk.c"><code>src/napk.c</code></a>)</td></tr>
-<tr><td>The shared images, the loading animation</td><td><code>StepTimLoadSequence</code>, <code>DrawLoadingFrame</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a>)</td></tr>
+<tr><td>Unpacking</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/napk.c#L11"><code>UnpackNapk</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/napk.c"><code>src/napk.c</code></a>)</td></tr>
+<tr><td>The shared images, the loading animation</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c#L247"><code>StepTimLoadSequence</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c#L644"><code>DrawLoadingFrame</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a>)</td></tr>
 </tbody>
 </table>
 </div>

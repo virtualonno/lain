@@ -35,13 +35,13 @@ of media nodes and the voice screen are streamed from the disc by the media play
 <code>VOICE.BIN</code> and played on a voice of its own (<a href="systems--speech.html">speech.md</a>). The layout of <code>SND.BIN</code> is in
 <a href="formats.html">formats.md</a>.</p>
 <h2 id="starting-libsnd">Starting LIBSND</h2>
-<p><code>InitSound(0)</code> runs once, from <code>main</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c"><code>src/main.c</code></a>), before the first screen. It starts LIBSND with the master
-volume at zero (<code>SsInit</code>, <code>SsSetMVol(0, 0)</code>), gives it 23 voices (<code>SsSetReservedVoice(23)</code>), so that LIBSND keys
+<p><code>InitSound(0)</code> runs once, from <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c"><code>src/main.c</code></a>), before the first screen. It starts LIBSND with the master
+volume at zero (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/snd/ssinit_c.c#L10"><code>SsInit</code></a>, <code>SsSetMVol(0, 0)</code>), gives it 23 voices (<code>SsSetReservedVoice(23)</code>), so that LIBSND keys
 on only voices 0 to 22 and voice 23 stays free for the voice screen&#39;s speech, makes room for two sequences of one
 track each (<code>SsSetTableSize(sSeqTable, 2, 1)</code>) and sets the tick mode to <code>SS_TICK240</code>.</p>
 <p>It then reads the four parts of <code>SND.BIN</code> (file 5 of the disc&#39;s file table, the same on both discs), each with
 <code>RequestFilePartRead(5, part, gSndParts, ...)</code> (<a href="systems--files.html">files.md</a>) and a loop that draws a loading frame
-(<code>DrawLoadingFrame(0)</code>) until <code>PollCdRequest</code> reports the read done:</p>
+(<code>DrawLoadingFrame(0)</code>) until <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L328"><code>PollCdRequest</code></a> reports the read done:</p>
 <div class="table-wrap">
 <table>
 <thead>
@@ -49,53 +49,53 @@ track each (<code>SsSetTableSize(sSeqTable, 2, 1)</code>) and sets the tick mode
 </thead>
 <tbody>
 <tr><td class="align-right">0</td><td>the VAB header, 18,976 bytes</td><td><code>sVabHeader</code>, exactly that size, resident</td></tr>
-<tr><td class="align-right">1</td><td>the VAB body (the samples), 413,312 bytes</td><td>a heap block (<code>AllocHeapBlock</code>), freed once in sound memory</td></tr>
+<tr><td class="align-right">1</td><td>the VAB body (the samples), 413,312 bytes</td><td>a heap block (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c#L31"><code>AllocHeapBlock</code></a>), freed once in sound memory</td></tr>
 <tr><td class="align-right">2</td><td>the grid&#39;s music, a SEQ of 1,402 bytes</td><td><code>sGridMusicData</code>, 3,072 bytes, resident</td></tr>
 <tr><td class="align-right">3</td><td>the About screen&#39;s music, a SEQ of 727 bytes</td><td><code>sAboutMusicData</code>, 3,072 bytes, resident</td></tr>
 </tbody>
 </table>
 </div>
-<p>The header is opened (<code>SsVabOpenHead</code>, the bank id kept in <code>gVabId</code>) and the body sent to sound memory
-(<code>SsVabTransBody</code>), drawing loading frames until the transfer completes. Room reverb is turned on at depth 48 on
+<p>The header is opened (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/snd/vs_vh2.c#L7"><code>SsVabOpenHead</code></a>, the bank id kept in <code>gVabId</code>) and the body sent to sound memory
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/snd/vm/vs_vtb.c#L12"><code>SsVabTransBody</code></a>), drawing loading frames until the transfer completes. Room reverb is turned on at depth 48 on
 both sides, both sequences are opened on the bank (<code>gGridMusicSeq</code>, <code>gAboutMusicSeq</code>), the grid&#39;s music is
-selected, LIBSND is started (<code>SsStart</code>), and after ten more loading frames the master volume goes up to 127.</p>
+selected, LIBSND is started (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/snd/ssstart.c#L82"><code>SsStart</code></a>), and after ten more loading frames the master volume goes up to 127.</p>
 <p>If the header does not open or the body is refused, none of that happens: no sequence is opened, LIBSND is never
 started, the master volume stays at zero and the body&#39;s heap block is not freed. The game runs silent of its own
 sounds.</p>
-<p><code>main</code> calls <code>InitSound(1)</code> again each time it goes back to the start screen. That call does nothing: the whole
-body of <code>InitSound</code> is inside <code>if (reset == 0)</code>. The bank and the sequences loaded at boot simply stay.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a> calls <code>InitSound(1)</code> again each time it goes back to the start screen. That call does nothing: the whole
+body of <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c#L21"><code>InitSound</code></a> is inside <code>if (reset == 0)</code>. The bank and the sequences loaded at boot simply stay.</p>
 <h2 id="effects">Effects</h2>
-<p><code>SoundEffectId</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/sound.h"><code>include/sound.h</code></a> names programs by their uses, not by sample number. For example,
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/sound.h#L6"><code>SoundEffectId</code></a> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/sound.h"><code>include/sound.h</code></a> names programs by their uses, not by sample number. For example,
 <code>SFX_CURSOR_MOVE</code> also starts a caption transition, <code>SFX_PROCEED</code> accompanies both kana acceptance and
 screen transitions, and <code>SFX_CELL_APPEAR</code> also plays at the end of two refusal animations. Zero selects
 <code>SFX_SELECT</code> in a direct call but means no cue in a clip slot.</p>
 <p>An effect is a program of the one bank, keyed on at note 60 and full volume on both sides
 (<code>SsUtKeyOn(gVabId, program, 0, 60, 0, 127, 127)</code>); LIBSND chooses the voice. There are two ways of playing one:</p>
 <ul>
-<li><code>PlaySound(program)</code> plays and forgets. It keeps the voice in <code>gSoundVoice</code> and writes 120 into <code>gUnusedSoundBuf[0]</code>; nothing reads either. Almost every sound is played this way, by the grid (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c"><code>src/grid_scene.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c"><code>src/grid_nodes.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c"><code>src/grid_effects.c</code></a>), the system menu, kana entry, the continue prompt, the P2 screen (<code>RunP2Screen</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a>), the gate screen (<code>RunGateScreen</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a>) and the media player. The program number is the caller&#39;s choice; across the menus and the media player 1 accompanies a cursor move, 0 or 26 a choice taken and 27 a choice declined or an exit.</li>
-<li><code>StartSound(program)</code> keeps the voice in <code>gStartedSoundVoice</code>, and <code>StopSound</code> keys that voice off (<code>SsUtKeyOffV</code>). Two things use it: a caption starting its transition (<code>UpdateCaption</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a>, program 1, stopped when the leaving caption gives way to the new text), and an idle clip&#39;s own sound (<code>gClipSoundProgram</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c"><code>src/lapks_player.c</code></a>), started on each frame that carries a sound cue and stopped when the clip ends (<a href="systems--clips.html">clips.md</a>). There is only one remembered voice, so <code>StopSound</code> stops whichever of the two was started last.</li>
+<li><code>PlaySound(program)</code> plays and forgets. It keeps the voice in <code>gSoundVoice</code> and writes 120 into <code>gUnusedSoundBuf[0]</code>; nothing reads either. Almost every sound is played this way, by the grid (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c"><code>src/grid_scene.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c"><code>src/grid_nodes.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c"><code>src/grid_effects.c</code></a>), the system menu, kana entry, the continue prompt, the P2 screen (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c#L163"><code>RunP2Screen</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a>), the gate screen (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L49"><code>RunGateScreen</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a>) and the media player. The program number is the caller&#39;s choice; across the menus and the media player 1 accompanies a cursor move, 0 or 26 a choice taken and 27 a choice declined or an exit.</li>
+<li><code>StartSound(program)</code> keeps the voice in <code>gStartedSoundVoice</code>, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c#L104"><code>StopSound</code></a> keys that voice off (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/snd/vm/ut_keyv.c#L84"><code>SsUtKeyOffV</code></a>). Two things use it: a caption starting its transition (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L1130"><code>UpdateCaption</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a>, program 1, stopped when the leaving caption gives way to the new text), and an idle clip&#39;s own sound (<code>gClipSoundProgram</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c"><code>src/lapks_player.c</code></a>), started on each frame that carries a sound cue and stopped when the clip ends (<a href="systems--clips.html">clips.md</a>). There is only one remembered voice, so <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c#L104"><code>StopSound</code></a> stops whichever of the two was started last.</li>
 </ul>
 <h2 id="music">Music</h2>
 <p>The two sequences are the game&#39;s music: the grid&#39;s and the About screen&#39;s. <code>gMusicIndex</code> says which one the
-music calls act on, 0 for the grid and 1 for About (<code>SelectMusic</code>):</p>
+music calls act on, 0 for the grid and 1 for About (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c#L156"><code>SelectMusic</code></a>):</p>
 <ul>
-<li><code>PlayMusic</code> sets the sequence&#39;s volume to 127 on both sides and plays it, repeating without end (<code>SsSeqPlay(seq, SSPLAY_PLAY, SSPLAY_INFINITY)</code>).</li>
-<li><code>FadeOutMusic</code> and <code>FadeInMusic</code> fade it down or up (<code>SsSeqSetDecrescendo</code> and <code>SsSeqSetCrescendo</code>, both with 127 and 240). Neither stops or starts it.</li>
-<li><code>StopGridMusic</code> stops the grid&#39;s sequence, whatever <code>gMusicIndex</code> says.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c#L109"><code>PlayMusic</code></a> sets the sequence&#39;s volume to 127 on both sides and plays it, repeating without end (<code>SsSeqPlay(seq, SSPLAY_PLAY, SSPLAY_INFINITY)</code>).</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c#L138"><code>FadeOutMusic</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c#L147"><code>FadeInMusic</code></a> fade it down or up (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/snd/ssdecres.c#L11"><code>SsSeqSetDecrescendo</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/snd/sscres.c#L11"><code>SsSeqSetCrescendo</code></a>, both with 127 and 240). Neither stops or starts it.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c#L161"><code>StopGridMusic</code></a> stops the grid&#39;s sequence, whatever <code>gMusicIndex</code> says.</li>
 </ul>
-<p><code>RunGridMenu</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>) plays the grid&#39;s music when it starts, fades it out when it opens a node and
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>) plays the grid&#39;s music when it starts, fades it out when it opens a node and
 before idle media, fades it back in when they return, and stops it on its way out. The About screen
-(<code>RunAboutScreen</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/about.c"><code>src/about.c</code></a>) fades the grid&#39;s music out, selects and plays its own, and on leaving fades that
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/about.c#L154"><code>RunAboutScreen</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/about.c"><code>src/about.c</code></a>) fades the grid&#39;s music out, selects and plays its own, and on leaving fades that
 out and selects and plays the grid&#39;s again.</p>
-<p><code>main</code> also mutes everything for one load: after the continue prompt&#39;s continue (<code>RunGridMenu</code> returning <code>GRID_MENU_EXIT_CONTINUE</code> (3)) the
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a> also mutes everything for one load: after the continue prompt&#39;s continue (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a> returning <code>GRID_MENU_EXIT_CONTINUE</code> (3)) the
 master volume is zero while <code>StepTimLoadSequence(1)</code> loads and 127 again afterwards.</p>
 <h2 id="the-vertical-blank">The vertical blank</h2>
-<p><code>HandleVSync</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c"><code>src/main.c</code></a>, <a href="systems--frame.html">frame.md</a>), the vertical-blank callback, counts the blank (<code>CountVSync</code>),
-steps XA playback (<code>PollXaPlayback</code>, <a href="systems--media-player.html">media-player.md</a>) and calls <code>SoundVSync</code>, which is empty:
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L104"><code>HandleVSync</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c"><code>src/main.c</code></a>, <a href="systems--frame.html">frame.md</a>), the vertical-blank callback, counts the blank (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c#L326"><code>CountVSync</code></a>),
+steps XA playback (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L761"><code>PollXaPlayback</code></a>, <a href="systems--media-player.html">media-player.md</a>) and calls <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c#L85"><code>SoundVSync</code></a>, which is empty:
 the game drives no sound of its own from the blank.</p>
 <h2 id="unused">Unused</h2>
-<p><code>sound.c</code> also defines three routines that nothing calls and its header does not declare: <code>KeyOffVoice0</code>
-(<code>SsUtKeyOff</code> on voice 0), <code>KeyOnProgram24</code> (program 24 at note 60) and <code>StopMusic</code> (stops the selected
+<p><code>sound.c</code> also defines three routines that nothing calls and its header does not declare: <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c#L75"><code>KeyOffVoice0</code></a>
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/snd/ut_key.c#L88"><code>SsUtKeyOff</code></a> on voice 0), <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c#L80"><code>KeyOnProgram24</code></a> (program 24 at note 60) and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c#L126"><code>StopMusic</code></a> (stops the selected
 sequence).</p>
 </article>
 <footer class="running-foot">

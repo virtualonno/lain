@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Serial Experiments Lain</title>
-<meta name="description" content="A matching decompilation of Serial Experiments Lain (シリアルエクスペリメンツレイン, Pioneer LDC, 1998, PlayStation / PS1) in C and MIPS assembly. Both discs boot the same resident executable, built byte for...">
+<meta name="description" content="A matching decompilation and disassembly of Serial Experiments Lain (シリアルエクスペリメンツレイン, Pioneer LDC, 1998, PlayStation / PS1) in C and MIPS assembly. Both discs boot the same resident executable,...">
 <link rel="canonical" href="https://virtualonno.github.io/lain/">
 <meta property="og:url" content="https://virtualonno.github.io/lain/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Serial Experiments Lain">
-<meta property="og:description" content="A matching decompilation of Serial Experiments Lain (シリアルエクスペリメンツレイン, Pioneer LDC, 1998, PlayStation / PS1) in C and MIPS assembly. Both discs boot the same resident executable, built byte for...">
+<meta property="og:description" content="A matching decompilation and disassembly of Serial Experiments Lain (シリアルエクスペリメンツレイン, Pioneer LDC, 1998, PlayStation / PS1) in C and MIPS assembly. Both discs boot the same resident executable,...">
 <meta property="og:image" content="assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Serial Experiments Lain">
-<meta name="twitter:description" content="A matching decompilation of Serial Experiments Lain (シリアルエクスペリメンツレイン, Pioneer LDC, 1998, PlayStation / PS1) in C and MIPS assembly. Both discs boot the same resident executable, built byte for...">
+<meta name="twitter:description" content="A matching decompilation and disassembly of Serial Experiments Lain (シリアルエクスペリメンツレイン, Pioneer LDC, 1998, PlayStation / PS1) in C and MIPS assembly. Both discs boot the same resident executable,...">
 <meta name="twitter:image" content="assets/social-preview.png">
 <link rel="stylesheet" href="book/style.css">
 </head>
@@ -22,12 +22,13 @@
 <header class="maketitle">
 <h1 id="lain">Serial Experiments Lain</h1>
 <p class="doc-repo"><a href="https://github.com/virtualonno/lain">github.com/virtualonno/lain</a></p>
+<p class="doc-edition"><a href="book/complete.html">Single-page / print edition</a></p>
 </header>
 <section class="doc-preamble prose">
-<p>A matching decompilation of <strong>Serial Experiments Lain</strong> (<em>シリアルエクスペリメンツレイン</em>, Pioneer LDC, 1998, PlayStation / PS1) in C and MIPS
+<p>A matching decompilation and disassembly of <strong>Serial Experiments Lain</strong> (<em>シリアルエクスペリメンツレイン</em>, Pioneer LDC, 1998, PlayStation / PS1) in C and MIPS
 assembly. Both discs boot the same resident executable, built byte for byte from one source tree with Sony&#39;s
-PsyQ Runtime Library 4.3 toolchain; Sony&#39;s Runtime Library modules and the startup object are decompiled in the
-tree alongside the game&#39;s own code and NITR-BS decoder.</p>
+PsyQ Runtime Library 4.3 toolchain; Sony&#39;s Runtime Library modules and the startup object are reconstructed in
+C and MIPS assembly in the tree alongside the game&#39;s own code and NITR-BS decoder.</p>
 </section>
 <section class="figures" aria-label="Figures">
 <figure class="plate">
@@ -107,8 +108,8 @@ tree alongside the game&#39;s own code and NITR-BS decoder.</p>
 </ul>
 <h2 id="architecture">Architecture</h2>
 <ul>
-<li>716 entries live in one 40-byte <code>Node</code> table (<code>gNodes</code>: 453 Site A and 263 Site B, with ten off-grid <code>Env</code> entries at <code>gridPos == 0</code>); the on-grid entries occupy 22 Site A and 13 Site B three-row levels driven by <code>RunGridMenu</code>&#39;s state machines rather than a script VM (<a href="book/program-map.html">docs/program-map.md</a>, <a href="book/systems--nodes.html">docs/systems/nodes.md</a>).</li>
-<li>Streamed <code>.STR</code> movies unpack custom <code>NITR-BS REV1.3</code> frames from a 32-sector ring through the MDEC slice callback into VRAM, while XA tracks stream via <code>CdlSetfilter</code> with sector polling in vertical blank and <code>SpuReadDecodedData</code> driving the 15-bar level meter (<a href="book/systems--media-player.html">docs/systems/media-player.md</a>).</li>
+<li>716 entries live in one 40-byte <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/nodes.h#L26"><code>Node</code></a> table (<code>gNodes</code>: 453 Site A and 263 Site B, with ten off-grid <code>Env</code> entries at <code>gridPos == 0</code>); the on-grid entries occupy 22 Site A and 13 Site B three-row levels driven by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a>&#39;s state machines rather than a script VM (<a href="book/program-map.html">docs/program-map.md</a>, <a href="book/systems--nodes.html">docs/systems/nodes.md</a>).</li>
+<li>Streamed <code>.STR</code> movies unpack custom <code>NITR-BS REV1.3</code> frames from a 32-sector ring through the MDEC slice callback into VRAM, while XA tracks stream via <code>CdlSetfilter</code> with sector polling in vertical blank and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/spu/s_rdd.c#L3"><code>SpuReadDecodedData</code></a> driving the 15-bar level meter (<a href="book/systems--media-player.html">docs/systems/media-player.md</a>).</li>
 <li>Lain&#39;s animations on the grid decode frame by frame from <code>LAPKS.BIN</code> with per-frame transparency masks and composite as 16-bit sprites inside the 3D cylinder scene (<a href="book/systems--clips.html">docs/systems/clips.md</a>, <a href="book/systems--grid.html">docs/systems/grid.md</a>).</li>
 <li>Both discs save and reload <code>BISLPS-01603LAINdata</code> in 28 pages of 128 bytes: a 512-byte Shift-JIS header, 27-page XOR checksums, and a 4-byte state slice per node (upper half of <code>flags</code> plus <code>unlockedBy</code>; <a href="book/systems--memory-card.html">docs/systems/memory-card.md</a>).</li>
 </ul>

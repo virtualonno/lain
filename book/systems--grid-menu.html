@@ -28,34 +28,34 @@
 <h1 id="the-grid-menu">The grid menu</h1>
 </header>
 <article class="prose chapter-prose" style="--ch-prefix: &quot;12.&quot;;">
-<p>While the player is on the site the game runs <code>RunGridMenu</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>): one loop, one state
+<p>While the player is on the site the game runs <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>): one loop, one state
 (<code>gGridMenuState</code>, <code>enum GridMenuState</code>) and, inside the longer states, a step (<code>gGridMenuStep</code>). The menu moves
 nothing itself. It reads the pad, decides, and hands the scene a command in <code>gSceneCommand</code> (<code>enum SceneCommand</code>);
 the scene animates it over the next frames and holds <code>gGridBusy</code> nonzero until it is done (<a href="systems--grid.html">grid.md</a>).
 Most actions also play a short clip of Lain from <code>LAPKS.BIN</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c"><code>src/lapks_player.c</code></a>), and the menu waits for that
 too. The nodes themselves, what makes one visible or openable and what opening one changes, are in
 <a href="systems--nodes.html">nodes.md</a>.</p>
-<p>Every state draws a whole frame the same way: <code>BeginFrame</code>, <code>UpdateGridScene</code>, Lain&#39;s clip (<code>DrawClipFrame</code>, unless
-<code>gShowClipFrame</code> is 0), the horizon and streaks (<code>StepHorizonAndStreaks</code>), the state&#39;s own sprites and the caption,
-then <code>EndFrame</code>.</p>
+<p>Every state draws a whole frame the same way: <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L284"><code>BeginFrame</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L242"><code>UpdateGridScene</code></a>, Lain&#39;s clip (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L733"><code>DrawClipFrame</code></a>, unless
+<code>gShowClipFrame</code> is 0), the horizon and streaks (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c#L787"><code>StepHorizonAndStreaks</code></a>), the state&#39;s own sprites and the caption,
+then <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L310"><code>EndFrame</code></a>.</p>
 <h2 id="entering-and-leaving">Entering and leaving</h2>
-<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c"><code>src/main.c</code></a> sets the grid up at boot (<code>InitGridScene</code>, <code>InitGridState</code>, <code>BuildNodeGrid</code>; the last two again before
-each return to the start screen) and calls <code>RunGridMenu</code> after the start screen. <code>InitGridState</code> puts the cursor on
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c"><code>src/main.c</code></a> sets the grid up at boot (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L48"><code>InitGridScene</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L2122"><code>InitGridState</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c#L72"><code>BuildNodeGrid</code></a>; the last two again before
+each return to the start screen) and calls <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a> after the start screen. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L2122"><code>InitGridState</code></a> puts the cursor on
 column 6, row 10 of Site A and the other Site&#39;s saved cursor on column 5, row 0, and clears the progress counters.
-<code>RunGridMenu</code> starts the music (<code>PlayMusic</code>), puts the caption on the cursor&#39;s cell and enters <code>GRID_MENU_ENTER</code>,
-which plays the grid entry clip (<code>LoadGridEntryClip</code>, loaded beforehand by <code>main</code>) and waits for the scene to settle
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a> starts the music (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c#L109"><code>PlayMusic</code></a>), puts the caption on the cursor&#39;s cell and enters <code>GRID_MENU_ENTER</code>,
+which plays the grid entry clip (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c#L403"><code>LoadGridEntryClip</code></a>, loaded beforehand by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a>) and waits for the scene to settle
 before going to <code>GRID_MENU_REST</code>.</p>
 <p>It returns an <code>enum GridMenuResult</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/grid_menu.h"><code>include/grid_menu.h</code></a>):</p>
 <div class="table-wrap">
 <table>
 <thead>
-<tr><th>Result</th><th>When</th><th>What <code>main</code> does next</th></tr>
+<tr><th>Result</th><th>When</th><th>What <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a> does next</th></tr>
 </thead>
 <tbody>
-<tr><td><code>GRID_MENU_EXIT_LOAD</code> (1)</td><td>the system menu finished a load (<code>UpdateSystemMenu</code> gave <code>MENU_RESULT_LOAD</code>)</td><td>rebuilds the grid and enters again</td></tr>
-<tr><td><code>GRID_MENU_EXIT_SITE_CHANGE</code> (2)</td><td>the system menu&#39;s Site change (<code>UpdateSystemMenu</code> gave <code>MENU_RESULT_CHANGE</code>)</td><td>the same; <code>EnsureSiteDisc</code> asks for the other disc if the drive holds the wrong one</td></tr>
+<tr><td><code>GRID_MENU_EXIT_LOAD</code> (1)</td><td>the system menu finished a load (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L724"><code>UpdateSystemMenu</code></a> gave <code>MENU_RESULT_LOAD</code>)</td><td>rebuilds the grid and enters again</td></tr>
+<tr><td><code>GRID_MENU_EXIT_SITE_CHANGE</code> (2)</td><td>the system menu&#39;s Site change (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L724"><code>UpdateSystemMenu</code></a> gave <code>MENU_RESULT_CHANGE</code>)</td><td>the same; <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_change.c#L144"><code>EnsureSiteDisc</code></a> asks for the other disc if the drive holds the wrong one</td></tr>
 <tr><td><code>GRID_MENU_EXIT_CONTINUE</code> (3)</td><td>an end roll, then continue on the continue prompt</td><td>shows the loading screen and enters again</td></tr>
-<tr><td><code>GRID_MENU_EXIT_START</code> (0)</td><td>an end roll, then end on the continue prompt</td><td>back to the start screen, with the node table reset (<code>ResetNodeStates</code>)</td></tr>
+<tr><td><code>GRID_MENU_EXIT_START</code> (0)</td><td>an end roll, then end on the continue prompt</td><td>back to the start screen, with the node table reset (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c#L220"><code>ResetNodeStates</code></a>)</td></tr>
 </tbody>
 </table>
 </div>
@@ -91,16 +91,16 @@ the cursor on column 6, row 10 and the other Site&#39;s cursor on column 5, row 
 </div>
 <h2 id="the-resting-states">The resting states</h2>
 <p><code>GRID_MENU_REST</code>, <code>GRID_MENU_TILTED_UP</code> and <code>GRID_MENU_TILTED_DOWN</code> are the grid at rest: the level view, the view
-tilted up and the view tilted down. Each frame they read the pad (<code>ReadPadEvent</code>), play Lain&#39;s idle clips and, once
+tilted up and the view tilted down. Each frame they read the pad (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/pad.c#L62"><code>ReadPadEvent</code></a>), play Lain&#39;s idle clips and, once
 the caption has stopped moving and the frames to skip after a screen (<code>gSkipInputFrames</code>) are spent, hand the pad
-event (<code>enum PadEvent</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/pad.h"><code>include/pad.h</code></a>) to <code>HandleGridInput</code>:</p>
+event (<code>enum PadEvent</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/pad.h"><code>include/pad.h</code></a>) to <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L703"><code>HandleGridInput</code></a>:</p>
 <div class="table-wrap">
 <table>
 <thead>
 <tr><th>Pad event</th><th>Button</th><th>On the grid</th></tr>
 </thead>
 <tbody>
-<tr><td><code>PAD_EVENT_UP</code>..<code>PAD_EVENT_DOWN_RIGHT</code> (1 to 8)</td><td>d-pad or left stick</td><td>move the cursor (<code>MoveGridCursor</code>)</td></tr>
+<tr><td><code>PAD_EVENT_UP</code>..<code>PAD_EVENT_DOWN_RIGHT</code> (1 to 8)</td><td>d-pad or left stick</td><td>move the cursor (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L497"><code>MoveGridCursor</code></a>)</td></tr>
 <tr><td><code>PAD_EVENT_L1</code> (12), <code>PAD_EVENT_R1</code> (13)</td><td>L1, R1, or the right stick left and right</td><td>turn the grid one column left or right (<code>GRID_MENU_TURN_LEFT</code> and <code>GRID_MENU_TURN_RIGHT</code>)</td></tr>
 <tr><td><code>PAD_EVENT_RIGHT_STICK_UP</code> (10), <code>PAD_EVENT_RIGHT_STICK_DOWN</code> (11)</td><td>the right stick up and down</td><td>tilt the view up (<code>GRID_MENU_TILT_UP</code>) or down (<code>GRID_MENU_TILT_DOWN</code>), or back to level (<code>GRID_MENU_UNTILT_FROM_DOWN</code> and <code>GRID_MENU_UNTILT_FROM_UP</code>)</td></tr>
 <tr><td><code>PAD_EVENT_R2</code> (9)</td><td>R2</td><td>from the level view, tilt up and down on alternate presses; from a tilt, back to level</td></tr>
@@ -112,7 +112,7 @@ event (<code>enum PadEvent</code>, <a class="src-ref" href="https://github.com/v
 </table>
 </div>
 <p>Cross (<code>PAD_EVENT_CROSS</code>, 18) and start (<code>PAD_EVENT_START</code>, 20) do nothing here. <code>PAD_EVENT_NEXT_LEVEL</code> (15) and
-<code>PAD_EVENT_PREVIOUS_LEVEL</code> (16), a level up and down, come from <code>MoveGridCursor</code> alone. In a tilt, moving a level,
+<code>PAD_EVENT_PREVIOUS_LEVEL</code> (16), a level up and down, come from <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L497"><code>MoveGridCursor</code></a> alone. In a tilt, moving a level,
 opening a node and the system menu first bring the view back to level (<code>GRID_MENU_UNTILT_UP_LEVEL_UP</code> to
 <code>GRID_MENU_UNTILT_DOWN_SYSTEM_MENU</code>) and then go on as from <code>GRID_MENU_REST</code>; turning and Jump To keep the tilt.</p>
 <h2 id="the-cursor">The cursor</h2>
@@ -124,16 +124,16 @@ outside, and the two at the far side of the cylinder appear between them. Counte
 are columns 0, 3, 4 and 7 from left to right, and <code>gColumnLeftOf</code>, <code>gColumnRightOf</code> and <code>gColumnOrder</code> give their
 order. Left at the leftmost or right at the rightmost turns the grid instead (<code>PAD_EVENT_L1</code> and <code>PAD_EVENT_R1</code>).</p>
 <p>Up and down move a row; past the top or bottom row of a level they move a level (<code>PAD_EVENT_NEXT_LEVEL</code> and
-<code>PAD_EVENT_PREVIOUS_LEVEL</code>), if there is one. When the cell the cursor would reach is empty, <code>SnapNextCursorToNode</code>
+<code>PAD_EVENT_PREVIOUS_LEVEL</code>), if there is one. When the cell the cursor would reach is empty, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L201"><code>SnapNextCursorToNode</code></a>
 looks for a node close by on the same level, first in the other rows of the column, then in the neighbouring
 columns facing the viewer, filtered by <code>enum CursorSnapMode</code> (<code>CURSOR_SNAP_ANY</code> 0, <code>CURSOR_SNAP_SAME_COLUMN</code> 1,
-<code>CURSOR_SNAP_NO_UP</code> 2, <code>CURSOR_SNAP_NO_DOWN</code> 3, <code>CURSOR_SNAP_NO_RIGHT</code> 4, <code>CURSOR_SNAP_NO_LEFT</code> 5; <code>MoveGridCursor</code>
+<code>CURSOR_SNAP_NO_UP</code> 2, <code>CURSOR_SNAP_NO_DOWN</code> 3, <code>CURSOR_SNAP_NO_RIGHT</code> 4, <code>CURSOR_SNAP_NO_LEFT</code> 5; <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L497"><code>MoveGridCursor</code></a>
 passes <code>CURSOR_SNAP_NO_RIGHT</code> and <code>CURSOR_SNAP_NO_LEFT</code> in <code>rowMode</code> rather than <code>columnMode</code>). A vertical move
 that finds none moves a whole level; a sideways move that finds none turns the grid. During a turn or a level move
-the caption rides on the cursor&#39;s cell (<code>UpdateCursorDuringMove</code>); at the end the cursor settles on the cell it was
+the caption rides on the cursor&#39;s cell (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L665"><code>UpdateCursorDuringMove</code></a>); at the end the cursor settles on the cell it was
 heading for, or on a node next to it, and if there is none the caption reads &quot;Unknown&quot;.</p>
 <p>The caption itself, the node&#39;s name and titles on a plate that slides from cell to cell, is drawn by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a>
-(<code>UpdateCaption</code>, <code>PlaceCellCaption</code>); while it slides the menu takes no input.</p>
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L1130"><code>UpdateCaption</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L1101"><code>PlaceCellCaption</code></a>); while it slides the menu takes no input.</p>
 <h2 id="turning-tilting-and-moving-a-level">Turning, tilting and moving a level</h2>
 <p>A turn (<code>GRID_MENU_TURN_LEFT</code> and <code>GRID_MENU_TURN_RIGHT</code>) loads Lain&#39;s three turning clips, waits for the reads and
 for her current idle clip to end, then starts <code>SCENE_CMD_TURN_LEFT</code> or <code>SCENE_CMD_TURN_RIGHT</code> with the first clip
@@ -147,16 +147,16 @@ and plays sound 6. The state ends with the last clip.</p>
 <p>States 11, 12, 14 and 15 share the turn&#39;s code (11 and 12 with <code>GRID_MENU_TURN_LEFT</code>, 14 and 15 with
 <code>GRID_MENU_TURN_RIGHT</code>), but nothing enters them.</p>
 <h2 id="opening-a-node">Opening a node</h2>
-<p>Circle asks <code>PickCursorClipSet</code> which of Lain&#39;s five clip sets to play. On an empty cell there is none, and only
+<p>Circle asks <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c#L191"><code>PickCursorClipSet</code></a> which of Lain&#39;s five clip sets to play. On an empty cell there is none, and only
 <code>gHarumagePercent</code> counts the press. Otherwise sound 0 plays, the set&#39;s four clips load, and <code>GRID_MENU_OPEN_NODE</code>
 waits for them. When the first starts, the scene begins the cell&#39;s flight (<code>SCENE_CMD_CELL_FLIGHT</code>, <code>gOpeningNode</code>
 set). When the last ends the menu returns to its resting state and, for sets below <code>OPEN_CLIP_REFUSE_SPARK</code>
 (<code>OPEN_CLIP_SPIN_AWAY</code> (0) and <code>OPEN_CLIP_COLLAPSE_SPLIT</code> (1) in <code>enum NodeOpenClipSet</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/lapks_player.h"><code>include/lapks_player.h</code></a>), opens the node:</p>
 <ul>
-<li><strong>A media node.</strong> The music fades, the node&#39;s name and words are written into VRAM at X 320 (<code>TEXT_UPLOAD_SMALL</code>) for the media player to show, Lain&#39;s idle clips are freed, and <code>RunMediaPlayer</code> runs with the node&#39;s track, its end-roll bit and its image parts (<a href="systems--media-player.html">media-player.md</a>). It returns <code>MEDIA_RESULT_COMPLETE</code> when the track played to its end (and always for the voice screen): the node is marked opened (<code>MarkNodeOpened</code>) and its cell takes the opened model. It returns <code>MEDIA_RESULT_END_ROLL</code> after an end roll: the menu counts it, marks the node, runs the continue prompt (<code>RunContinuePrompt</code>) and leaves. If the player chose one of the node&#39;s words, <code>FindNodeSharingWord</code> looks for another node with it: found, the cursor goes to it and the scene travels there with Lain&#39;s frame hidden (<code>GRID_MENU_LINK_TRAVEL</code>, <code>SCENE_CMD_TRAVEL_TO_CURSOR</code> in <code>LINK_TRAVEL_MOVE</code> (0)), and the frame flashes back in (<code>SCENE_CMD_FLASH_CLIP_FRAME</code> in <code>LINK_TRAVEL_FLASH</code> (1)); not found, sound 28 and a panel (<code>DrawNoSharedNodePanel</code>) until circle (<code>GRID_MENU_NO_SHARED_NODE</code>).</li>
-<li><strong>An upgrade node (<code>NODE_KIND_UPGRADE</code>).</strong> <code>RunUpgradeScreen</code>; if the upgrade is taken the node is marked, its cell emptied and <code>gUpgradesApplied</code> counted.</li>
-<li><strong>A gate (<code>NODE_KIND_GATE</code>).</strong> <code>RunGateScreen</code>; the node is marked and its cell emptied.</li>
-<li><strong>A P2 node (<code>NODE_KIND_P2</code>).</strong> Its bit is set in <code>gP2NodesOpened</code>, <code>RunP2Screen</code> runs, and the node is marked and its cell emptied.</li>
+<li><strong>A media node.</strong> The music fades, the node&#39;s name and words are written into VRAM at X 320 (<code>TEXT_UPLOAD_SMALL</code>) for the media player to show, Lain&#39;s idle clips are freed, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L78"><code>RunMediaPlayer</code></a> runs with the node&#39;s track, its end-roll bit and its image parts (<a href="systems--media-player.html">media-player.md</a>). It returns <code>MEDIA_RESULT_COMPLETE</code> when the track played to its end (and always for the voice screen): the node is marked opened (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c#L147"><code>MarkNodeOpened</code></a>) and its cell takes the opened model. It returns <code>MEDIA_RESULT_END_ROLL</code> after an end roll: the menu counts it, marks the node, runs the continue prompt (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/continue_prompt.c#L40"><code>RunContinuePrompt</code></a>) and leaves. If the player chose one of the node&#39;s words, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c#L111"><code>FindNodeSharingWord</code></a> looks for another node with it: found, the cursor goes to it and the scene travels there with Lain&#39;s frame hidden (<code>GRID_MENU_LINK_TRAVEL</code>, <code>SCENE_CMD_TRAVEL_TO_CURSOR</code> in <code>LINK_TRAVEL_MOVE</code> (0)), and the frame flashes back in (<code>SCENE_CMD_FLASH_CLIP_FRAME</code> in <code>LINK_TRAVEL_FLASH</code> (1)); not found, sound 28 and a panel (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L1031"><code>DrawNoSharedNodePanel</code></a>) until circle (<code>GRID_MENU_NO_SHARED_NODE</code>).</li>
+<li><strong>An upgrade node (<code>NODE_KIND_UPGRADE</code>).</strong> <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/upgrade.c#L56"><code>RunUpgradeScreen</code></a>; if the upgrade is taken the node is marked, its cell emptied and <code>gUpgradesApplied</code> counted.</li>
+<li><strong>A gate (<code>NODE_KIND_GATE</code>).</strong> <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L49"><code>RunGateScreen</code></a>; the node is marked and its cell emptied.</li>
+<li><strong>A P2 node (<code>NODE_KIND_P2</code>).</strong> Its bit is set in <code>gP2NodesOpened</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c#L163"><code>RunP2Screen</code></a> runs, and the node is marked and its cell emptied.</li>
 </ul>
 <p>The music fades back in afterwards, and after the media player the menu skips two frames of input. The refusal sets
 (<code>OPEN_CLIP_REFUSE_SPARK</code> (2) through <code>OPEN_CLIP_REFUSE_VANISH</code> (4)) open
@@ -173,7 +173,7 @@ nothing. Every frame of <code>GRID_MENU_OPEN_NODE</code> except the one on which
 </thead>
 <tbody>
 <tr><td><code>JUMP_TO_INIT</code> (0)</td><td>The caption moves to (138, 106), switches to <code>CAPTION_STYLE_PLAIN</code> and reads &quot;Jump To&quot;; the panel&#39;s two digits show the current level, counted from 1</td></tr>
-<tr><td><code>JUMP_TO_SLIDE_IN</code> (1)</td><td>The panel slides in, nine frames (<code>SlideJumpToSpritesIn</code>), while the caption settles</td></tr>
+<tr><td><code>JUMP_TO_SLIDE_IN</code> (1)</td><td>The panel slides in, nine frames (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L906"><code>SlideJumpToSpritesIn</code></a>), while the caption settles</td></tr>
 <tr><td><code>JUMP_TO_CHOOSE</code> (2)</td><td>Up raises the level and down lowers it, by one a press, at most five from the current level and within the Site&#39;s levels; an arrow changes colour as the level moves and hides at the limit. Circle accepts, cross cancels, and leaving restores <code>CAPTION_STYLE_RESTORE_CELL</code></td></tr>
 <tr><td><code>JUMP_TO_SLIDE_OUT</code> (3)</td><td>The panel slides out</td></tr>
 <tr><td><code>JUMP_TO_CHECK_TRAVEL</code> (4)</td><td>If the chosen level changed (<code>gJumpToLevelChanged</code>), advances to <code>JUMP_TO_LOAD_CLIP</code>; otherwise returns to the resting state</td></tr>
@@ -184,7 +184,7 @@ nothing. Every frame of <code>GRID_MENU_OPEN_NODE</code> except the one on which
 </tbody>
 </table>
 </div>
-<p>The digits come from one texture: 0 to 7 in a row at V 24, 8 and 9 at V 56, 24 texels each (<code>SetJumpToDigits</code>).</p>
+<p>The digits come from one texture: 0 to 7 in a row at V 24, 8 and 9 at V 56, 24 texels each (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L974"><code>SetJumpToDigits</code></a>).</p>
 <h2 id="the-system-menu">The system menu</h2>
 <p>Triangle (<code>GRID_MENU_SYSTEM_MENU</code>) plays sound 7, loads Lain&#39;s system-menu clip and steps through
 <code>enum SystemMenuStep</code>:</p>
@@ -197,19 +197,19 @@ nothing. Every frame of <code>GRID_MENU_OPEN_NODE</code> except the one on which
 <tr><td><code>SYSTEM_MENU_LOAD_CLIP</code> (0)</td><td>Loads and polls the system-menu clip; once read, sends <code>SCENE_CMD_RING_BURST</code></td></tr>
 <tr><td><code>SYSTEM_MENU_WAIT_BURST</code> (1)</td><td>Waits for the clip and the burst to finish</td></tr>
 <tr><td><code>SYSTEM_MENU_START_RISE</code> (2), <code>SYSTEM_MENU_WAIT_RISE</code> (3)</td><td>Sends <code>SCENE_CMD_VIEW_TO_TOP</code> and waits for the camera path</td></tr>
-<tr><td><code>SYSTEM_MENU_OPEN</code> (4)</td><td>Runs <code>StepSystemMenuOpen</code> until the menu is open</td></tr>
-<tr><td><code>SYSTEM_MENU_RUN</code> (5)</td><td>Runs <code>UpdateSystemMenu</code> (<a href="systems--system-menu.html">system-menu.md</a>); <code>MENU_RESULT_EXIT</code> advances to closing, <code>MENU_RESULT_LOAD</code> or <code>MENU_RESULT_CHANGE</code> leaves <code>RunGridMenu</code> with <code>GRID_MENU_EXIT_LOAD</code> or <code>GRID_MENU_EXIT_SITE_CHANGE</code></td></tr>
-<tr><td><code>SYSTEM_MENU_START_CLOSE</code> (6), <code>SYSTEM_MENU_CLOSE</code> (7)</td><td>Sends <code>SCENE_CMD_VIEW_TO_FRONT</code> and runs <code>StepSystemMenuClose</code></td></tr>
+<tr><td><code>SYSTEM_MENU_OPEN</code> (4)</td><td>Runs <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L592"><code>StepSystemMenuOpen</code></a> until the menu is open</td></tr>
+<tr><td><code>SYSTEM_MENU_RUN</code> (5)</td><td>Runs <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L724"><code>UpdateSystemMenu</code></a> (<a href="systems--system-menu.html">system-menu.md</a>); <code>MENU_RESULT_EXIT</code> advances to closing, <code>MENU_RESULT_LOAD</code> or <code>MENU_RESULT_CHANGE</code> leaves <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a> with <code>GRID_MENU_EXIT_LOAD</code> or <code>GRID_MENU_EXIT_SITE_CHANGE</code></td></tr>
+<tr><td><code>SYSTEM_MENU_START_CLOSE</code> (6), <code>SYSTEM_MENU_CLOSE</code> (7)</td><td>Sends <code>SCENE_CMD_VIEW_TO_FRONT</code> and runs <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L1470"><code>StepSystemMenuClose</code></a></td></tr>
 <tr><td><code>SYSTEM_MENU_WAIT_RETURN</code> (8)</td><td>Waits for <code>gGridBusy == 0</code> and returns to <code>gGridMenuReturnState</code></td></tr>
 </tbody>
 </table>
 </div>
 <h2 id="idle">Idle</h2>
-<p><code>gIdleFrames</code> counts frames with no pad event in the resting states. Lain&#39;s idle clips (<code>UpdateIdleClips</code>) keep
+<p><code>gIdleFrames</code> counts frames with no pad event in the resting states. Lain&#39;s idle clips (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c#L531"><code>UpdateIdleClips</code></a>) keep
 playing; from 100 idle frames on, new ones are loaded, one at a time, chosen at random from <code>gIdleClipParts</code> (38
 entries, every other one <code>LAPKS.BIN</code> part 8). After 500 idle frames, with no clip read outstanding,
 <code>GRID_MENU_IDLE_MEDIA</code> sends <code>SCENE_CMD_QUAD_EXPAND</code> (the expanding quad), waits for the scene, clears the screen,
-frees the idle clips, fades the music, plays sound 30 and an idle media (<code>PlayIdleMedia</code>,
+frees the idle clips, fades the music, plays sound 30 and an idle media (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1413"><code>PlayIdleMedia</code></a>,
 <a href="systems--media-player.html">media-player.md</a>), then returns to the resting state; <code>gDokudenpaCount</code> counts these, up to 9.</p>
 </article>
 <footer class="running-foot">

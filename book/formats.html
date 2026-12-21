@@ -59,7 +59,7 @@ is the specification; each section names the routine that reads one.</p>
 movies and the audio are each disc&#39;s own (INS16 to INS22 are on both).</p>
 <h3 id="how-the-game-finds-a-file">How the game finds a file</h3>
 <p>The game reads by table, not by name. <code>gDiscFiles</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>) holds, for each file of the disc in the
-drive, its first sector and its size (<code>DiscFile</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h"><code>include/media_player.h</code></a>): one row per file in the order the
+drive, its first sector and its size (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h#L47"><code>DiscFile</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h"><code>include/media_player.h</code></a>): one row per file in the order the
 files lie on the disc, row 0 the executable. It has room for 100 rows; at start it holds disc 1&#39;s 69, and when
 the player changes discs <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_change.c"><code>src/disc_change.c</code></a> copies <code>gDisc1Files</code> (69 rows) or <code>gDisc2Files</code> (57) into it. Rows 0
 to 7 hold the same files on both discs (row 6 the disc&#39;s site file), so the code names them by number:</p>
@@ -78,7 +78,7 @@ to 7 hold the same files on both discs (row 6 the disc&#39;s site file), so the 
 </table>
 </div>
 <p>Rows 0 to 2 (the executable, <code>SYSTEM.CNF</code>, the <code>.INF</code> file) are read by nothing. A movie is named by its row:
-each of the 736 tracks of <code>gTracks</code> (<code>Track</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h"><code>include/media_player.h</code></a>) is either a movie (82 tracks), giving its
+each of the 736 tracks of <code>gTracks</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h#L37"><code>Track</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h"><code>include/media_player.h</code></a>) is either a movie (82 tracks), giving its
 row on its own disc and its frame count, or an XA channel (654), giving the XA file, the channel (0 to 31) and
 the channel&#39;s size in bytes. The XA file is a row of <code>gXaFiles</code>, which lists the audio files&#39; rows so that its
 <em>k</em>th row is the file numbered <em>k</em> (LAIN01.XA to LAIN21.XA) on whichever disc holds it.</p>
@@ -86,12 +86,12 @@ the channel&#39;s size in bytes. The XA file is a row of <code>gXaFiles</code>, 
 word (72 and 20 for 69 and 18). The movies and the audio files, which are read as raw Mode 2 sectors, are
 measured in sectors of 2,336 bytes (each sector less its sync and header), so their rows are larger than the
 sizes the file system gives, which count 2,048 bytes a sector.</p>
-<p><code>IdentifyDisc</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_id.c"><code>src/disc_id.c</code></a>) tells the discs apart by searching the file system for <code>\LAIN_1.INF;1</code> and
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_id.c#L131"><code>IdentifyDisc</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_id.c"><code>src/disc_id.c</code></a>) tells the discs apart by searching the file system for <code>\LAIN_1.INF;1</code> and
 <code>\LAIN_2.INF;1</code>; it reads neither file. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c"><code>src/cd.c</code></a> also has two routines that search the file system by name
-(<code>RequestNamedFileRead</code>, <code>FindFileSector</code>); nothing calls them.</p>
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L211"><code>RequestNamedFileRead</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L314"><code>FindFileSector</code></a>); nothing calls them.</p>
 <h3 id="reading">Reading</h3>
 <p><code>RequestFileRead(file, dest)</code> and <code>RequestFilePartRead(file, part, parts, dest)</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c"><code>src/cd.c</code></a>) queue a read of a
-whole file or of one part of it; the queue holds 24 requests and <code>PollCdRequest</code> reports one done. LIBCD&#39;s sync
+whole file or of one part of it; the queue holds 24 requests and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L328"><code>PollCdRequest</code></a> reports one done. LIBCD&#39;s sync
 and ready callbacks do the work: seek (<code>CdlSetloc</code>), set double speed with whole sectors (`CdlModeSpeed |
 CdlModeSize1<code>), and read (</code>CdlReadN<code>). For each sector </code>HandleCdReady` reads the 12-byte header, checks that the
 sectors arrive in order and copies the 2,048 bytes of data to the destination; a sector out of order fails the
@@ -100,7 +100,7 @@ read. The last sector is copied only as far as the size asks, rounded up to a wo
 <p><code>BIN.BIN</code>, <code>LAPKS.BIN</code>, <code>SND.BIN</code>, <code>VOICE.BIN</code> and the site files are archives with no header or directory: the
 executable&#39;s tables are their only index. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/file_parts.c"><code>src/file_parts.c</code></a> declares one table per file (<code>gBinParts[44]</code>,
 <code>gLapksParts[59]</code>, <code>gSndParts[4]</code>, <code>gVoiceParts[639]</code>, <code>gSiteAParts[790]</code>, <code>gSiteBParts[558]</code>), each row a
-<code>FilePart</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/cd.h"><code>include/cd.h</code></a>): the part&#39;s first sector counted from the file&#39;s first, and its size in bytes. Every
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/cd.h#L7"><code>FilePart</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/cd.h"><code>include/cd.h</code></a>): the part&#39;s first sector counted from the file&#39;s first, and its size in bytes. Every
 part starts on a sector boundary. Moving a part on the disc means changing its table.</p>
 <h2 id="standard-playstation-formats">Standard PlayStation formats</h2>
 <div class="table-wrap">
@@ -111,10 +111,10 @@ part starts on a sector boundary. Moving a part on the disc means changing its t
 <tbody>
 <tr><td>PS-X executable and <code>SYSTEM.CNF</code></td><td>the root</td><td>The console&#39;s BIOS</td></tr>
 <tr><td>TIM image</td><td>inside <code>BIN.BIN</code> and the site files (most of them packed, below), and 35 arrays in the executable</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c"><code>src/graphics.c</code></a> and the screens that show them</td></tr>
-<tr><td>TMD model</td><td>78 arrays in the executable (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/band_tmd.c"><code>src/band_tmd.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/ring_tmd.c"><code>src/ring_tmd.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_cube_tmd.c"><code>src/media_cube_tmd.c</code></a>, ...)</td><td><code>GsMapModelingData</code> and <code>GsLinkObject4</code>, called from <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c"><code>src/graphics.c</code></a></td></tr>
-<tr><td>VAB sound bank, header and body</td><td><code>SND.BIN</code> parts 0 and 1</td><td><code>SsVabOpenHead</code>, <code>SsVabTransBody</code>, called from <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c"><code>src/sound.c</code></a></td></tr>
-<tr><td>SEQ music</td><td><code>SND.BIN</code> parts 2 and 3</td><td><code>SsSeqOpen</code>, <code>SsSeqPlay</code>, called from <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c"><code>src/sound.c</code></a></td></tr>
-<tr><td>STR movie: video sectors interleaved with XA audio</td><td><code>MOVIE/*.STR</code>, <code>MOVIE2/ENDROLL1.STR</code></td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>, through LIBCD&#39;s stream ring (<code>StSetRing</code>, <code>StGetNext</code>); the video is NITR-BS, below</td></tr>
+<tr><td>TMD model</td><td>78 arrays in the executable (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/band_tmd.c"><code>src/band_tmd.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/ring_tmd.c"><code>src/ring_tmd.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_cube_tmd.c"><code>src/media_cube_tmd.c</code></a>, ...)</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/libgs/gs_105.c#L9"><code>GsMapModelingData</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/libgs/objt.c#L16"><code>GsLinkObject4</code></a>, called from <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c"><code>src/graphics.c</code></a></td></tr>
+<tr><td>VAB sound bank, header and body</td><td><code>SND.BIN</code> parts 0 and 1</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/snd/vs_vh2.c#L7"><code>SsVabOpenHead</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/snd/vm/vs_vtb.c#L12"><code>SsVabTransBody</code></a>, called from <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c"><code>src/sound.c</code></a></td></tr>
+<tr><td>SEQ music</td><td><code>SND.BIN</code> parts 2 and 3</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/snd/ssopenq.c#L5"><code>SsSeqOpen</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/snd/ssplay.c#L6"><code>SsSeqPlay</code></a>, called from <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c"><code>src/sound.c</code></a></td></tr>
+<tr><td>STR movie: video sectors interleaved with XA audio</td><td><code>MOVIE/*.STR</code>, <code>MOVIE2/ENDROLL1.STR</code></td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>, through LIBCD&#39;s stream ring (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/cd/cdrom.c#L9"><code>StSetRing</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/cd/c_009.c#L12"><code>StGetNext</code></a>); the video is NITR-BS, below</td></tr>
 <tr><td>XA-ADPCM audio</td><td><code>XA/*.XA</code></td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>, choosing a channel with the CD filter (<code>CdlSetfilter</code>, file 1)</td></tr>
 </tbody>
 </table>
@@ -124,7 +124,7 @@ into the program, with its address, size and SHA-256. The movies examined are 32
 examined hold 32 channels of mono 4-bit ADPCM at 18.9 kHz, and the movies&#39; audio sectors have the same coding.</p>
 <h2 id="the-games-own-formats">The game&#39;s own formats</h2>
 <h3 id="napk-packed-data">&quot;napk&quot;: packed data</h3>
-<p>Most parts of <code>BIN.BIN</code> and the site files are packed. <code>UnpackNapk</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/napk.c"><code>src/napk.c</code></a>) reads:</p>
+<p>Most parts of <code>BIN.BIN</code> and the site files are packed. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/napk.c#L11"><code>UnpackNapk</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/napk.c"><code>src/napk.c</code></a>) reads:</p>
 <div class="table-wrap">
 <table>
 <thead>
@@ -140,7 +140,7 @@ examined hold 32 channels of mono 4-bit ADPCM at 18.9 kHz, and the movies&#39; a
 <p>The stream is groups of a flag byte and up to eight items, the flag&#39;s bits read from the most significant: a 0
 bit is one literal byte; a 1 bit is two bytes, a distance less one and a length less three, and copies that many
 bytes from that far back in the output (so 1 to 256 bytes back, 3 to 258 long). The output goes to a block of
-the heap (<code>AllocHeapBlock</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c"><code>src/heap.c</code></a>) of the unpacked size.</p>
+the heap (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c#L31"><code>AllocHeapBlock</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c"><code>src/heap.c</code></a>) of the unpacked size.</p>
 <p>Unpacked, every packed part of these files is a TIM image except one: <code>BIN.BIN</code> part 20, a text file.</p>
 <div class="table-wrap">
 <table>
@@ -156,9 +156,9 @@ the heap (<code>AllocHeapBlock</code>, <a class="src-ref" href="https://github.c
 </div>
 <p>Which part each screen loads is in its unit: <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a> for the loading screens, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/about.c"><code>src/about.c</code></a> for the About
 screen, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/upgrade.c"><code>src/upgrade.c</code></a> for the upgrade screen; the site images are named by the nodes&#39; <code>imageParts</code>
-(<code>Node</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/nodes.h"><code>include/nodes.h</code></a>) and read by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>, and the voice screen&#39;s by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/voice_screen.c"><code>src/voice_screen.c</code></a>.</p>
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/nodes.h#L26"><code>Node</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/nodes.h"><code>include/nodes.h</code></a>) and read by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>, and the voice screen&#39;s by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/voice_screen.c"><code>src/voice_screen.c</code></a>.</p>
 <h3 id="lapk-the-animation-clips-lapksbin">&quot;lapk&quot;: the animation clips (<code>LAPKS.BIN</code>)</h3>
-<p>Each of the 59 parts of <code>LAPKS.BIN</code> is one clip. <code>OpenClip</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c"><code>src/clip.c</code></a>) reads its header:</p>
+<p>Each of the 59 parts of <code>LAPKS.BIN</code> is one clip. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c#L301"><code>OpenClip</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c"><code>src/clip.c</code></a>) reads its header:</p>
 <div class="table-wrap">
 <table>
 <thead>
@@ -167,17 +167,17 @@ screen, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master
 <tbody>
 <tr><td class="align-right">0</td><td>the tag &quot;lapk&quot; and a word the code skips</td></tr>
 <tr><td class="align-right">8</td><td>the frame count (a word; 1 to 53 in the clips on the disc)</td></tr>
-<tr><td class="align-right">12</td><td>one 12-byte <code>ClipFrame</code> per frame: the frame&#39;s offset from the end of this table, its position (two halfwords), and its sound cue (a word)</td></tr>
+<tr><td class="align-right">12</td><td>one 12-byte <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c#L13"><code>ClipFrame</code></a> per frame: the frame&#39;s offset from the end of this table, its position (two halfwords), and its sound cue (a word)</td></tr>
 <tr><td class="align-right"></td><td>the frames</td></tr>
 </tbody>
 </table>
 </div>
-<p>A frame is a <code>ClipChunk</code>: its width and height (halfwords), its luminance and chrominance quantisers, the offset
+<p>A frame is a <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c#L19"><code>ClipChunk</code></a>: its width and height (halfwords), its luminance and chrominance quantisers, the offset
 of its mask counted from that offset&#39;s own field, then the frame&#39;s NITR-BS bitstream (below). The mask is a
-<code>ClipMask</code>: a word nothing reads, the unpacked length, then the mask packed as &quot;napk&quot;&#39;s stream is (the same
-flag bytes and two-byte copies, with no header of its own). <code>DecodeClipFrame</code> decodes the image with the MDEC
-one 16-pixel column at a time, applies the mask to each column (<code>ApplyClipMask</code>) and loads it into VRAM. The
-frame&#39;s sound cue is handed back to the clip player (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c"><code>src/lapks_player.c</code></a>) in <code>ClipFrameInfo</code>.</p>
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c#L27"><code>ClipMask</code></a>: a word nothing reads, the unpacked length, then the mask packed as &quot;napk&quot;&#39;s stream is (the same
+flag bytes and two-byte copies, with no header of its own). <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c#L161"><code>DecodeClipFrame</code></a> decodes the image with the MDEC
+one 16-pixel column at a time, applies the mask to each column (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c#L99"><code>ApplyClipMask</code></a>) and loads it into VRAM. The
+frame&#39;s sound cue is handed back to the clip player (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c"><code>src/lapks_player.c</code></a>) in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/clip.h#L4"><code>ClipFrameInfo</code></a>.</p>
 <p>Unpacked, the mask has two bits for each pixel, a byte for four, in rows of a quarter of the frame&#39;s width. A
 pixel&#39;s code 0 clears it to 0, which the GPU draws as transparent in a texture; 1 and 2 keep it with bit 15 (the
 GPU&#39;s semi-transparency bit) set; 3 keeps it with bit 15 clear, but where both pixels of a half byte are 3 they are left as
@@ -185,43 +185,43 @@ decoded. A byte of 0 clears its four pixels and a byte of
 255 leaves them as decoded, without looking at the codes.</p>
 <h3 id="nitr-bs-the-video-bitstream">NITR-BS: the video bitstream</h3>
 <p>The movies and the clips code their pictures as NITR-BS bitstreams rather than the MDEC bitstreams of Sony&#39;s
-movie library. A movie frame, as the stream ring hands it over, is a <code>MovieFrame</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h"><code>include/media_player.h</code></a>):
+movie library. A movie frame, as the stream ring hands it over, is a <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h#L66"><code>MovieFrame</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/media_player.h"><code>include/media_player.h</code></a>):
 its luminance and chrominance quantisers (a byte each), its number (a halfword, which the end roll reads),
 then the bitstream. Every bitstream opens
-with its count of MDEC run/level codes (a word). <code>UnpackNitrBsFrame</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/nitrbs/DECODE.s"><code>src/lib/nitrbs/DECODE.s</code></a>, declared in
-<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/DECODE.h"><code>include/DECODE.h</code></a>) turns the bitstream into those codes, which <code>DecDCTin</code> and <code>DecDCTout</code> (LIBPRESS) decode
-into pixels. It looks codes up in <code>gSignedRunLevelCodes</code>, which <code>BuildSignedRunLevelCodes</code>
+with its count of MDEC run/level codes (a word). <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/nitrbs/DECODE.s#L73"><code>UnpackNitrBsFrame</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/nitrbs/DECODE.s"><code>src/lib/nitrbs/DECODE.s</code></a>, declared in
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/DECODE.h"><code>include/DECODE.h</code></a>) turns the bitstream into those codes, which <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/press/libpress.c#L160"><code>DecDCTin</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/press/libpress.c#L175"><code>DecDCTout</code></a> (LIBPRESS) decode
+into pixels. It looks codes up in <code>gSignedRunLevelCodes</code>, which <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/nitrbs/INIT.c#L5"><code>BuildSignedRunLevelCodes</code></a>
 (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/nitrbs/INIT.c"><code>src/lib/nitrbs/INIT.c</code></a>) fills from a table of 111 codes followed by the same codes with their level negated.
-The two kinds of picture use different tables: a movie&#39;s is <code>gNitrBsRunLevelCodes</code> (in <code>DECODE.s</code>, handed to it by
-<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a> before a movie starts), a clip&#39;s <code>gRunLevelCodes</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c"><code>src/clip.c</code></a>, by <code>InitClipDecoder</code>).
-<code>DecodeClipFrame</code> refuses a clip frame of more than 0x3FFFF codes or of 360 rows or more.</p>
+The two kinds of picture use different tables: a movie&#39;s is <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/nitrbs/DECODE.s#L753"><code>gNitrBsRunLevelCodes</code></a> (in <code>DECODE.s</code>, handed to it by
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a> before a movie starts), a clip&#39;s <code>gRunLevelCodes</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c"><code>src/clip.c</code></a>, by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c#L290"><code>InitClipDecoder</code></a>).
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c#L161"><code>DecodeClipFrame</code></a> refuses a clip frame of more than 0x3FFFF codes or of 360 rows or more.</p>
 <h3 id="voicebin-and-the-voice-clips-names"><code>VOICE.BIN</code> and the voice clips&#39; names</h3>
 <p><code>VOICE.BIN</code> holds 639 clips of 16-bit PCM with no header; the code copies each clip as samples. Three of them
 (parts 9 to 11) begin with a RIFF header, which is copied as samples like the rest. What each clip is
 called is not in the file: <code>BIN.BIN</code> part 20, unpacked, is a text of 639 lines ended by carriage return and line
 feed, line <em>n</em> the name of part <em>n</em>, from A.WAV to U_ZU.WAV: syllables such as KA.WAV and KYA.WAV, and names
 joined by an underscore such as A_CAVE.WAV and A_END.WAV.</p>
-<p><code>BuildSpeechPcm</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c"><code>src/speech.c</code></a>) reads that text into <code>gVoicePartNames</code>, turns a romaji string into WAV names
-(<code>%c_%c.WAV</code> or <code>%c_%s.WAV</code> for a join where the list has one), finds each name&#39;s line, reads that part (<code>LoadSpeechClip</code>),
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c#L201"><code>BuildSpeechPcm</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c"><code>src/speech.c</code></a>) reads that text into <code>gVoicePartNames</code>, turns a romaji string into WAV names
+(<code>%c_%c.WAV</code> or <code>%c_%s.WAV</code> for a join where the list has one), finds each name&#39;s line, reads that part (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c#L87"><code>LoadSpeechClip</code></a>),
 trims the joins and joins the clips into one buffer of PCM (<code>gSpeechPcm</code>). The search covers 638 lines
 (<code>VOICE_NAME_COUNT</code>), one fewer than the list: a name it does not find leaves it at 638, the last part
 (U_ZU.WAV), so that clip is played for its own name as for any name the list lacks.</p>
 <h3 id="sndbin"><code>SND.BIN</code></h3>
 <p>Four parts (<code>gSndParts</code>): the sound bank&#39;s VAB header (18,976 bytes, sector 0) and body (413,312 bytes, sector
 10), the grid&#39;s music (a SEQ of 1,402 bytes, sector 212) and the About screen&#39;s music (727 bytes, sector 213).
-<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c"><code>src/sound.c</code></a> reads the header into <code>sVabHeader</code>, which has exactly that size, opens the bank (<code>SsVabOpenHead</code>),
-sends the body to the sound processor (<code>SsVabTransBody</code>) and opens both sequences on the one bank (<code>SsSeqOpen</code>).</p>
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c"><code>src/sound.c</code></a> reads the header into <code>sVabHeader</code>, which has exactly that size, opens the bank (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/snd/vs_vh2.c#L7"><code>SsVabOpenHead</code></a>),
+sends the body to the sound processor (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/snd/vm/vs_vtb.c#L12"><code>SsVabTransBody</code></a>) and opens both sequences on the one bank (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/snd/ssopenq.c#L5"><code>SsSeqOpen</code></a>).</p>
 <h3 id="the-save-file">The save file</h3>
 <p>The game keeps one save on the card in the first port, in the file <code>BISLPS-01603LAINdata</code> (the same name on
-both discs) of one 8 KB block. Its layout is <code>CardSaveBlock</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/card.h"><code>include/card.h</code></a>); <code>PackCardSaveBlock</code> and
-<code>UnpackCardSaveBlock</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a>) write and read it:</p>
+both discs) of one 8 KB block. Its layout is <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/card.h#L51"><code>CardSaveBlock</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/card.h"><code>include/card.h</code></a>); <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L408"><code>PackCardSaveBlock</code></a> and
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L511"><code>UnpackCardSaveBlock</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a>) write and read it:</p>
 <div class="table-wrap">
 <table>
 <thead>
 <tr><th class="align-right">Offset</th><th class="align-right">Size</th><th>Holds</th></tr>
 </thead>
 <tbody>
-<tr><td class="align-right">0</td><td class="align-right">512</td><td><code>CardHeader</code>, a copy of <code>gCardHeaderTemplate</code>: &quot;SC&quot;, 0x13 (an icon of three frames), one block</td></tr>
+<tr><td class="align-right">0</td><td class="align-right">512</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/card.h#L8"><code>CardHeader</code></a>, a copy of <code>gCardHeaderTemplate</code>: &quot;SC&quot;, 0x13 (an icon of three frames), one block</td></tr>
 <tr><td class="align-right">4</td><td class="align-right">&lt; 64</td><td>the title, Shift-JIS: a prefix (<code>gCardTitlePrefix</code>, or one time in 70 <code>gCardTitlePrefixRare</code>), the load number, and one of the player&#39;s counters chosen at random</td></tr>
 <tr><td class="align-right">96</td><td class="align-right">32</td><td>the icon&#39;s 16-colour palette</td></tr>
 <tr><td class="align-right">128</td><td class="align-right">384</td><td>the icon&#39;s three frames, 16 by 16 pixels of 4 bits</td></tr>
@@ -229,17 +229,17 @@ both discs) of one 8 KB block. Its layout is <code>CardSaveBlock</code> (<a clas
 <tr><td class="align-right">516</td><td class="align-right">20</td><td>the player&#39;s name (<code>gPlayerName</code>)</td></tr>
 <tr><td class="align-right">536</td><td class="align-right">4</td><td>the load count</td></tr>
 <tr><td class="align-right">540</td><td class="align-right">18</td><td>nine halfwords, in order <code>currentDisc</code>, <code>gatesOpened</code>, <code>p2NodesOpened</code>, <code>upgradesApplied</code>, <code>endRollCount</code>, <code>cursorColumn</code>, <code>cursorRow</code>, <code>otherDiscCursorColumn</code>, <code>otherDiscCursorRow</code></td></tr>
-<tr><td class="align-right">558</td><td class="align-right">2,864</td><td><code>nodes[716]</code>: for each node of <code>gNodes</code>, bytes 34 to 37 of its <code>Node</code> (the upper half of <code>flags</code> and <code>unlockedBy</code>)</td></tr>
+<tr><td class="align-right">558</td><td class="align-right">2,864</td><td><code>nodes[716]</code>: for each node of <code>gNodes</code>, bytes 34 to 37 of its <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/nodes.h#L26"><code>Node</code></a> (the upper half of <code>flags</code> and <code>unlockedBy</code>)</td></tr>
 <tr><td class="align-right">3,456</td><td class="align-right">27</td><td>the checks: byte <em>i</em> is the exclusive or of the 128 bytes of page <em>i</em>, for the 27 pages before it</td></tr>
 </tbody>
 </table>
 </div>
-<p><code>CardSaveData</code> ends at 3,424; the bytes up to the checks are zero. <code>PackCardSaveBlock</code> returns 28, the number of
-128-byte pages that hold all this, and the writer sends 28 pages (3,584 bytes). <code>UnpackCardSaveBlock</code> refuses a
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/card.h#L30"><code>CardSaveData</code></a> ends at 3,424; the bytes up to the checks are zero. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L408"><code>PackCardSaveBlock</code></a> returns 28, the number of
+128-byte pages that hold all this, and the writer sends 28 pages (3,584 bytes). <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L511"><code>UnpackCardSaveBlock</code></a> refuses a
 save if any check fails, then if the signature is wrong.</p>
 <h2 id="oddities">Oddities</h2>
 <ul>
-<li><strong>A save block is built to measure a read.</strong> Both places that read a save (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c"><code>src/kana_entry.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c"><code>src/system_menu.c</code></a>) call <code>PackCardSaveBlock</code> on the buffer the card is then read into, only for the length it returns: the whole block is filled and checksummed, then overwritten by the read.</li>
+<li><strong>A save block is built to measure a read.</strong> Both places that read a save (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c"><code>src/kana_entry.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c"><code>src/system_menu.c</code></a>) call <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L408"><code>PackCardSaveBlock</code></a> on the buffer the card is then read into, only for the length it returns: the whole block is filled and checksummed, then overwritten by the read.</li>
 <li><strong>The last voice clip is reached by failing.</strong> See <code>VOICE.BIN</code> above.</li>
 <li><strong>Unread rows and routines.</strong> <code>gDiscFiles</code>&#39; rows for the executable, <code>SYSTEM.CNF</code> and the <code>.INF</code> file are never read, nor are <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c"><code>src/cd.c</code></a>&#39;s two routines that read by name.</li>
 </ul>

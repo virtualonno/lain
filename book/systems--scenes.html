@@ -32,7 +32,7 @@
 returns: the About screen from the system menu, the upgrade and gate screens when the player opens an upgrade or a
 gate node, and the continue prompt after the end roll; the spheres of the end roll&#39;s voice track are here too. They
 are in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/about.c"><code>src/about.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/upgrade.c"><code>src/upgrade.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a> with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/special_scenes.c"><code>src/special_scenes.c</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/continue_prompt.c"><code>src/continue_prompt.c</code></a>. Which
-node opens which screen is decided by the node&#39;s kind in <code>RunGridMenu</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>,
+node opens which screen is decided by the node&#39;s kind in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>,
 <a href="systems--grid-menu.html">grid-menu.md</a>, <a href="systems--nodes.html">nodes.md</a>):</p>
 <div class="table-wrap">
 <table>
@@ -40,28 +40,28 @@ node opens which screen is decided by the node&#39;s kind in <code>RunGridMenu</
 <tr><th>Kind</th><th>Nodes</th><th>Screen</th></tr>
 </thead>
 <tbody>
-<tr><td><code>NODE_KIND_UPGRADE</code> (7)</td><td>SSkn01 to SSkn06, and SSkn04#</td><td><code>RunUpgradeScreen</code></td></tr>
-<tr><td><code>NODE_KIND_GATE</code> (8)</td><td>GaTE01 to GaTE04</td><td><code>RunGateScreen</code></td></tr>
-<tr><td><code>NODE_KIND_P2</code> (9)</td><td>P2-01 to P2-06</td><td><code>RunP2Screen</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a>), after setting the node&#39;s bit in <code>gP2NodesOpened</code></td></tr>
+<tr><td><code>NODE_KIND_UPGRADE</code> (7)</td><td>SSkn01 to SSkn06, and SSkn04#</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/upgrade.c#L56"><code>RunUpgradeScreen</code></a></td></tr>
+<tr><td><code>NODE_KIND_GATE</code> (8)</td><td>GaTE01 to GaTE04</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L49"><code>RunGateScreen</code></a></td></tr>
+<tr><td><code>NODE_KIND_P2</code> (9)</td><td>P2-01 to P2-06</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c#L163"><code>RunP2Screen</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a>), after setting the node&#39;s bit in <code>gP2NodesOpened</code></td></tr>
 </tbody>
 </table>
 </div>
 <p>After any of the three the node is marked opened and removed from its cell; an upgrade only if it was accepted.</p>
 <p>Most of them read their pictures with the loaders in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/about.c"><code>src/about.c</code></a>, which read a napk-packed TIM from a part of
-<code>BIN.BIN</code> (<a href="formats.html">formats.md</a>), wait for it, and upload it: <code>LoadTimPartAt</code> to a given place,
-<code>LoadTimPart</code> where the TIM says, and <code>LoadTimPartClut</code>, which uploads only the palette and keeps the image in
+<code>BIN.BIN</code> (<a href="formats.html">formats.md</a>), wait for it, and upload it: <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/about.c#L82"><code>LoadTimPartAt</code></a> to a given place,
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/about.c#L108"><code>LoadTimPart</code></a> where the TIM says, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/about.c#L134"><code>LoadTimPartClut</code></a>, which uploads only the palette and keeps the image in
 memory for the caller.</p>
 <h2 id="about">About</h2>
-<p><code>RunAboutScreen</code>, the system menu&#39;s About item, scrolls the staff list for 1,776 frames and returns; it reads no
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/about.c#L154"><code>RunAboutScreen</code></a>, the system menu&#39;s About item, scrolls the staff list for 1,776 frames and returns; it reads no
 input. It clears the screen, fades the music out, keeps parts 15, 16 and 17 in memory (three pictures of
 320 by 512 texels), uploads part 19 to VRAM at (320, 0) and part 18 at (384, 0), and starts music 1.</p>
-<p>Each frame after the first <code>UploadAboutWindow</code> uploads the 240 lines of the list that are visible to a window at VRAM
+<p>Each frame after the first <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/about.c#L15"><code>UploadAboutWindow</code></a> uploads the 240 lines of the list that are visible to a window at VRAM
 (448, 0), one line further down the three pictures than the frame before, with a filler band before the first and
 after the last; so the list rises one line a frame, 1,536 lines in all. Behind it, part 19 is drawn as twenty tiles of
 64 by 64 that cycle through four frames of animation, and part 18, a 4-bit picture eight texels wide, is stretched
 semi-transparently to 320 by 240. At the end the music fades out and music 0 starts again.</p>
 <h2 id="the-upgrade-screen">The upgrade screen</h2>
-<p><code>RunUpgradeScreen</code> loads parts 10, 11 and 12 to VRAM at (320, 0), (384, 0) and (448, 0), with their palettes in
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/upgrade.c#L56"><code>RunUpgradeScreen</code></a> loads parts 10, 11 and 12 to VRAM at (320, 0), (384, 0) and (448, 0), with their palettes in
 rows 193 to 195 at x 320, and runs through <code>phase</code> (<code>enum UpgradePhase</code>), with two quads turning about their Y axes
 throughout:</p>
 <div class="table-wrap">
@@ -81,13 +81,13 @@ throughout:</p>
 <p>On 1 the grid menu raises <code>gUpgradesApplied</code>, which is saved with the game and shown by the system menu as its
 &quot;Application Version&quot; (<a href="systems--system-menu.html">system-menu.md</a>).</p>
 <h2 id="the-gate-screen">The gate screen</h2>
-<p><code>RunGateScreen</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a>) shows a carousel of the gates opened so far and adds one. It loads part 25 to
-VRAM at (448, 256) and draws &quot;press ANY button&quot; into VRAM with <code>UploadTextToVram</code>. The carousel is built
-by <code>InitGateScene</code> and drawn each frame by <code>UpdateGateScene</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/special_scenes.c"><code>src/special_scenes.c</code></a>): models 41 to 44 are the four
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L49"><code>RunGateScreen</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a>) shows a carousel of the gates opened so far and adds one. It loads part 25 to
+VRAM at (448, 256) and draws &quot;press ANY button&quot; into VRAM with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L151"><code>UploadTextToVram</code></a>. The carousel is built
+by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/special_scenes.c#L218"><code>InitGateScene</code></a> and drawn each frame by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/special_scenes.c#L301"><code>UpdateGateScene</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/special_scenes.c"><code>src/special_scenes.c</code></a>): models 41 to 44 are the four
 gate slabs (<code>gGateSlabTmds</code>), a quarter turn apart on a pivot (model 40) at <code>gGateCenterX</code>, <code>gGateCenterY</code>,
 <code>gGateCenterZ</code>; as many are shown as <code>gGatesOpened</code>, and once one is the carousel turns 22 units of 4096 a frame.
 Model 46 is the new slab, placed at a random x and y at z −300, and models 47 and 48 are two planes drawn every frame.
-Behind them thirty semi-transparent sprites of <code>gGateBackdropTim</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data_6.s"><code>src/tim_data_6.s</code></a>) are stacked down the screen,
+Behind them thirty semi-transparent sprites of <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data_6.s#L13"><code>gGateBackdropTim</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data_6.s"><code>src/tim_data_6.s</code></a>) are stacked down the screen,
 and each frame the screen fills a 56 by 256 area of VRAM at (384, 256) with 8 by 32 blocks copied at random from six
 beside it at (448, 328).</p>
 <p>The screen runs in four phases (<code>enum GatePhase</code>), ending at <code>GATE_PHASE_DONE</code> (4):</p>
@@ -99,21 +99,21 @@ beside it at (448, 328).</p>
 <tbody>
 <tr><td><code>GATE_PHASE_ASSEMBLE</code> (0)</td><td>44 tiles of 8 by 8 appear one every other frame, in random order, each from a random place on the screen, and reach a 4 by 11 block around <code>gGateFlightStart</code> in four steps while copying random 8 by 8 texel blocks into a 32 by 88 picture at VRAM (320, 0)</td></tr>
 <tr><td><code>GATE_PHASE_UPLOAD_SLAB</code> (1)</td><td>copies that 32 by 88 picture to VRAM (896, 88) and starts the slab&#39;s flight (<code>gGateFlightActive</code>)</td></tr>
-<tr><td><code>GATE_PHASE_FLIGHT</code> (2)</td><td><code>UpdateGateScene</code> flies the slab over 60 frames along a Bézier curve (<code>EvalBezier</code>) from its start through the origin to the carousel&#39;s centre, aligns to <code>gGateAlignYaws</code>, hides the slab and shows that slot&#39;s gate; <code>RunGateScreen</code> counts <code>gGatesOpened</code> and plays sound 30 on the fourth</td></tr>
+<tr><td><code>GATE_PHASE_FLIGHT</code> (2)</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/special_scenes.c#L301"><code>UpdateGateScene</code></a> flies the slab over 60 frames along a Bézier curve (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L251"><code>EvalBezier</code></a>) from its start through the origin to the carousel&#39;s centre, aligns to <code>gGateAlignYaws</code>, hides the slab and shows that slot&#39;s gate; <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L49"><code>RunGateScreen</code></a> counts <code>gGatesOpened</code> and plays sound 30 on the fourth</td></tr>
 <tr><td><code>GATE_PHASE_WAIT_INPUT</code> (3)</td><td>blinks &quot;press ANY button&quot; (20 frames in 40) and shows the fourth-gate pictures when <code>gGatesOpened &gt;= 4</code>, until any pad event moves to <code>GATE_PHASE_DONE</code></td></tr>
 </tbody>
 </table>
 </div>
-<p>While the carousel turns, <code>RotateTimColumnsRight</code> turns the slabs&#39; picture one column to the right each time bit 5
-of the carousel&#39;s angle comes on, with three <code>MoveImage</code>s through the area beside it. Four gates are what the system
+<p>While the carousel turns, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/special_scenes.c#L399"><code>RotateTimColumnsRight</code></a> turns the slabs&#39; picture one column to the right each time bit 5
+of the carousel&#39;s angle comes on, with three <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/gpu/sys.c#L226"><code>MoveImage</code></a>s through the area beside it. Four gates are what the system
 menu&#39;s Change asks for.</p>
 <h2 id="the-end-rolls-spheres">The end roll&#39;s spheres</h2>
-<p>After the end roll&#39;s movie the media player runs the voice screen on track 733, which calls <code>InitEndRollSpheres</code>
+<p>After the end roll&#39;s movie the media player runs the voice screen on track 733, which calls <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/special_scenes.c#L45"><code>InitEndRollSpheres</code></a>
 (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/special_scenes.c"><code>src/special_scenes.c</code></a>), which loads parts 30 and 26 to 29 and builds a large sphere (model 41,
 <code>gLargeSphereTmd</code>) and five small ones around it (models 42 to 46, <code>gSmallSphereTmd</code>, at <code>gSmallSpherePositions</code>),
 all on a pivot at the origin. <code>StepAndSortEndRollSpheres(delay)</code> draws them, and every delay + 1 frames turns the
 large sphere one way and the small ones the other, 22 units each.</p>
-<p><code>StepEndRollSpheresCollapse</code> then draws them in, a step per call through <code>gSphereCollapseStep</code> (<code>enum SphereCollapseStep</code>), until it sets <code>gSphereCollapseDone</code>:</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/special_scenes.c#L136"><code>StepEndRollSpheresCollapse</code></a> then draws them in, a step per call through <code>gSphereCollapseStep</code> (<code>enum SphereCollapseStep</code>), until it sets <code>gSphereCollapseDone</code>:</p>
 <div class="table-wrap">
 <table>
 <thead>
@@ -121,19 +121,19 @@ large sphere one way and the small ones the other, 22 units each.</p>
 </thead>
 <tbody>
 <tr><td><code>SPHERE_COLLAPSE_INIT_SMALL</code> (0)</td><td>saves the point-delta state and starts a 30-step collapse of the five small spheres&#39; shared 84-vertex TMD (<code>gModels[42]</code>) toward the origin</td></tr>
-<tr><td><code>SPHERE_COLLAPSE_SMALL</code> (1)</td><td>steps <code>ApplyPointDeltas</code> on <code>gModels[42]</code>, then hides <code>gModels[42..46]</code> and restores the saved point-delta state</td></tr>
+<tr><td><code>SPHERE_COLLAPSE_SMALL</code> (1)</td><td>steps <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L650"><code>ApplyPointDeltas</code></a> on <code>gModels[42]</code>, then hides <code>gModels[42..46]</code> and restores the saved point-delta state</td></tr>
 <tr><td><code>SPHERE_COLLAPSE_INIT_LARGE</code> (2)</td><td>saves the point-delta state and starts a 60-step collapse of the large sphere&#39;s 80-vertex TMD (<code>gModels[41]</code>) toward the origin</td></tr>
-<tr><td><code>SPHERE_COLLAPSE_LARGE</code> (3)</td><td>steps <code>ApplyPointDeltas</code> on <code>gModels[41]</code>, then hides <code>gModels[41]</code> and restores the saved point-delta state</td></tr>
+<tr><td><code>SPHERE_COLLAPSE_LARGE</code> (3)</td><td>steps <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L650"><code>ApplyPointDeltas</code></a> on <code>gModels[41]</code>, then hides <code>gModels[41]</code> and restores the saved point-delta state</td></tr>
 <tr><td><code>SPHERE_COLLAPSE_FINISH</code> (4)</td><td>sets <code>gSphereCollapseDone</code> and advances to <code>SPHERE_COLLAPSE_DONE</code> (0xff)</td></tr>
 </tbody>
 </table>
 </div>
 <p>The five small spheres share one TMD, so moving model 42&#39;s vertices draws in all five. The steps use the
-grid&#39;s point interpolator (<code>InitPointDeltas</code>, <code>ApplyPointDeltas</code>, <code>POINT_DELTA_SPHERE_COLLAPSE</code>), whose state is saved before each
+grid&#39;s point interpolator (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L633"><code>InitPointDeltas</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L650"><code>ApplyPointDeltas</code></a>, <code>POINT_DELTA_SPHERE_COLLAPSE</code>), whose state is saved before each
 collapse and put back after. The voice screen itself is in <a href="systems--speech.html">speech.md</a>.</p>
 <h2 id="the-continue-prompt">The continue prompt</h2>
 <p>After the end roll, the grid menu counts it in <code>gEndRollCount</code> (up to 9999), marks the node opened and runs
-<code>RunContinuePrompt</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/continue_prompt.c"><code>src/continue_prompt.c</code></a>). It loads part 31 to VRAM at (768, 408), with its palettes in row 488,
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/continue_prompt.c#L40"><code>RunContinuePrompt</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/continue_prompt.c"><code>src/continue_prompt.c</code></a>). It loads part 31 to VRAM at (768, 408), with its palettes in row 488,
 and offers <code>CONTINUE_CHOICE_END</code> (0, &quot;end&quot;) and <code>CONTINUE_CHOICE_CONTINUE</code> (1, &quot;continue&quot;) (<code>enum ContinueChoice</code>): up
 chooses the first, down the second, circle takes it (sound 0). The screen runs at one frame in two:</p>
 <ul>
@@ -141,10 +141,10 @@ chooses the first, down the second, circle takes it (sound 0). The screen runs a
 <li>two of four frames of static side by side across the middle, changing every frame;</li>
 <li>once in 500 frames on average, a pair of eyes over the static for 180 frames, fading in over 16 steps (17 frames) and out over the last 16.</li>
 </ul>
-<p><code>CONTINUE_CHOICE_END</code> returns <code>GRID_MENU_EXIT_START</code> (0): the grid ends, and <code>main</code> resets the game and goes back to
+<p><code>CONTINUE_CHOICE_END</code> returns <code>GRID_MENU_EXIT_START</code> (0): the grid ends, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a> resets the game and goes back to
 the start screen (<a href="systems--start-screen.html">start-screen.md</a>), so what was not saved is lost. <code>CONTINUE_CHOICE_CONTINUE</code>
 returns <code>GRID_MENU_EXIT_CONTINUE</code> (3): the grid menu switches <code>gCurrentDisc</code> and swaps the two discs&#39; cursors, then
-sets the cursor to column 6, row 10 and the other disc&#39;s to column 5, row 0, which overrides the swap; <code>main</code> reloads
+sets the cursor to column 6, row 10 and the other disc&#39;s to column 5, row 0, which overrides the swap; <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a> reloads
 the grid&#39;s pictures and goes into the grid, asking for the other disc first (<a href="systems--files.html">files.md</a>).</p>
 <p>The grid&#39;s backdrop of six vertical bars, <code>gVerticalBarsTmd</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/vertical_bars.c"><code>src/vertical_bars.c</code></a>, is part of the grid scene
 (<a href="systems--grid.html">grid.md</a>).</p>

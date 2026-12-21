@@ -28,13 +28,13 @@
 <h1 id="the-start-screen-and-the-name-entry">The start screen and the name entry</h1>
 </header>
 <article class="prose chapter-prose" style="--ch-prefix: &quot;16.&quot;;">
-<p><code>main</code> runs the start screen (<code>RunStartScreen</code>) before the grid, at boot and again whenever the grid ends without
-going on. It offers two choices: the first opens the kana name entry (<code>RunNameEntry</code>) and starts a new game with the
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a> runs the start screen (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L99"><code>RunStartScreen</code></a>) before the grid, at boot and again whenever the grid ends without
+going on. It offers two choices: the first opens the kana name entry (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L1491"><code>RunNameEntry</code></a>) and starts a new game with the
 name spelled there, the second loads a save from the memory card. Both are in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c"><code>src/kana_entry.c</code></a>, with the screen&#39;s
 records in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/kana_entry.h"><code>include/kana_entry.h</code></a> and the romaji tables in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_data.s"><code>src/kana_data.s</code></a>; the sixteen fading lines behind the
 start screen are <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/line_effect.c"><code>src/line_effect.c</code></a>.</p>
 <h2 id="the-start-screen">The start screen</h2>
-<p><code>RunStartScreen</code> keeps the 256 by 32 area of VRAM at (320, 480) aside while it runs and puts it back when it ends.
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L99"><code>RunStartScreen</code></a> keeps the 256 by 32 area of VRAM at (320, 480) aside while it runs and puts it back when it ends.
 It first calls <code>StepTimLoadSequence(0)</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/loading.c"><code>src/loading.c</code></a>) until it finishes, which uploads the screen&#39;s pictures
 from <code>BIN.BIN</code> and keeps part 14 in memory as <code>gStripTim</code>. Its sprites are built from <code>gStartScreenSprites</code>. The
 screen is a state machine in one loop, a frame per pass (<code>enum StartScreenState</code>):</p>
@@ -52,7 +52,7 @@ screen is a state machine in one loop, a frame per pass (<code>enum StartScreenS
 <tr><td><code>START_LOAD</code></td><td class="align-right">5</td><td>the memory card load (<code>enum MemCardLoadStep</code>)</td></tr>
 <tr><td><code>START_LOAD_CLOSE</code></td><td class="align-right">9</td><td>33 frames back to <code>START_CHOOSE</code> on No or a failed load</td></tr>
 <tr><td><code>START_NAME_ENTRY_OPEN</code></td><td class="align-right">10</td><td>33 frames out into the name entry</td></tr>
-<tr><td><code>START_NAME_ENTRY</code></td><td class="align-right">11</td><td>runs <code>RunNameEntry()</code></td></tr>
+<tr><td><code>START_NAME_ENTRY</code></td><td class="align-right">11</td><td>runs <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L1491"><code>RunNameEntry()</code></a></td></tr>
 <tr><td><code>START_NAME_ENTRY_CLOSE</code></td><td class="align-right">12</td><td>33 frames back to <code>START_CHOOSE</code> if the name entry was left empty</td></tr>
 </tbody>
 </table>
@@ -61,24 +61,24 @@ screen is a state machine in one loop, a frame per pass (<code>enum StartScreenS
 and at moments chosen at random, 10 to 49 frames apart, one of two sequences of other images (<code>OPENING_FLASH_SEQ_A</code>
 (1) or <code>OPENING_FLASH_SEQ_B</code> (2)) replaces it for a single frame; when either sequence has flashed five times the
 screen goes on. From <code>START_SHOW_CHOICES</code> two semi-transparent strips stand slanted across the screen
-(<code>ScrollStripQuads</code>), showing <code>gStripTim</code> scrolling up through VRAM at (448, 256), two lines a frame.</p>
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L27"><code>ScrollStripQuads</code></a>), showing <code>gStripTim</code> scrolling up through VRAM at (448, 256), two lines a frame.</p>
 <p>The question of the second choice uses the system menu&#39;s texts and panel, uploaded again to the same place in VRAM
 (<a href="systems--system-menu.html">system-menu.md</a>), but its answer starts on Yes. Left chooses Yes, right No, circle answers (sound
 26 for Yes, 27 for No). Yes runs the card steps of a load (<a href="systems--memory-card.html">memory-card.md</a>), showing their messages
-with <code>DrawMessageWindow</code>; a failure shows its message for 60 frames (a refused save for 30) and returns to the
+with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L99"><code>DrawMessageWindow</code></a>; a failure shows its message for 60 frames (a refused save for 30) and returns to the
 choice. A save that loads
-shows the loaded message for 30 frames and ends the start screen: <code>main</code> goes into the grid where the save left it.</p>
+shows the loaded message for 30 frames and ends the start screen: <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a> goes into the grid where the save left it.</p>
 <p>The name entry ends the start screen when it returns with a name; left empty, it returns to the choice.</p>
 <h2 id="the-line-trails">The line trails</h2>
-<p><code>InitLineTrails</code> sets up sixteen trails, each a point that loops out from an origin near (160, 100) and back. A
-loop is the curve origin + t²(1 − t)·c0 + t(1 − t)²·c1 for t from 0 to 1 in 256 steps (<code>AdvanceTrailPoint</code>), with the
-two control points <code>sTrailControl</code> drawn at random for each loop (<code>SeedTrailCurve</code>) and the first one mirrored
-on every other loop. <code>StepLineTrails</code> advances every trail four steps a frame, so a loop takes 64 frames, the
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/line_effect.c#L102"><code>InitLineTrails</code></a> sets up sixteen trails, each a point that loops out from an origin near (160, 100) and back. A
+loop is the curve origin + t²(1 − t)·c0 + t(1 − t)²·c1 for t from 0 to 1 in 256 steps (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/line_effect.c#L69"><code>AdvanceTrailPoint</code></a>), with the
+two control points <code>sTrailControl</code> drawn at random for each loop (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/line_effect.c#L58"><code>SeedTrailCurve</code></a>) and the first one mirrored
+on every other loop. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/line_effect.c#L123"><code>StepLineTrails</code></a> advances every trail four steps a frame, so a loop takes 64 frames, the
 trails&#39; phases a sixteenth of a loop apart. Each trail keeps its last 256 points in a ring and draws the latest
-128 as Gouraud lines (<code>DrawLineTrail</code>), blue fading to black along the trail. Only the start screen uses them.</p>
+128 as Gouraud lines (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/line_effect.c#L34"><code>DrawLineTrail</code></a>), blue fading to black along the trail. Only the start screen uses them.</p>
 <h2 id="the-name-entry">The name entry</h2>
-<p><code>RunNameEntry</code> keeps the entry&#39;s state, a <code>KanaEntry</code>, on its stack: <code>InitKanaEntry</code> sets it up, <code>RunKanaEntryMenu</code>
-runs it until it returns, and <code>RomanizeKanaText</code> writes the result into <code>gPlayerName</code> whichever way it ended.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L1491"><code>RunNameEntry</code></a> keeps the entry&#39;s state, a <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/kana_entry.h#L19"><code>KanaEntry</code></a>, on its stack: <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L771"><code>InitKanaEntry</code></a> sets it up, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L1156"><code>RunKanaEntryMenu</code></a>
+runs it until it returns, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L1414"><code>RomanizeKanaText</code></a> writes the result into <code>gPlayerName</code> whichever way it ended.</p>
 <h3 id="the-chart">The chart</h3>
 <p>The kana chart has 13 rows of up to five kana, the cursor at <code>row</code> and <code>col</code>. Row and column decide a kana&#39;s code,
 which is what <code>text</code> holds:</p>
@@ -100,29 +100,29 @@ which is what <code>text</code> holds:</p>
 </div>
 <p>On screen the rows run from right to left, as in a printed kana chart, and the five kana of a row from top to bottom;
 so up and down move between the kana of a row, left goes to the next row and right to the one before, and the
-diagonals do both. The moves skip the columns rows 7, 9, 11 and 12 lack (<code>IncrementKanaRow</code> and the moves in
-<code>RunKanaEntryMenu</code>).</p>
-<p><code>DrawKanaChart</code> draws a nine by nine window of the chart around the cursor, the cursor in the window&#39;s fourth row
+diagonals do both. The moves skip the columns rows 7, 9, 11 and 12 lack (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L1007"><code>IncrementKanaRow</code></a> and the moves in
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L1156"><code>RunKanaEntryMenu</code></a>).</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L921"><code>DrawKanaChart</code></a> draws a nine by nine window of the chart around the cursor, the cursor in the window&#39;s fourth row
 and fifth column. The cells are quadrilaterals between the points of a 10 by 10 lattice of screen positions
 (<code>gKanaGridX</code>, <code>gKanaGridY</code>), which curves the chart across the screen, and they dim with distance from the cursor
 (<code>gKanaCellShades</code>). The cursor&#39;s kana is drawn in a larger fixed quadrilateral, the highlight; the cell above it is
 not drawn. The chart&#39;s picture is three texture pages, 5, 6 and 7, five rows to a page, each row a column 48 texels
 wide with its kana 32 texels apart.</p>
 <h3 id="entering-kana">Entering kana</h3>
-<p>Circle adds the kana under the cursor (<code>ApplySelectedKana</code>, sound 0); cross removes the last one (sound 27), or,
+<p>Circle adds the kana under the cursor (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L1038"><code>ApplySelectedKana</code></a>, sound 0); cross removes the last one (sound 27), or,
 with none entered, leaves the entry; Start, with at least one entered, plays sound 30 and accepts the name. At most
-eight kana are taken. <code>ApplySelectedKana</code> refuses what cannot stand where it would go:</p>
+eight kana are taken. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L1038"><code>ApplySelectedKana</code></a> refuses what cannot stand where it would go:</p>
 <ul>
 <li>ん, the small kana and the signs of row 12 cannot come first.</li>
 <li>A small vowel follows only ふ (any of the five), で (only ぃ) and ど (only ぅ).</li>
 <li>A small ゃ, ゅ or ょ follows only き, し, ち, に, ひ, み, り, ぎ, じ, び and ぴ. The list also names ぢ, which cannot be entered.</li>
 <li>Row 12&#39;s signs change or follow the last kana: column 2 voices it (the か and さ rows, た, て and と, and the は row; not ち or つ), column 3 makes the は row ぱ, column 0 adds a sign spelled <code>#</code> (not twice in a row), and column 4 one spelled <code>-</code> (not after ん, <code>#</code> or itself).</li>
 </ul>
-<p><code>DrawKanaText</code> draws the kana entered as 16 by 16 glyphs from texture page 22, ending at x 120 with a cursor glyph
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L984"><code>DrawKanaText</code></a> draws the kana entered as 16 by 16 glyphs from texture page 22, ending at x 120 with a cursor glyph
 after them, or at x 136 with no cursor once eight are entered. Eight tiles ring the highlight (<code>gKanaTilePositions</code>);
 the one at position 7 − count is left out, so the gap moves round the ring as kana are entered and closes at eight.</p>
 <h2 id="the-name-it-produces">The name it produces</h2>
-<p><code>RomanizeKanaText</code> spells the codes in capital romaji, letters taken from the four tables of <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_data.s"><code>src/kana_data.s</code></a>,
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L1414"><code>RomanizeKanaText</code></a> spells the codes in capital romaji, letters taken from the four tables of <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_data.s"><code>src/kana_data.s</code></a>,
 followed by a zero byte:</p>
 <ul>
 <li>Spellings follow the system of し SI, ち TI, つ TU, ふ HU and じ ZI; ん is NN; an i-column kana followed by a small ゃ, ゅ or ょ becomes one syllable (KYA, SYU, RYO, ZYA).</li>
@@ -131,7 +131,7 @@ followed by a zero byte:</p>
 <li>The two signs of row 12 are spelled <code>#</code> and <code>-</code>.</li>
 </ul>
 <p>Eight kana make at most 16 letters. The name is read in two places: the card save keeps its first 20 bytes
-(<a href="systems--memory-card.html">memory-card.md</a>), and the voice screen builds speech from its romaji (<code>BuildSpeechPcm</code>,
+(<a href="systems--memory-card.html">memory-card.md</a>), and the voice screen builds speech from its romaji (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c#L201"><code>BuildSpeechPcm</code></a>,
 <a href="systems--speech.html">speech.md</a>).</p>
 </article>
 <footer class="running-foot">

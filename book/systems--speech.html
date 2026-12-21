@@ -29,7 +29,7 @@
 </header>
 <article class="prose chapter-prose" style="--ch-prefix: &quot;9.&quot;;">
 <p>The game speaks the player&#39;s name. Kana entry spells the name the player chose in romaji into <code>gPlayerName</code>
-(<code>RomanizeKanaText</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c"><code>src/kana_entry.c</code></a>; the name is also saved on the memory card). When a voice-screen track is
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L1414"><code>RomanizeKanaText</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c"><code>src/kana_entry.c</code></a>; the name is also saved on the memory card). When a voice-screen track is
 opened, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c"><code>src/speech.c</code></a> turns that spelling into one stretch of 16-bit PCM by joining short recordings from
 <code>VOICE.BIN</code>, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/voice_screen.c"><code>src/voice_screen.c</code></a> encodes it for the sound processor and plays it on voice 23 under a portrait
 whose mouth moves. It is the one sound the game builds at run time; the tracks themselves are XA audio streamed
@@ -41,10 +41,10 @@ are bare sound, 16-bit signed little-endian samples, though the game knows them 
 samples unless the head is cut (below). The names are a separate list, part 20 of <code>BIN.BIN</code> (file 3), packed with
 napk (<a href="formats.html">formats.md</a>) and unpacked into <code>gVoicePartNames</code>: 639 names, each line ending in carriage
 return and line feed, the name on line <code>n</code> being part <code>n</code>. A name is looked up by comparing it with each of the
-first 638 lines over the line&#39;s length (<code>strncmp</code>); a name that is on none of them gives 638, so the last part of
+first 638 lines over the line&#39;s length (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/c2/strncmp.c#L4"><code>strncmp</code></a>); a name that is on none of them gives 638, so the last part of
 the table is read in its place.</p>
 <p>The code asks for three kinds of name (the format strings are <code>gSingleKanaWavFormat</code>, <code>gSyllableWavFormat</code>,
-<code>&quot;%c_%c.WAV&quot;</code> and <code>&quot;%c_%s.WAV&quot;</code> in <code>BuildSpeechPcm</code>):</p>
+<code>&quot;%c_%c.WAV&quot;</code> and <code>&quot;%c_%s.WAV&quot;</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c#L201"><code>BuildSpeechPcm</code></a>):</p>
 <div class="table-wrap">
 <table>
 <thead>
@@ -57,41 +57,41 @@ the table is read in its place.</p>
 </tbody>
 </table>
 </div>
-<p>Kana entry&#39;s spelling is plain (<code>gRomajiConsonants</code> holds the letters KSTNHM, so SI, TI, TU and HU), and it never
+<p>Kana entry&#39;s spelling is plain (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_data.s#L12"><code>gRomajiConsonants</code></a> holds the letters KSTNHM, so SI, TI, TU and HU), and it never
 writes H as a second letter; the speech code accepts it all the same.</p>
 <h2 id="building-the-name">Building the name</h2>
 <p><code>BuildSpeechPcm(romaji, &amp;bytes, &amp;clips)</code> reads and unpacks the name list (drawing a loading frame while it waits,
-<code>DrawSpeechLoadingFrame</code>, except after the end roll, track 733), then walks the spelling. <code>gPreviousPhoneticSymbol</code>
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c#L392"><code>DrawSpeechLoadingFrame</code></a>, except after the end roll, track 733), then walks the spelling. <code>gPreviousPhoneticSymbol</code>
 holds the vowel the last sound ended on, a backslash before the first.</p>
 <ul>
-<li>One of <code>AIUEO#</code> (<code>gSingleKanaSymbols</code>) is a single sound. After another sound the join of the previous vowel to it (previous, underscore, the sound) is tried first (<code>HasVoicePart</code>), else the sound&#39;s own recording.</li>
+<li>One of <code>AIUEO#</code> (<code>gSingleKanaSymbols</code>) is a single sound. After another sound the join of the previous vowel to it (previous, underscore, the sound) is tried first (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c#L181"><code>HasVoicePart</code></a>), else the sound&#39;s own recording.</li>
 <li><code>-</code> loads the join of the previous vowel to itself (&quot;A_A.WAV&quot; after an A) and leaves the previous vowel as <code>-</code>.</li>
 <li>Anything else starts a syllable of two letters, or three when the second is Y or H. Again the join from the previous vowel is tried first after another sound, else the syllable&#39;s own recording, and the syllable&#39;s last letter becomes the previous vowel.</li>
 </ul>
-<p>Each recording found is read whole into its own heap block by <code>LoadSpeechClip</code>, which records it in
-<code>sSpeechClips</code> (16 entries; <code>SpeechClip</code>) with two marks: cut the head, cut the tail. The first recording keeps its
+<p>Each recording found is read whole into its own heap block by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c#L87"><code>LoadSpeechClip</code></a>, which records it in
+<code>sSpeechClips</code> (16 entries; <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c#L18"><code>SpeechClip</code></a>) with two marks: cut the head, cut the tail. The first recording keeps its
 head. A join has both marked. A recording that is not a join keeps its head and also clears the tail mark of the
-one before it, as does the end of the name for the last recording. <code>TrimSpeechClips</code> turns the marks into lengths:
+one before it, as does the end of the name for the last recording. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c#L296"><code>TrimSpeechClips</code></a> turns the marks into lengths:
 with <code>t</code> two ninths of a recording&#39;s length, rounded up to an even number of bytes, a marked head loses <code>2t</code> bytes
 and a marked tail <code>t</code>. So the first four ninths of a join are never heard, and a recording followed by a join
 loses its last two ninths.</p>
-<p><code>JoinSpeechClips</code> copies what remains of each recording, in order, into one block (<code>gSpeechPcm</code>), freeing each
-recording&#39;s block, and <code>LimitSpeechAmplitude</code> clamps every sample to a limit that rises linearly from 5,000 at
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c#L381"><code>JoinSpeechClips</code></a> copies what remains of each recording, in order, into one block (<code>gSpeechPcm</code>), freeing each
+recording&#39;s block, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c#L58"><code>LimitSpeechAmplitude</code></a> clamps every sample to a limit that rises linearly from 5,000 at
 the first sample to 15,000 at the middle and falls back to 5,000 at the last (<code>gSpeechEnvelope</code>, three points read
-by <code>InterpolateCurve</code>). The name list is freed and the routine returns the block, its size in bytes and the number
+by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c#L32"><code>InterpolateCurve</code></a>). The name list is freed and the routine returns the block, its size in bytes and the number
 of recordings.</p>
 <h2 id="the-voice-screen">The voice screen</h2>
-<p>The media player hands every track from 518 on to <code>RunVoiceScreen</code> instead of playing it itself
-(<code>RunMediaPlayer</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>), and runs it once more as track 733 after the end roll. Its steps:</p>
+<p>The media player hands every track from 518 on to <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/voice_screen.c#L65"><code>RunVoiceScreen</code></a> instead of playing it itself
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L78"><code>RunMediaPlayer</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>), and runs it once more as track 733 after the end roll. Its steps:</p>
 <ol>
-<li>For track 733, start the end-roll spheres (<code>InitEndRollSpheres</code>, <code>gHasEndRollSpheres</code>), stepped and drawn with the screen throughout.</li>
-<li>For tracks below 639, and for 733, build the name. The PCM is encoded to the sound processor&#39;s ADPCM in one pass (<code>EncSPU</code>, LIBPRESS), sent to sound memory (<code>SpuMalloc</code>, <code>SpuWrite</code>) and set up on voice 23 at volume 13,000 on both sides; the voice is keyed on later. <code>gSpeechFrameCount</code> is 18 frames per recording; <code>gSpeechClipCount</code>, the number of mouth cycles, at most 6. If the ADPCM block cannot be allocated or the encoder fails, the screen returns at once.</li>
+<li>For track 733, start the end-roll spheres (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/special_scenes.c#L45"><code>InitEndRollSpheres</code></a>, <code>gHasEndRollSpheres</code>), stepped and drawn with the screen throughout.</li>
+<li>For tracks below 639, and for 733, build the name. The PCM is encoded to the sound processor&#39;s ADPCM in one pass (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/press/encspu.c#L143"><code>EncSPU</code></a>, LIBPRESS), sent to sound memory (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/spu/s_m_m.c#L6"><code>SpuMalloc</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/spu/s_w.c#L9"><code>SpuWrite</code></a>) and set up on voice 23 at volume 13,000 on both sides; the voice is keyed on later. <code>gSpeechFrameCount</code> is 18 frames per recording; <code>gSpeechClipCount</code>, the number of mouth cycles, at most 6. If the ADPCM block cannot be allocated or the encoder fails, the screen returns at once.</li>
 <li>Clear the display and set aside two strips of video memory (128 by 32 at 320,480 and 72 by 32 at 448,480, moved to 640,256 and 640,288), which are put back at the end.</li>
 <li>Read five images from the current disc&#39;s site file (<code>SITEA.BIN</code> or <code>SITEB.BIN</code>, file 6, the part chosen by <code>gCurrentDisc</code> from <code>timParts</code>) and load them into video memory: the portrait, 256 by 240 in 16-bit colour at 320,256, shown as the sprite <code>gTrackImage</code>, and the mouth tiles beside it at 576,256.</li>
 <li>Start reading back the CD audio as the media player does for XA, into <code>gDecodedAudio</code> (<a href="systems--media-player.html">media-player.md</a>, &quot;Reading the sound back&quot;).</li>
-<li>Read six clips from <code>LAPKS.BIN</code> into the sequence slots (<code>LoadVoiceScreenClips</code>, <code>gVoiceScreenClipParts</code>, <a href="systems--clips.html">clips.md</a>) and wait for them.</li>
+<li>Read six clips from <code>LAPKS.BIN</code> into the sequence slots (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c#L426"><code>LoadVoiceScreenClips</code></a>, <code>gVoiceScreenClipParts</code>, <a href="systems--clips.html">clips.md</a>) and wait for them.</li>
 </ol>
-<p>Then each frame draws either the current clip or the portrait, and <code>StepVoiceScreen</code> advances its state
+<p>Then each frame draws either the current clip or the portrait, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/voice_screen.c#L260"><code>StepVoiceScreen</code></a> advances its state
 (<code>gVoiceScreenState</code>, <code>enum VoiceScreenState</code>):</p>
 <div class="table-wrap">
 <table>
@@ -99,11 +99,11 @@ of recordings.</p>
 <tr><th>State</th><th class="align-right">Value</th><th>Does</th><th>Then</th></tr>
 </thead>
 <tbody>
-<tr><td><code>VOICE_FIRST_CLIP</code></td><td class="align-right">0</td><td>play the first clip (<code>PlayFirstVoiceScreenClip</code>, slot 0)</td><td><code>VOICE_SPEAK_BEFORE</code> for tracks below 639, else <code>VOICE_PLAY_TRACK</code></td></tr>
+<tr><td><code>VOICE_FIRST_CLIP</code></td><td class="align-right">0</td><td>play the first clip (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c#L722"><code>PlayFirstVoiceScreenClip</code></a>, slot 0)</td><td><code>VOICE_SPEAK_BEFORE</code> for tracks below 639, else <code>VOICE_PLAY_TRACK</code></td></tr>
 <tr><td><code>VOICE_SPEAK_BEFORE</code></td><td class="align-right">1</td><td>speak the name</td><td><code>VOICE_PLAY_TRACK</code></td></tr>
-<tr><td><code>VOICE_PLAY_TRACK</code></td><td class="align-right">2</td><td>play the track&#39;s XA audio until it ends (<code>IsTrackDone</code>)</td><td><code>VOICE_SPEAK_AFTER</code> for track 733, else <code>VOICE_LAST_CLIP</code></td></tr>
+<tr><td><code>VOICE_PLAY_TRACK</code></td><td class="align-right">2</td><td>play the track&#39;s XA audio until it ends (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1660"><code>IsTrackDone</code></a>)</td><td><code>VOICE_SPEAK_AFTER</code> for track 733, else <code>VOICE_LAST_CLIP</code></td></tr>
 <tr><td><code>VOICE_SPEAK_AFTER</code></td><td class="align-right">3</td><td>speak the name (track 733 only)</td><td><code>VOICE_LAST_CLIP</code></td></tr>
-<tr><td><code>VOICE_LAST_CLIP</code></td><td class="align-right">4</td><td>play the last clip (<code>PlayLastVoiceScreenClip</code>, slot 5); for 733, track 734&#39;s XA plays with it</td><td><code>VOICE_DONE</code> (5)</td></tr>
+<tr><td><code>VOICE_LAST_CLIP</code></td><td class="align-right">4</td><td>play the last clip (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c#L469"><code>PlayLastVoiceScreenClip</code></a>, slot 5); for 733, track 734&#39;s XA plays with it</td><td><code>VOICE_DONE</code> (5)</td></tr>
 </tbody>
 </table>
 </div>
@@ -114,24 +114,24 @@ spoken once, after the XA track. Tracks from 639 on (other than 733) speak no na
 <code>gSpeechFrameCount</code> frames; in <code>VOICE_SPEAK_BEFORE</code> each frame also ends with <code>VSync(2)</code>. Then the voice is keyed off
 and its sound memory freed.</p>
 <h2 id="the-mouth">The mouth</h2>
-<p>The mouth is drawn by copying tiles inside video memory (<code>MoveImage</code>) onto the portrait, around 442,411. There are
-three tiles (<code>tileX</code>, <code>tileSize</code>, <code>tileDest</code> in <code>StepVoiceScreen</code>), and a 22 by 16 patch is copied over the mouth
+<p>The mouth is drawn by copying tiles inside video memory (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/gpu/sys.c#L226"><code>MoveImage</code></a>) onto the portrait, around 442,411. There are
+three tiles (<code>tileX</code>, <code>tileSize</code>, <code>tileDest</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/voice_screen.c#L260"><code>StepVoiceScreen</code></a>), and a 22 by 16 patch is copied over the mouth
 first each frame. While the name is spoken the mouth steps through <code>gSpeechTileSequence</code> (seven steps) once per
 recording, for at most six recordings, then stays on tile 0. While the XA track plays it steps through the first
-nine entries of <code>gTrackTileSequence</code>, but only while the track is loud: <code>GetCdPeakLevel</code> (the loudest of the first
+nine entries of <code>gTrackTileSequence</code>, but only while the track is loud: <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1562"><code>GetCdPeakLevel</code></a> (the loudest of the first
 206 samples in one half of the read-back CD audio, divided by 4,681, so 0 to 7) is read at the start of each cycle,
 and a level of 0 holds tile 0 and reads the level again the next frame.</p>
 <h2 id="leaving">Leaving</h2>
-<p>After the last state, track 733 lets the spheres collapse (<code>StepEndRollSpheresCollapse</code>) until they are done. The
+<p>After the last state, track 733 lets the spheres collapse (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/special_scenes.c#L136"><code>StepEndRollSpheresCollapse</code></a>) until they are done. The
 sound processor&#39;s interrupt and transfer callbacks are cleared, the CD audio buffer freed and the speech&#39;s sound
 memory freed (<code>SpuFree(gSpeechSpuAddr)</code>), the two strips of video memory put back, and the alternate loading image
 loaded. That block was already freed when the name finished, so a spoken name&#39;s sound memory is freed twice; for
 tracks that speak no name the call frees whatever address the last spoken name left in <code>gSpeechSpuAddr</code>.</p>
 <h2 id="unused">Unused</h2>
-<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c"><code>src/speech.c</code></a> also has <code>FindVoicePart</code>, <code>LoadVoicePartNames</code> and <code>ReadVoicePart</code>, a name lookup, the list&#39;s load
-and a lookup-and-read, which nothing calls; <code>BuildSpeechPcm</code> does the same work inline. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/voice_screen.c"><code>src/voice_screen.c</code></a> has
-<code>KeyOnVoice</code> and <code>KeyOffVoice</code>, declared in its header, which key a voice on at a pitch rising with its number, and
-off; nothing calls them either. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>&#39;s <code>GetCdPeakLevel5</code>, the peak scaled to 0 to 5, is not called.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c"><code>src/speech.c</code></a> also has <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c#L321"><code>FindVoicePart</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c#L341"><code>LoadVoicePartNames</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c#L355"><code>ReadVoicePart</code></a>, a name lookup, the list&#39;s load
+and a lookup-and-read, which nothing calls; <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c#L201"><code>BuildSpeechPcm</code></a> does the same work inline. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/voice_screen.c"><code>src/voice_screen.c</code></a> has
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/voice_screen.c#L534"><code>KeyOnVoice</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/voice_screen.c#L544"><code>KeyOffVoice</code></a>, declared in its header, which key a voice on at a pitch rising with its number, and
+off; nothing calls them either. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>&#39;s <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L1587"><code>GetCdPeakLevel5</code></a>, the peak scaled to 0 to 5, is not called.</p>
 </article>
 <footer class="running-foot">
 <a class="foot-prev" href="systems--sound.html">&larr; 8. Sound</a>
