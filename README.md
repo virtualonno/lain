@@ -5,6 +5,8 @@ assembly. Both discs boot the same resident executable, built byte for byte from
 PsyQ Runtime Library 4.3 toolchain; Sony's Runtime Library modules and the startup object are decompiled in the
 tree alongside the game's own code and NITR-BS decoder.
 
+The full documentation is published as a static reference at [virtualonno.github.io/lain](https://virtualonno.github.io/lain/).
+
 ![Matching progress](https://github.com/virtualonno/lain/blob/pages/assets/progress.png?raw=true)
 
 ![Naming progress](https://github.com/virtualonno/lain/blob/pages/assets/naming.png?raw=true)
@@ -111,6 +113,7 @@ through `sh build.sh`; the period toolchains and retail executable are not in th
 
 ## Documents
 
+- [Online documentation](https://virtualonno.github.io/lain/): all reference chapters, subsystem guides, and progress figures rendered as a static document.
 - [docs/building.md](docs/building.md): period tools, compiler flags, library recipes, link inputs, runtime verification, and `build.sh`.
 - [docs/assembly.md](docs/assembly.md): assembly units and data layout constraints.
 - [docs/program-map.md](docs/program-map.md): program organisation, memory layout, end-to-end node trace, and subsystem index.
