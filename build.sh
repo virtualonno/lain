@@ -26,6 +26,7 @@ Usage: sh build.sh [--build-dir DIR] [--report DIR] [PROGRAM...]
 Environment variables (one per PsyQ kit release):
   PSYQ_4_3         Root directory of psyq-4.3 (holds PSX/INCLUDE and tools)
   PSYQ_ROOTS       Optional space-separated extra kit directories to search
+  PSYQ_ROOTS_LINES Optional extra kit paths, one per line; overrides PSYQ_ROOTS
 
 Retail executables (for data arrays / stated sections):
   SLPS_EXE         Path to retail SLPS_016.03 (SLPS)
@@ -92,11 +93,16 @@ run_win32() {
 }
 
 run_dos() {
-    if [ -n "${DOS_RUNNER:-}" ]; then
+    _dos_prog="$(host_path "$1")" || return
+    shift
+    if [ -n "${DOS_RUNNER_BIN:-}" ]; then
         # shellcheck disable=SC2086
-        $DOS_RUNNER "$@"
+        "$DOS_RUNNER_BIN" ${DOS_RUNNER_ARGS:-} "$_dos_prog" "$@"
+    elif [ -n "${DOS_RUNNER:-}" ]; then
+        # shellcheck disable=SC2086
+        $DOS_RUNNER "$_dos_prog" "$@"
     else
-        echo "error: DOS tool requires DOS_RUNNER (interface: \$DOS_RUNNER <exe> [args...] in cwd)" >&2
+        echo "error: DOS tool requires DOS_RUNNER or DOS_RUNNER_BIN" >&2
         exit 1
     fi
 }
@@ -153,17 +159,36 @@ mkdir -p "$BUILD_DIR/tmp" "$BUILD_DIR/gen" "$BUILD_DIR/work" "$BUILD_DIR/out" "$
 BUILD_DIR="$(resolve_physical_dir "$BUILD_DIR")"
 export TMPDIR="$(host_path "$BUILD_DIR/tmp")"
 
-if [ "$NEEDS_DOS" = "1" ] && [ -z "${DOS_RUNNER:-}" ]; then
-    echo "error: this target uses DOS period tools and requires DOS_RUNNER (interface: \$DOS_RUNNER <exe> [args...] in cwd)" >&2
+if [ "$NEEDS_DOS" = "1" ] && [ -z "${DOS_RUNNER_BIN:-}" ] && [ -z "${DOS_RUNNER:-}" ]; then
+    echo "error: this target uses DOS period tools and requires DOS_RUNNER or DOS_RUNNER_BIN" >&2
     exit 1
 fi
+
+# Preserve quoted primary paths and the proof's exact alternate roots. The
+# public PSYQ_ROOTS compatibility variable remains a space-separated list.
+kit_root_lines() {
+    _last="$1"; shift
+    if [ "$#" -gt 0 ]; then
+        printf '%s\n' "$@"
+    fi
+    if [ -n "${PSYQ_ROOTS_LINES:-}" ]; then
+        printf '%s\n' "$PSYQ_ROOTS_LINES"
+    else
+        for _extra in ${PSYQ_ROOTS:-}; do
+            printf '%s\n' "$_extra"
+        done
+    fi
+    if [ -n "$_last" ]; then
+        printf '%s\n' "$_last"
+    fi
+}
 
 # Locate a tool by filename and SHA-256 across the given kit directories.
 find_tool() {
     _fname="$1" _want="$2" _kvar="$3"; shift 3
     _listf="$BUILD_DIR/tmp/find_tool.list"
     _wrong=""
-    for _dir in "$@"; do
+    while IFS= read -r _dir; do
         [ -n "$_dir" ] && [ -d "$_dir" ] || continue
         _dir=$(resolve_physical_dir "$_dir" 2>/dev/null) || continue
         find "$_dir" -type f -iname "$_fname" 2>/dev/null > "$_listf" || true
@@ -176,28 +201,30 @@ find_tool() {
             fi
             _wrong="$_wrong $_cand($_got)"
         done < "$_listf"
-    done
+    done <<KIT_ROOT_LINES
+$(kit_root_lines "" "$@")
+KIT_ROOT_LINES
     if [ -n "$_wrong" ]; then
         echo "error: $_fname expected sha256 $_want (set $_kvar), found mismatched:$_wrong" >&2
     else
-        echo "error: $_fname (sha256 $_want) not found (set $_kvar or PSYQ_ROOTS)" >&2
+        echo "error: $_fname (sha256 $_want) not found (set $_kvar, PSYQ_ROOTS_LINES or PSYQ_ROOTS)" >&2
     fi
     return 1
 }
 
 # Verify every required period tool by SHA-256
 TOOL_ERR=0
-TOOL_CPP_0=$(find_tool 'CPPPSX.EXE' '7becd3512121a037d6c413e35ec4d895c968ec2a52e84a24020e9e21e81a1919' PSYQ_4_3 "${PSYQ_4_3:-}" ${PSYQ_ROOTS:-}) || TOOL_ERR=1
+TOOL_CPP_0=$(find_tool 'CPPPSX.EXE' '7becd3512121a037d6c413e35ec4d895c968ec2a52e84a24020e9e21e81a1919' PSYQ_4_3 "${PSYQ_4_3:-}") || TOOL_ERR=1
 TOOLOS_CPP_0=win32
-TOOL_ASMPSX_1=$(find_tool 'ASMPSX.EXE' 'c4d686bd6ec9035b3b2295429e765f90b3d997a7f2666790008676ce4d0e85fa' PSYQ_4_3 "${PSYQ_4_3:-}" ${PSYQ_ROOTS:-}) || TOOL_ERR=1
+TOOL_ASMPSX_1=$(find_tool 'ASMPSX.EXE' 'c4d686bd6ec9035b3b2295429e765f90b3d997a7f2666790008676ce4d0e85fa' PSYQ_4_3 "${PSYQ_4_3:-}") || TOOL_ERR=1
 TOOLOS_ASMPSX_1=win32
-TOOL_DMPSX_2=$(find_tool 'DMPSX.EXE' 'd4b19e89d485fb5536303200f7dd53e328178d9b5e80fe079a7d4ce36955eb92' PSYQ_4_3 "${PSYQ_4_3:-}" ${PSYQ_ROOTS:-}) || TOOL_ERR=1
+TOOL_DMPSX_2=$(find_tool 'DMPSX.EXE' 'd4b19e89d485fb5536303200f7dd53e328178d9b5e80fe079a7d4ce36955eb92' PSYQ_4_3 "${PSYQ_4_3:-}") || TOOL_ERR=1
 TOOLOS_DMPSX_2=win32
-TOOL_LINK_3=$(find_tool 'PSYLINK.EXE' '0ee365fa3d31da71ba7086ccecd3d0df2fa39d4ad429e6a983fd9e4037272c6b' PSYQ_4_3 "${PSYQ_4_3:-}" ${PSYQ_ROOTS:-}) || TOOL_ERR=1
+TOOL_LINK_3=$(find_tool 'PSYLINK.EXE' '0ee365fa3d31da71ba7086ccecd3d0df2fa39d4ad429e6a983fd9e4037272c6b' PSYQ_4_3 "${PSYQ_4_3:-}") || TOOL_ERR=1
 TOOLOS_LINK_3=win32
-TOOL_CC1_4=$(find_tool 'CC1PSX.EXE' '17081b8e39a92078b16aa788f419306c0d77b28c30a02b9bb9c208cac172e5be' PSYQ_4_3 "${PSYQ_4_3:-}" ${PSYQ_ROOTS:-}) || TOOL_ERR=1
+TOOL_CC1_4=$(find_tool 'CC1PSX.EXE' '17081b8e39a92078b16aa788f419306c0d77b28c30a02b9bb9c208cac172e5be' PSYQ_4_3 "${PSYQ_4_3:-}") || TOOL_ERR=1
 TOOLOS_CC1_4=win32
-TOOL_AS_5=$(find_tool 'ASPSX.EXE' '60a72cc29aa556cd45db1224669583e0e00ecb7b19ecc2efa5da63a6e1598bbb' PSYQ_4_3 "${PSYQ_4_3:-}" ${PSYQ_ROOTS:-}) || TOOL_ERR=1
+TOOL_AS_5=$(find_tool 'ASPSX.EXE' '60a72cc29aa556cd45db1224669583e0e00ecb7b19ecc2efa5da63a6e1598bbb' PSYQ_4_3 "${PSYQ_4_3:-}") || TOOL_ERR=1
 TOOLOS_AS_5=win32
 [ "$TOOL_ERR" = "0" ] || { echo "error: one or more required period tools are missing or mismatched" >&2; exit 1; }
 
@@ -208,8 +235,9 @@ T_LINK="$TOOL_LINK_3"
 T_LINK_OS="$TOOLOS_LINK_3"
 
 eval "PRIMARY_KIT=\${PSYQ_4_3:-}"
+INCLUDE_KIT=''
 SDK_INC=""
-for _root in "$PRIMARY_KIT" ${PSYQ_ROOTS:-}; do
+while IFS= read -r _root; do
     [ -n "$_root" ] && [ -d "$_root" ] || continue
     _root=$(resolve_physical_dir "$_root" 2>/dev/null) || continue
     for _sub in "PSX/INCLUDE" "psx/include" "INCLUDE" "include"; do
@@ -220,8 +248,10 @@ for _root in "$PRIMARY_KIT" ${PSYQ_ROOTS:-}; do
             fi
         fi
     done
-done
-[ -n "$SDK_INC" ] || { echo "error: PSX/INCLUDE not found under $PRIMARY_KIT_VAR" >&2; exit 1; }
+done <<KIT_ROOT_LINES
+$(kit_root_lines "" "$INCLUDE_KIT" "$PRIMARY_KIT")
+KIT_ROOT_LINES
+[ -n "$SDK_INC" ] || { echo "error: PSX/INCLUDE not found in configured SDK roots ($PRIMARY_KIT_VAR)" >&2; exit 1; }
 
 HDR_ERR=0
 while read -r _hsha _hrel; do
@@ -245,7 +275,7 @@ done < "$CONFIG_DIR/headers.sha256"
 echo "Verified tools and SDK headers."
 
 SDK_LIB=""
-for _root in "$PRIMARY_KIT" ${PSYQ_ROOTS:-}; do
+while IFS= read -r _root; do
     [ -n "$_root" ] && [ -d "$_root" ] || continue
     _root=$(resolve_physical_dir "$_root" 2>/dev/null) || continue
     for _sub in "PSX/LIB" "psx/lib" "LIB" "lib"; do
@@ -256,7 +286,9 @@ for _root in "$PRIMARY_KIT" ${PSYQ_ROOTS:-}; do
             fi
         fi
     done
-done
+done <<KIT_ROOT_LINES
+$(kit_root_lines "" "$PRIMARY_KIT")
+KIT_ROOT_LINES
 [ -n "$SDK_LIB" ] || { echo "error: PSX/LIB not found under $PRIMARY_KIT_VAR" >&2; exit 1; }
 
 find_kit_lib() {
@@ -860,6 +892,7 @@ select_program_recipe() {
     case "$1" in
         *)
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -G8'; R_AS="$TOOL_AS_5"; R_ASOS="$TOOLOS_AS_5"; R_DIV=yes; R_PFLAG=no; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             ;;
     esac
 }
@@ -869,6 +902,7 @@ select_library_recipe() {
     case "$_lib" in
         'NITRBS')
             R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O0 -G0'; R_AS="$TOOL_AS_5"; R_ASOS="$TOOLOS_AS_5"; R_DIV=yes; R_PFLAG=no; R_ASFLAGS=''
+            R_CXX=''; R_CXXOS=''; R_CXX_FLAGS=''; R_CXX_PP=''
             ;;
         *)
             echo "error: no compiled library recipe for $_lib" >&2

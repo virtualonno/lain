@@ -8,15 +8,12 @@
 #include <libcd.h>
 #include <libpress.h>
 #include <libspu.h>
-#include "special_scenes.h"
-#include "loading.h"
-#include "voice_screen.h"
+#include "screens.h"
 #include "cd.h"
 #include "graphics.h"
 #include "grid_menu.h"
 #include "grid_scene.h"
-#include "heap.h"
-#include "file_parts.h"
+#include "system.h"
 #include "kana_entry.h"
 #include "lapks_player.h"
 #include "media_player.h"
@@ -38,10 +35,10 @@ enum VoiceScreenState {
 short gVoiceScreenState;
 u_long gSpeechSpuAddr;
 u_char gSpeechFrameCount;
-void *gTimBuffer;
+u_char *gTimBuffer;
 RECT gVramRect;
 
-static inline int RequestSitePartRead(int part, void *buffer)
+static inline int RequestSitePartRead(int part, u_char *buffer)
 {
     u_short files[2] = { 6, 6 };
     FilePart *siteParts[2] = { gSiteAParts, gSiteBParts };
@@ -62,6 +59,9 @@ static inline void UploadTimBuffer(int x, int y)
     FreeHeapBlock(gTimBuffer);
 }
 
+/* Initializes the Voice/Counselling screen: synthesizes the player's name via
+ * BuildSpeechPcm, ADPCM-encodes it with EncSPU into SPU RAM on voice 23 (pitch 735),
+ * and streams the five portrait/mouth/meter TIM parts from SITEA/SITEB.BIN into VRAM. */
 void RunVoiceScreen(void)
 {
     ENCSPUENV env;
@@ -148,35 +148,35 @@ void RunVoiceScreen(void)
     DrawSync(0);
 
     {
-        void *timBuffer = AllocHeapBlock(0x1e014);
+        u_char *timBuffer = AllocHeapBlock(0x1e014);
         request = RequestSitePartRead(timParts[0][gCurrentDisc], timBuffer);
         while (PollCdRequest(request) == 0) {
         }
         UploadTimBuffer(320, 256);
     }
     {
-        void *timBuffer = AllocHeapBlock(0x154);
+        u_char *timBuffer = AllocHeapBlock(0x154);
         request = RequestSitePartRead(timParts[1][gCurrentDisc], timBuffer);
         while (PollCdRequest(request) == 0) {
         }
         UploadTimBuffer(576, 256);
     }
     {
-        void *timBuffer = AllocHeapBlock(0x174);
+        u_char *timBuffer = AllocHeapBlock(0x174);
         request = RequestSitePartRead(timParts[2][gCurrentDisc], timBuffer);
         while (PollCdRequest(request) == 0) {
         }
         UploadTimBuffer(596, 256);
     }
     {
-        void *timBuffer = AllocHeapBlock(0x20c);
+        u_char *timBuffer = AllocHeapBlock(0x20c);
         request = RequestSitePartRead(timParts[3][gCurrentDisc], timBuffer);
         while (PollCdRequest(request) == 0) {
         }
         UploadTimBuffer(618, 256);
     }
     {
-        void *timBuffer = AllocHeapBlock(0x2d4);
+        u_char *timBuffer = AllocHeapBlock(0x2d4);
         request = RequestSitePartRead(timParts[4][gCurrentDisc], timBuffer);
         while (PollCdRequest(request) == 0) {
         }
@@ -254,6 +254,9 @@ short gStateFrame;
 short gTileStep;
 short gTrackPeakLevel;
 
+/* Steps the Voice screen state machine: plays the intro clip, triggers SPU voice 23
+ * (pitch 0x85f) to speak the player's name while animating mouth tiles via VRAM
+ * MoveImage blits, and advances through the main audio clip and exit fade. */
 int StepVoiceScreen(void)
 {
     u_char tileDest[3][2] = { { 155, 156 }, { 154, 157 }, { 157, 156 } };

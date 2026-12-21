@@ -18,7 +18,7 @@ Proof: `src/vram_dump.c` (`DumpVramTim`), `src/lib/libsn/`.
 
 ### Host logging and the debug font run at boot and produce no output
 
-At boot, `main` calls `OpenHostLog("d:\\usr\\tmp\\psx.log")`, and before and after each run of the start screen it calls `HostLogPrintf("1left memory %d\n", GetLeftMemory())` and `"2left memory %d\n"`. All four routines in `src/host_log.c` are empty in the shipped build, so those calls discard their arguments. `main` also loads Sony's debug font at VRAM `(960, 256)` (`FntLoad`, `FntOpen`, `SetDumpFnt`), and clip pollers print `"MEMORY TOO FEW"` and `"PurgeIdle"` via `FntPrint`, but nothing in the program calls `FntFlush`, so the debug font is never drawn.
+At boot, `main` calls `OpenHostLog` with `d:\usr\tmp\psx.log`, and before and after each run of the start screen it calls `HostLogPrintf("1left memory %d\n", GetLeftMemory())` and `"2left memory %d\n"`. All four routines in `src/host_log.c` are empty in the shipped build, so those calls discard their arguments. `main` also loads Sony's debug font at VRAM `(960, 256)` (`FntLoad`, `FntOpen`, `SetDumpFnt`), and clip pollers print `"MEMORY TOO FEW"` and `"PurgeIdle"` via `FntPrint`, but nothing in the program calls `FntFlush`, so the debug font is never drawn.
 
 Proof: `src/main.c` (`main`, boot `OpenHostLog` / `FntLoad` / `FntOpen` / `SetDumpFnt` calls and outer-loop `HostLogPrintf` calls), `src/host_log.c` (`OpenHostLog`, `HostLogPrintf`), `src/lapks_player.c` (`PurgeIdle`, `PollColumnTurnClips`, `PollLevelMoveClip`, `PollNodeOpenClips`, `PollSystemMenuClip`, `PollGridEntryClip`, `PollVoiceScreenClips`).
 
@@ -184,15 +184,15 @@ Proof: `include/media_player.h` (`enum EndRollState`), `src/media_player.c` (`Ge
 
 ### One in 70 saves writes "Genome" in the memory-card title
 
-When building a save block, `PackCardSaveBlock` (`src/memcard.c`) tests `if (rand() % 70 != 0)`. On 69 of 70 outcomes it writes `gCardTitlePrefix` (`連続ゲイム小説［ｌａｉｎ］　第`), and on 1 of 70 (`rand() % 70 == 0`) it writes `gCardTitlePrefixRare` (`連続ゲノム小説［ｌａｉｎ］　第`), changing one katakana character (`イ` to `ノ`).
+When building a save block, `PackCardSaveBlock` (`src/memcard.c`) tests whether `rand` modulo 70 is nonzero. On 69 of 70 outcomes it writes `gCardTitlePrefix` (`連続ゲイム小説［ｌａｉｎ］　第`), and on 1 of 70 (`rand` modulo 70 equals 0) it writes `gCardTitlePrefixRare` (`連続ゲノム小説［ｌａｉｎ］　第`), changing one katakana character (`イ` to `ノ`).
 
-Proof: `src/memcard.c` (`gCardTitlePrefix`, `gCardTitlePrefixRare`, `PackCardSaveBlock`, `rand() % 70` test).
+Proof: `src/memcard.c` (`gCardTitlePrefix`, `gCardTitlePrefixRare`, `PackCardSaveBlock`, modulo-70 `rand` test).
 
 ### Four session counters appear only in the save title, and interior zeros are dropped
 
-`PackCardSaveBlock` (`src/memcard.c`) picks one of four counters with `rand() % 4` to append to the memory-card title: `gTokimekiPercent` (+1 per opened node, cap 100), `gDokudenpaCount` (+1 per idle media played, cap 9; falls through to `gHarumagePercent` when 0), `gHarumagePercent` (+1 per Circle press on an empty cell, cap 100), or `gGakkuriPercent` (+1 on every frame of `GRID_MENU_OPEN_NODE` except the frame a node opens, cap 100, counting all node-open clips rather than refusals alone). None of the four is written into `CardSaveData`, nothing else reads them, and all four reset to 0 on every grid entry (`InitGridState`, `RestoreGridCursor`). As read from the code, `AppendWideNumber` (`src/memcard.c`) tests each decimal digit for `!= 0` independently without tracking whether a higher digit was printed, so an interior zero is omitted when unpadded (`101` prints as `１１`) or replaced by a full-width space when padded (`100` prints as `１　０`).
+`PackCardSaveBlock` (`src/memcard.c`) picks one of four counters using `rand` modulo 4 to append to the memory-card title: `gTokimekiPercent` (+1 per opened node, cap 100), `gDokudenpaCount` (+1 per idle media played, cap 9; falls through to `gHarumagePercent` when 0), `gHarumagePercent` (+1 per Circle press on an empty cell, cap 100), or `gGakkuriPercent` (+1 on every frame of `GRID_MENU_OPEN_NODE` except the frame a node opens, cap 100, counting all node-open clips rather than refusals alone). None of the four is written into `CardSaveData`, nothing else reads them, and all four reset to 0 on every grid entry (`InitGridState`, `RestoreGridCursor`). As read from the code, `AppendWideNumber` (`src/memcard.c`) tests each decimal digit for `!= 0` independently without tracking whether a higher digit was printed, so an interior zero is omitted when unpadded (`101` prints as `１１`) or replaced by a full-width space when padded (`100` prints as `１　０`).
 
-Proof: `src/memcard.c` (`AppendWideNumber`; `PackCardSaveBlock`, `switch (rand() % 4)`), `src/grid_menu.c` (`HandleGridInput`, `RunGridMenu` (`GRID_MENU_REST` idle-timer transition and `GRID_MENU_OPEN_NODE`), `RestoreGridCursor`, `InitGridState`).
+Proof: `src/memcard.c` (`AppendWideNumber`; `PackCardSaveBlock`, modulo-4 `rand` switch), `src/grid_menu.c` (`HandleGridInput`, `RunGridMenu` (`GRID_MENU_REST` idle-timer transition and `GRID_MENU_OPEN_NODE`), `RestoreGridCursor`, `InitGridState`).
 
 ### The save file records load count, both discs' cursors, and every node's unchanged unlock parent
 
@@ -202,25 +202,25 @@ Proof: `include/card.h` (`CardSaveData`), `src/memcard.c` (`PackCardSaveBlock`, 
 
 ### All six P2 nodes unlock two silent Disc 2 idle movies, with a 1-in-32,768 leak for `PO1.STR`
 
-After 500 frames without input on the grid (`gIdleFrames`), `PlayIdleMedia` chooses an idle movie or idle audio track by `(rand() & 1) == 0`. On Disc 2 once all six P2 nodes are opened (`gP2NodesOpened == 63`), `PlayIdleMovie` tests `if (rand() / 10922 == 1)`—which holds for `rand()` in `10922..21843`, 10,922 of 32,768 outcomes (33.33%)—and picks `rand() % 2 + 731`, playing either `MOVIE/PO1.STR` (track 731, 25 frames) or `MOVIE/PO2.STR` (track 732, 75 frames), both Form-1 silent movies without interleaved XA audio. When `gP2NodesOpened != 63`, Disc 2 computes `gTrackIndex = rand() / 4681 + 724` over `rand()` in `0..32767`; because `32767 / 4681 == 7`, `PO1.STR` (731) still has a 1-in-32,768 chance per idle movie (1 in 65,536 per idle event), while `PO2.STR` cannot play until `gP2NodesOpened == 63`.
+After 500 frames without input on the grid (`gIdleFrames`), `PlayIdleMedia` chooses an idle movie or idle audio track by testing whether the low bit of `rand` (`& 1`) is zero. On Disc 2 once all six P2 nodes are opened (`gP2NodesOpened == 63`), `PlayIdleMovie` tests whether `rand` divided by `10922` equals `1`—which holds for `rand` in `10922..21843`, 10,922 of 32,768 outcomes (33.33%)—and picks `731 + (rand % 2)`, playing either `MOVIE/PO1.STR` (track 731, 25 frames) or `MOVIE/PO2.STR` (track 732, 75 frames), both Form-1 silent movies without interleaved XA audio. When `gP2NodesOpened != 63`, Disc 2 computes `gTrackIndex = 724 + rand / 4681` over `rand` in `0..32767`; because `32767 / 4681 == 7`, `PO1.STR` (731) still has a 1-in-32,768 chance per idle movie (1 in 65,536 per idle event), while `PO2.STR` cannot play until `gP2NodesOpened == 63`.
 
-Proof: `src/media_player.c` (`PlayIdleMedia`, `(rand() & 1) == 0` branch; `PlayIdleMovie`, `gP2NodesOpened` track selection; `gTracks[709..732]`), Disc 2 files `MOVIE/PO1.STR` and `MOVIE/PO2.STR`.
+Proof: `src/media_player.c` (`PlayIdleMedia`, low-bit `rand` branch; `PlayIdleMovie`, `gP2NodesOpened` track selection; `gTracks[709..732]`), Disc 2 files `MOVIE/PO1.STR` and `MOVIE/PO2.STR`.
 
 ### The tenth idle audio clip plays 1 time in 4,096
 
-`PlayIdleAudio` (`src/media_player.c`) chooses among 10 idle audio tracks with `gIdleTrackBase[gCurrentDisc] + rand() / 3640`: tracks 169–178 on Disc 1 (`LAIN13.XA` channels 19–28, corresponding to `Env001`–`Env012`) and their byte-identical copies at tracks 699–708 on Disc 2 (`LAIN21.XA` channels 5–14, filed under the `GaTE` and `P2-` node indices). Across `rand()` in `0..32767`, offsets 0–8 each cover 3,640 values (11.11% each), whereas offset 9 (`Env012` / track 178 on Disc 1, track 708 on Disc 2, 46.51 s) matches only `rand()` in `32760..32767`—8 of 32,768 outcomes, or 1 in 4,096 per idle audio (1 in 8,192 per idle event).
+`PlayIdleAudio` (`src/media_player.c`) chooses among 10 idle audio tracks with `gIdleTrackBase[gCurrentDisc]` plus `rand` divided by `3640`: tracks 169–178 on Disc 1 (`LAIN13.XA` channels 19–28, corresponding to `Env001`–`Env012`) and their byte-identical copies at tracks 699–708 on Disc 2 (`LAIN21.XA` channels 5–14, filed under the `GaTE` and `P2-` node indices). Across `rand` in `0..32767`, offsets 0–8 each cover 3,640 values (11.11% each), whereas offset 9 (`Env012` / track 178 on Disc 1, track 708 on Disc 2, 46.51 s) matches only `rand` in `32760..32767`—8 of 32,768 outcomes, or 1 in 4,096 per idle audio (1 in 8,192 per idle event).
 
 Proof: `src/media_player.c` (`PlayIdleAudio`, `gTrackIndex` assignment; `gIdleTrackBase`; `gTracks[169..178, 699..708]`), disc files `XA/LAIN13.XA` and `XA/LAIN21.XA`.
 
 ### Lain's eyes appear on the continue prompt at 1 in 500 frames
 
-`RunContinuePrompt` (`src/continue_prompt.c`) calls `VSync(0)` twice per loop iteration (~30 frames per second) and, whenever `eyesTimer == 0`, tests `if (rand() % 500 == 0)`. When triggered, it sets `eyesTimer = 180` (~6 seconds), ramping sprite 10 (184×16, from `BIN.BIN` part 31) from shade 0 to 128 over 17 frames (`eyesTimer` 180 to 164, 16 steps of 8), holding it for 147 frames (163 to 17), and fading it out over 16 frames (16 to 1)—an average wait of 500 frames (~16.7 seconds) between appearances.
+`RunContinuePrompt` (`src/continue_prompt.c`) calls `VSync(0)` twice per loop iteration (~30 frames per second) and, whenever `eyesTimer == 0`, triggers when `rand` modulo `500` equals `0`. When triggered, it sets `eyesTimer = 180` (~6 seconds), ramping sprite 10 (184×16, from `BIN.BIN` part 31) from shade 0 to 128 over 17 frames (`eyesTimer` 180 to 164, 16 steps of 8), holding it for 147 frames (163 to 17), and fading it out over 16 frames (16 to 1)—an average wait of 500 frames (~16.7 seconds) between appearances.
 
-Proof: `src/continue_prompt.c` (`gContinuePromptSprites[10]`, `RunContinuePrompt`, `eyesTimer` / `rand() % 500` block and paired `VSync(0)` calls).
+Proof: `src/continue_prompt.c` (`gContinuePromptSprites[10]`, `RunContinuePrompt`, `eyesTimer` / modulo-500 `rand` block and paired `VSync(0)` calls).
 
 ### The grid ring dips three times in four every 3,600 vertical blanks
 
-`StepRing` (`src/grid_effects.c`) tests `now - gRingDipRollAt >= 3600` (~60 seconds at 60 Hz) and, when the ring is at rest (`gPointDeltaMode == POINT_DELTA_NONE` (0), `gSceneAnimation == SCENE_CMD_NONE` (0), `gRingMotion == RING_MOTION_IDLE` (0)), morphs the ring into `gRingDipPoints` (`POINT_DELTA_RING_DIP`) if `(rand() & 0x3000) != 0`. Because `0x3000` masks two bits, three of the four outcomes (75%) trigger a dip.
+`StepRing` (`src/grid_effects.c`) tests `now - gRingDipRollAt >= 3600` (~60 seconds at 60 Hz) and, when the ring is at rest (`gPointDeltaMode == POINT_DELTA_NONE` (0), `gSceneAnimation == SCENE_CMD_NONE` (0), `gRingMotion == RING_MOTION_IDLE` (0)), morphs the ring into `gRingDipPoints` (`POINT_DELTA_RING_DIP`) if `rand` masked with `0x3000` is nonzero. Because `0x3000` masks two bits, three of the four outcomes (75%) trigger a dip.
 
 Proof: `src/grid_effects.c` (`StepRing`, `gRingDipRollAt` timer check and `StartPointMorph` call), `include/graphics.h` (`enum PointDeltaMode`), `include/pad.h` (`enum SceneCommand`), `include/grid_effects.h` (`enum RingMotion`).
 
@@ -244,9 +244,9 @@ Proof: `include/nodes.h` (`enum NodeKind`), `src/nodes.c` (`gNodes[709..715]`), 
 
 ### The grid resets the random seed to 10 on every grid build
 
-`InitGridScene` (`src/grid_scene.c`) calls `srand(0xa)`, resetting `LIBC2`'s random generator to the constant seed `10` at boot and whenever `ResetGridSceneToCell` rebuilds the grid (`InitGridState`, `RestoreGridCursor`). The only other `srand` calls in the executable are `srand(rand())` in `PlayIdleMovie` and `PlayIdleAudio`.
+`InitGridScene` (`src/grid_scene.c`) calls `srand(0xa)`, resetting `LIBC2`'s random generator to the constant seed `10` at boot and whenever `ResetGridSceneToCell` rebuilds the grid (`InitGridState`, `RestoreGridCursor`). The only other `srand` calls in the executable reseed from `rand` in `PlayIdleMovie` and `PlayIdleAudio`.
 
-Proof: `src/grid_scene.c` (`InitGridScene`, `srand(0xa)` call; `ResetGridSceneToCell`), `src/media_player.c` (`PlayIdleMovie` and `PlayIdleAudio`, `srand(rand())` calls).
+Proof: `src/grid_scene.c` (`InitGridScene`, `srand(0xa)` call; `ResetGridSceneToCell`), `src/media_player.c` (`PlayIdleMovie` and `PlayIdleAudio`, `srand` calls).
 
 ## How the game was built
 

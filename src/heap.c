@@ -2,8 +2,7 @@
    and merged with free neighbors when freed. */
 #include <sys/types.h>
 #include <stdio.h>
-#include "heap.h"
-#include "host_log.h"
+#include "system.h"
 
 /* The header before each block. Blocks are linked in address order; size counts the bytes after the header. */
 typedef struct HeapBlock {

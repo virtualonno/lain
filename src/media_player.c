@@ -13,24 +13,21 @@
 #include <rand.h>
 #include <memory.h>
 #include <strings.h>
-#include "loading.h"
 #include "nodes.h"
-#include "voice_screen.h"
+#include "screens.h"
 #include "cd.h"
 #include "clip.h"
 #include "graphics.h"
 #include "grid_menu.h"
-#include "heap.h"
+#include "system.h"
 #include "INIT.h"
 #include "DECODE.h"
-#include "file_parts.h"
 #include "media_player.h"
-#include "napk.h"
 #include "pad.h"
 #include "sound.h"
 #include "system_menu.h"
 #include "text.h"
-#include "media_cube.h"
+#include "grid_effects.h"
 
 enum MovieState {
     MOVIE_DECODE_STILL = -1,
@@ -151,7 +148,7 @@ u_long *gStreamRing;
 int gMovieBitstreamHead; /* the first word of a frame's bitstream; written in ReadMovieFrame and StartMovie, nothing reads it */
 short gUnpackVSyncs;
 
-typedef struct {
+typedef struct MeterRow {
     GsSPRITE cell[7];
     u_char count;
 } MeterRow;
@@ -182,7 +179,7 @@ int gSpuIrqAddr;
 static __inline__ void LoadMediaPlayerHudTimInline(int unused, short x, short y, short clutY)
 {
     RECT rect;
-    void *buffer;
+    u_char *buffer;
     int request;
     u_long *image;
     GsIMAGE *tim;
@@ -207,6 +204,9 @@ static __inline__ void LoadMediaPlayerHudTimInline(int unused, short x, short y,
     FreeHeapBlock(image - 1);
 }
 
+/* Drives playback of the selected node's media track: initializes the 4bpp HUD sprites
+ * on first entry, starts either an MDEC .STR movie (gTrackXaFile == 0) or an XA audio
+ * track with SPU IRQ ring-buffer metering (IRQ addr 0x100) and timed still-image swaps. */
 void PlayMediaTrack(void)
 {
     short buf;
@@ -762,7 +762,7 @@ void PollXaPlayback(void)
 {
     union {
         u_char bytes[8];
-        struct {
+        struct CdSubQPosition {
             u_char track;
             u_char index;
             u_char relativeMSF[3];
@@ -980,7 +980,7 @@ static inline void SeekCurrentXaFile(void)
     CdControl(CdlSeekP, (u_char *)&loc, 0);
 }
 
-static inline void LoadEndRollStillPart(int part, void *dest)
+static inline void LoadEndRollStillPart(int part, u_char *dest)
 {
     u_short group[2] = { 6, 6 };
     int request;
@@ -1043,7 +1043,7 @@ void PlayIdleAudio(void)
 }
 
 int gUnusedEndRollWord; /* 4 bytes; zeroed in PlayEndRoll, nothing reads it */
-void *gPackedImageBuffer;
+u_char *gPackedImageBuffer;
 
 int PlayEndRoll(void)
 {
@@ -1197,7 +1197,7 @@ void ShowTrackImage(int frame)
     output->h = height;
 }
 
-static inline void LoadSiteFilePart(int part, void *dest)
+static inline void LoadSiteFilePart(int part, u_char *dest)
 {
     u_short group[2] = { 6, 6 };
     int request;
@@ -1454,7 +1454,7 @@ int GetFilePartSize(FilePart *parts, int part)
 void LoadMediaPlayerHudTim(int unused, int x, int y, int clutY)
 {
     RECT rect;
-    void *buffer;
+    u_char *buffer;
     int request;
     u_long *image;
     GsIMAGE *tim;

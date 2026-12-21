@@ -9,12 +9,12 @@
 #include <rand.h>
 
 #include "sprite_quad.h"
-#include "loading.h"
+#include "screens.h"
 #include "graphics.h"
 #include "grid_menu.h"
-#include "heap.h"
+#include "system.h"
 #include "kana_entry.h"
-#include "line_effect.h"
+#include "grid_effects.h"
 #include "memcard.h"
 #include "pad.h"
 #include "sound.h"
@@ -766,6 +766,8 @@ exit:
     FreeHeapBlock(image);
 }
 
+/* Initializes the 9x9 perspective-warped kana-table POLY_FT4 cells (CLUT 0x3c54),
+ * cursor highlight quad (CLUT 0x3c55), and HUD prompt/name sprites for kana entry. */
 void InitKanaEntry(KanaEntry *menu)
 {
     int i, col;
@@ -1148,6 +1150,9 @@ static void ApplySelectedKana(KanaEntry *p)
     }
 }
 
+/* Runs the interactive kana name-entry loop: handles 8-way pad navigation across the
+ * irregular kana chart (skipping empty slots in rows 7, 9, 11, and 12), character
+ * entry/deletion, and returns once the player confirms or cancels. */
 int RunKanaEntryMenu(KanaEntry *menu)
 {
     int i;

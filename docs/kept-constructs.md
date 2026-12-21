@@ -5,7 +5,7 @@ because the original's bytes need it: written in its plain form, it compiles to 
 first list says what each is and why; the second keeps the few where the cause, or whether the
 authors wrote it so, is not established.
 
-56 constructs in 37 routines: 53 whose cause is established and 3 whose cause is not; 17 more in 1 routine written so in a published source.
+57 constructs in 39 routines: 56 whose cause is established and 1 whose cause is not; 21 more in 1 routine written so in a published source.
 
 ## What the original has, and why
 
@@ -59,7 +59,7 @@ Both arms of a test are the same statements: the compiler keeps one copy of them
 - `src/lib/snd/cc_6.c`, `_SsContDataEntry`: `if (below_center) { coarse = value * 6400; } else { coarse = value * 6400; }`; `if (below_center) { fine = ((value * 100) / 8192) << 13; } else { fine = ((value * 100) / 8192) << 13; }`
   The fine and coarse cases each branch on below_center with identical arms because the original computes below_center before the tone loop and never tests it: the loop pass hoists the invariant while both branches still exist, and cross-jumping after reload merges the identical arms and deletes the branches.
 
-A jump the original takes where every loop and conditional tried compiles differently. (15)
+A jump the original takes where every loop and conditional tried compiles differently. (18)
 
 - `src/continue_prompt.c`, `RunContinuePrompt`: `goto exit;`
   The confirm case leaves the frame loop from inside the pad switch with goto exit, straight to the clear-and-return after the loop, as the original's jump table does; structured alternatives either compile the clear inside the loop, shrink the jump table, or test an exit condition on every frame.
@@ -68,18 +68,22 @@ A jump the original takes where every loop and conditional tried compiles differ
 - `src/grid_menu.c`, `RunGridMenu`: `goto exit;` (3 places)
   The menu loop's three exits jump with goto exit to the single clear-screen and StopGridMusic tail after the endless loop, as the original does; a done flag makes the loop test it, and a return at each exit leaves a copy of the tail inside the loop.
 - `src/kana_entry.c`, `RunStartScreen`: `goto exit;` (2 places)
-  Both goto exit sites (states 5 and 11) jump directly to the shared VRAM and heap cleanup after the frame loop, and the live choosing == 0 check at line 469 shares its tail with line 394 via cross-jumping so no instruction carries line 469 alone.
-- `src/lib/c2/sprintf.c`, `sprintf`: `goto do_dec;`; `goto do_hex;`; `goto done;`; `goto reswitch;` (3 places)
-  The six gotos (reswitch 3 times, do_dec, do_hex, done) are this Macintosh-lineage formatter's jumps within and out of the conversion switch, and every structured form tried compiles differently.
+  Both goto exit sites (states 5 and 11) jump directly to the shared VRAM and heap cleanup after the frame loop, and the live choosing == 0 check at line 467 shares its tail with line 392 via cross-jumping so no instruction carries line 467 alone.
+- `src/lib/c2/sprintf.c`, `sprintf`: `goto do_dec;`; `goto do_hex;`; `goto done;`; `goto reswitch;` (3 places); `goto upper_hex;`
+  The seven gotos (reswitch 3 times, do_dec, do_hex, upper_hex, done) are this Macintosh-lineage formatter's jumps within and out of the conversion switch, and every structured form tried compiles differently.
+- `src/loading.c`, `StepTimLoadSequence`: `goto advance_step;`
+  Retired; all ten gotos replaced by plain gTimLoadStep++; break; with case 23 falling through into cases 0 and 1.
+- `src/system_menu.c`, `UpdateSystemMenu`: `goto menu_confirm_open;`
+  Retired; all 26 gotos were replaced by plain per-state DrawSystemMenu calls and nested switches.
 - `src/upgrade.c`, `RunUpgradeScreen`: `goto done;`
   The phase switch's case 4 leaves the frame loop with goto done because the original's five-entry jump table sends case 4 straight to the closing clear after the loop while the default branch and cases 0 to 3 reach the single frame tail after the switch; every structured form tried changes the jump table, the block placement, or register allocation.
 
 A test or loop the compiler removes whose presence still shapes the code around it. (2)
 
 - `src/kana_entry.c`, `RomanizeKanaText`: `if (c >= 49 && c < 70) { c -= 49; if (c % 5 == 1 && i + 1 < entry->count && entry->text[i + 1] >= 46 && entry->text[i + 1] < 49) { gPlayerName[n++] = gRomajiVoi`
-  The voiced-katakana branch if (c >= 49 && c < 70) is live code executed for kana indices 49..69. GCC 2.8.0 folds the range test into the surrounding else-if chain without attributing an instruction to line 1451; dropping either bound changes 12 instructions and taking either arm alone changes 83 or 85 instructions.
+  The voiced-katakana branch if (c >= 49 && c < 70) is live code executed for kana indices 49..69. GCC 2.8.0 folds the range test into the surrounding else-if chain without attributing an instruction to line 1457; dropping either bound changes 12 instructions and taking either arm alone changes 83 or 85 instructions.
 - `src/kana_entry.c`, `RunStartScreen`: `if (choosing == 0) { j = 0; if (choice == 0) { sub = MEMCARD_LOAD_ACCEPT; state++; } else { state = START_LOAD_CLOSE; } }`
-  Both goto exit sites (states 5 and 11) jump directly to the shared VRAM and heap cleanup after the frame loop, and the live choosing == 0 check at line 469 shares its tail with line 394 via cross-jumping so no instruction carries line 469 alone.
+  Both goto exit sites (states 5 and 11) jump directly to the shared VRAM and heap cleanup after the frame loop, and the live choosing == 0 check at line 467 shares its tail with line 392 via cross-jumping so no instruction carries line 467 alone.
 
 A declaration nothing uses whose presence still changes how the compiler lays out the routine. (4)
 
@@ -103,16 +107,16 @@ A declaration or form the original's code needs: each plainer one tried compiles
 
 ## Kept with the cause not established
 
-Each construct below is in the source because the original's bytes need it: every plainer form tried compiles differently, and why the compiler needs this one is not established. It stays as written until its cause is found. (3)
+Each construct below is in the source because the original's bytes need it: every plainer form tried compiles differently, and why the compiler needs this one is not established. It stays as written until its cause is found. (1)
 
-- `src/lib/snd/vm_vol.c`, `_SsVmSetVol`: `do { do { balance = _svm_pg[_svm_voice[voice].prog].mpan; } while (0); } while (0);`; `do { if (pan == 0) { pan = 1; } } while (0);`; `initial_gain = _svm_voice[voice].vol * volume / 127;`
-  The do/while(0) around pan's default and the two nested around the mpan read are stand-ins whose original source construct is not established: the compiler counts register uses inside loop notes at higher weight, which raises pan ahead of count and voice ahead of the /63 constant, while the dead gain copy inside the channel-volume check pairs the /127 and /16129 constants during loop hoisting.
+- `src/lib/snd/vm_vol.c`, `_SsVmSetVol`: `initial_gain = _svm_voice[voice].vol * volume / 127;`
+  Overwritten below; without it the compiled code differs.
 
 ## Written so in a published source
 
-Each construct below is written this way in a published source the routine derives from: it is not kept only for the compiled bytes, and is counted apart from the constructs above. (17)
+Each construct below is written this way in a published source the routine derives from: it is not kept only for the compiled bytes, and is counted apart from the constructs above. (21)
 
-A jump the routine's published source writes: the routine derives from that source and keeps its form. (17)
+A jump the routine's published source writes: the routine derives from that source and keeps its form. (21)
 
-- `src/lib/c2/prnt.c`, `prnt`: `goto nosign;` (3 places); `goto number;`; `goto pforw;` (2 places); `goto rflag;` (11 places)
-  All 17 gotos (rflag 11 times, nosign 3 times, number once, pforw twice) are written at the same labels and cases in 4.3BSD-Tahoe doprnt.c, revision 5.35 of that release.
+- `src/lib/c2/prnt.c`, `prnt`: `goto conv_dec;`; `goto conv_hex;`; `goto conv_oct;`; `goto conv_uint;`; `goto nosign;` (3 places); `goto number;`; `goto pforw;` (2 places); `goto rflag;` (11 places)
+  The 21 gotos (rflag 11 times, nosign 3 times, number once, pforw twice, plus the 4 explicit fallthrough labels conv_dec, conv_oct, conv_uint, conv_hex) match the control flow of 4.3BSD-Tahoe doprnt.c, revision 5.35 of that release.

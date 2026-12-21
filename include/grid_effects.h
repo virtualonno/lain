@@ -77,4 +77,19 @@ void StepVerticalStreak(Streak *rec);
 extern SVECTOR gLargeSpherePoints[80];
 extern SVECTOR gSmallSpherePoints[84];
 
+/* Background line trails. */
+void InitLineTrails(void);
+void StepLineTrails(void);
+void FreeLineTrails(void);
+
+/* Media-player 3D cube and ring/band anchor positions. */
+extern SVECTOR gTextBandPosition;
+extern SVECTOR gLabelBandPosition;
+extern SVECTOR gRingRestPosition;
+extern SVECTOR gRingRiseOvershoot;
+extern SVECTOR gRingDropOvershoot;
+
+void InitMediaPlayerCube(void);
+void DrawMediaPlayerCube(short selection);
+
 #endif

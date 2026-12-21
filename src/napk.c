@@ -2,8 +2,7 @@
  * read MSB first: 0 = literal byte, 1 = 2-byte back-reference with distance-1 and length-3). */
 #include <sys/types.h>
 #include <strings.h>
-#include "heap.h"
-#include "napk.h"
+#include "system.h"
 
 static char *gNapkTag = "napk";
 int gUnusedNapkWord1 = -1; /* 4 bytes; nothing reads or writes it */

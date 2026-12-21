@@ -1,7 +1,7 @@
 /* TMD models of the media player cube's Play and Exit pieces, plain and selected, of the tetrahedron
  * at each level's text band, and of a band nothing reads. */
 #include <sys/types.h>
-#include "media_cube_tmd.h"
+#include "tmd_data_5.h"
 
 u_long gExitPieceTmd[86] = {
 #include "content/gExitPieceTmd.inc"

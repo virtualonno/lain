@@ -7,17 +7,15 @@
 #include <libgs.h>
 #include <memory.h>
 #include <strings.h>
-#include "loading.h"
+#include "screens.h"
 #include "nodes.h"
 #include "cd.h"
 #include "graphics.h"
 #include "grid_menu.h"
 #include "grid_nodes.h"
-#include "heap.h"
-#include "file_parts.h"
+#include "system.h"
 #include "lapks_player.h"
 #include "sound.h"
-#include "string_tables.h"
 #include "text.h"
 
 short gCaptionMoving = 0;
@@ -299,6 +297,9 @@ static void SetCellCaption(int level, int cell)
     }
 }
 
+/* Streams the 4bpp bitmap font (BIN.BIN part 1) and caption bar/plate TIMs (parts 0
+ * and 9) into VRAM, uploads their CLUTs (rows 481, 482, 484), and configures the
+ * upper/lower frame bars and four title-plate GsSPRITE records. */
 void InitText(int x, int y)
 {
     RECT rect;
@@ -423,6 +424,9 @@ void InitText(int x, int y)
     FreeHeapBlock(second);
 }
 
+/* Renders the settled grid-cell caption overlay into gSubOt[gActiveBuffer], mirroring
+ * the horizontal bars (attribute bit 23) when the anchor x >= 160 so captions remain
+ * inside the 320px display. */
 static void DrawCaption(void)
 {
     int oppositeSide;
@@ -546,6 +550,9 @@ static void DrawCaption(void)
     }
 }
 
+/* Animates the departing caption over 4 frames (sliding frame bars and title plates
+ * off-screen while converging glyphs toward the next cell), then loads the queued
+ * caption text and title bitmaps into VRAM and switches to CAPTION_ARRIVING. */
 static void DrawCaptionLeaving(void)
 {
     int showAlternateRow;
@@ -731,6 +738,9 @@ static void DrawCaptionLeaving(void)
     }
 }
 
+/* Animates the arriving caption into place over 4 frames (sliding frame bars and title
+ * plates inward from screen edges and staggering glyph arrival) before settling into
+ * the steady CAPTION_SHOW state. */
 static void DrawCaptionArriving(void)
 {
     int flag;

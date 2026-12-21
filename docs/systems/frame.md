@@ -11,7 +11,7 @@ the grid menu in [grid-menu.md](grid-menu.md).
 
 `main` calls `SetMem(2)` (2 MB of main memory) and `ResetCallback`, then initialises in this order:
 
-1. `OpenHostLog("d:\\usr\\tmp\\psx.log")`: the host log, empty in this build (below).
+1. `OpenHostLog` with `d:\usr\tmp\psx.log`: the host log, empty in this build (below).
 2. `InitGraphics`: the GPU, the GTE, the two display buffers and the ordering tables ([graphics.md](graphics.md)).
 3. The debug font: `FntLoad(960, 256)`, and a print stream of 256 by 200 at (16, 16) opened with `FntOpen`
    and made the dump font with `SetDumpFnt`.

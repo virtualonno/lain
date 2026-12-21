@@ -5,7 +5,6 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include <strings.h>
-#include "loading.h"
 #include "nodes.h"
 #include "graphics.h"
 #include "grid_effects.h"
@@ -29,11 +28,9 @@
 #include <libmcrd.h>
 #include <libsn.h>
 #include "sound.h"
-#include "string_tables.h"
 #include "system_menu.h"
 #include "text.h"
-#include "continue_prompt.h"
-#include "upgrade.h"
+#include "screens.h"
 
 
 enum JumpToSprite {
@@ -494,6 +491,9 @@ int SnapNextCursorToNode(int columnMode, int rowMode)
 short gPreviousCursorRow;
 short gCursorOnNode;
 
+/* Steps the 3D grid cursor by (dx, dy) in camera-relative column order (wrapping across
+ * the 8 cylindrical columns via gColumnLeftOf/gColumnRightOf and converting boundary
+ * moves into L1/R1 rotation or previous/next-level pad events). */
 int MoveGridCursor(int dx, int dy)
 {
     int oldX = gCursorColumn;

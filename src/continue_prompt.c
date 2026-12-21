@@ -6,13 +6,12 @@
 #include <libetc.h>
 #include <libgs.h>
 #include <rand.h>
-#include "about.h"
+#include "screens.h"
 #include "graphics.h"
 #include "grid_menu.h"
 #include "pad.h"
 #include "sound.h"
 #include "system_menu.h"
-#include "continue_prompt.h"
 
 static SpriteQuad sSpinningQuad;
 static GsSPRITE gContinuePromptSprites[15] = {

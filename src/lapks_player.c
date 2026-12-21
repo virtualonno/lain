@@ -6,10 +6,9 @@
 #include <libetc.h>
 #include <libgs.h>
 #include <rand.h>
-#include "loading.h"
+#include "screens.h"
 #include "cd.h"
-#include "heap.h"
-#include "file_parts.h"
+#include "system.h"
 #include "lapks_player.h"
 #include "clip.h"
 #include "grid_menu.h"

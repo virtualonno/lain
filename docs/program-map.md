@@ -48,18 +48,41 @@ The game:
 ## End-to-end node-to-screen trace
 
 The grid is data driven by cooperating state machines rather than a script interpreter. On a new game,
-`BuildNodeGrid` (`src/grid_nodes.c`) maps each visible `Node` in `gNodes` (for example row 57, `Cou001`, Site A,
-column 6, row 10) into its `GridCell` (`gGridCells[3][14]`), pairing it with its kind's 3D cell model in
-`src/grid_scene.c`. When the player confirms the cell under the cursor in `RunGridMenu` (`src/grid_menu.c`), the
-menu queues a `LAPKS.BIN` opening clip (`src/lapks_player.c`, `src/clip.c`) and hands `SCENE_CMD_CELL_FLIGHT` to
-`UpdateGridScene` (`src/grid_scene.c`). Once the flight finishes, `RunGridMenu` dispatches the node's `track` to
-`RunMediaPlayer` (`src/media_player.c`), which follows one of two media clocks: streamed `.STR` movies unpack
-NITR-BS frames from the 32-sector `StSetRing` buffer through the MDEC slice callback into VRAM
-(`DecodeNextMovieFrame` / `LoadDecodedSlice`), whereas XA tracks (`gTrackXaFile != 0`, such as `Cou001` on
-`XA/LAIN01.XA`) configure `CdlSetfilter` / `CdlReadS` and advance sector progress from `PollXaPlayback` inside the
-vertical-blank handler (`HandleVSync`, `src/main.c`). Both paths converge on `MEDIA_RESULT_COMPLETE`, returning to
-`RunGridMenu` to set `NODE_FLAG_OPENED` via `MarkNodeOpened`, unlock any child nodes naming it in `unlockedBy`, and
-rebuild the cell with its opened model.
+`BuildNodeGrid` (`src/grid_nodes.c`) maps each visible `Node` in `gNodes` into its `GridCell`. For example,
+`gNodes[57]` (`Cou001`, `src/nodes.c`) carries `gridPos = 0x005e`: bit 15 is `0` (Site A), `0x005e & 7 = 6`
+(column 6), and `0x005e >> 3 = 11` in 1-based on-disc row encoding (`0` marks an off-grid node); `BuildNodeGrid`
+decrements that 1-based row (`row--`) to 0-based row `10`, placing `Cou001` at level `10 / 3 = 3`, cell
+`6 + 8 × (10 mod 3) = 14` (`gGridCells[3][14]`), paired with its kind's 3D cell model in `src/grid_scene.c`. When
+the player confirms the cell under the cursor in `RunGridMenu` (`src/grid_menu.c`), the menu queues a `LAPKS.BIN`
+opening clip (`src/lapks_player.c`, `src/clip.c`) and hands `SCENE_CMD_CELL_FLIGHT` to `UpdateGridScene`
+(`src/grid_scene.c`). Once the flight finishes, `RunGridMenu` dispatches the node's `track` to `RunMediaPlayer`
+(`src/media_player.c`), which follows one of two media clocks: streamed `.STR` movies unpack NITR-BS frames from
+the 32-sector `StSetRing` buffer through the MDEC slice callback into VRAM (`DecodeNextMovieFrame` /
+`LoadDecodedSlice`), whereas XA tracks (`gTrackXaFile != 0`, such as `Cou001` on `XA/LAIN01.XA`) configure
+`CdlSetfilter` / `CdlReadS` and advance sector progress from `PollXaPlayback` inside the vertical-blank handler
+(`HandleVSync`, `src/main.c`). Both paths converge on `MEDIA_RESULT_COMPLETE`, returning to `RunGridMenu` to set
+`NODE_FLAG_OPENED` via `MarkNodeOpened`, unlock any child nodes naming it in `unlockedBy` (such as `Cou002` and
+`Dia001` for `Cou001`), and rebuild the cell with its opened model.
+
+```mermaid
+flowchart TD
+    TABLE["gNodes[716] (src/nodes.c) — e.g. gNodes[57] Cou001: gridPos 0x005e (Site A, col 6, 1-based row 11), track 57"]
+    BUILD["BuildNodeGrid (src/grid_nodes.c): row 11 → row-- (0-based row 10) → level 10/3 = 3, cell 6 + 8*(10 mod 3) = 14"]
+    CYL["3D Cylinder Grid gGridCells[23][24] (Site A: 22 levels / Site B: 13 levels; 3 rows × 8 cols per level) — UpdateGridScene (src/grid_scene.c) binds gLabCellTmd (+8 if opened)"]
+    MENU["RunGridMenu (src/grid_menu.c): Circle confirms cell → PickCursorClipSet → LAPKS.BIN opening clip (src/lapks_player.c, src/clip.c) + SCENE_CMD_CELL_FLIGHT"]
+    DISP{"RunMediaPlayer (src/media_player.c): track ≥ 518?"}
+    VOICE["RunVoiceScreen (src/voice_screen.c): VOICE.BIN name speech (below 639) + XA track"]
+    XA_OR_STR{"gTrackXaFile != 0?"}
+    STR["Movie (.STR): 32-sector StSetRing → NITR-BS → MDEC LoadDecodedSlice → VRAM"]
+    XA["XA Audio (e.g. Cou001 on XA/LAIN01.XA): CdlSetfilter + CdlReadS → HandleVSync / PollXaPlayback + SPU IRQ level meter"]
+    DONE["MEDIA_RESULT_COMPLETE → MarkNodeOpened sets NODE_FLAG_OPENED (bit 26), reveals unlockedBy children (Cou002, Dia001), rebuilds cell with opened model (+8)"]
+
+    TABLE --> BUILD --> CYL --> MENU --> DISP
+    DISP -->|"Yes (518..698)"| VOICE --> DONE
+    DISP -->|"No (0..517)"| XA_OR_STR
+    XA_OR_STR -->|"No (0..56)"| STR --> DONE
+    XA_OR_STR -->|"Yes (57..517)"| XA --> DONE
+```
 
 ## Where to find things
 

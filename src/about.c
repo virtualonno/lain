@@ -6,12 +6,10 @@
 #include <libetc.h>
 #include <libgs.h>
 #include <memory.h>
-#include "about.h"
+#include "screens.h"
 #include "cd.h"
 #include "graphics.h"
-#include "heap.h"
-#include "file_parts.h"
-#include "napk.h"
+#include "system.h"
 #include "sound.h"
 
 static void UploadAboutWindow(int pos, u_long *filler, u_long *first, u_long *second, u_long *third)
@@ -85,7 +83,7 @@ inline void LoadTimPartAt(int part, int x, int y, int clutX, int clutY)
 {
     TIM_IMAGE tim;
     RECT rect;
-    void *buffer;
+    u_char *buffer;
     int request;
     u_long *image;
 
@@ -111,7 +109,7 @@ inline void LoadTimPart(int part)
 {
     TIM_IMAGE tim;
     RECT rect;
-    void *buffer;
+    u_char *buffer;
     int request;
     u_long *image;
 
@@ -137,7 +135,7 @@ inline u_long *LoadTimPartClut(int part, int clutX, int clutY)
 {
     TIM_IMAGE tim;
     RECT rect;
-    void *buffer;
+    u_char *buffer;
     int request;
     u_long *image;
 

@@ -6,14 +6,12 @@
 #include <libgpu.h>
 #include <libetc.h>
 #include <libgs.h>
-#include "upgrade.h"
+#include "screens.h"
 #include "cd.h"
 #include "sprite_quad.h"
 #include "graphics.h"
-#include "heap.h"
-#include "file_parts.h"
+#include "system.h"
 #include "kana_entry.h"
-#include "napk.h"
 #include "pad.h"
 #include "system_menu.h"
 
@@ -61,8 +59,8 @@ int RunUpgradeScreen(void)
     RECT rect;
     GsSPRITE sprites[19];
     SpriteQuad quads[2];
-    void *packed;
-    void *image;
+    u_char *packed;
+    u_long *image;
     int i;
     int j;
     int phase;

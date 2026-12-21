@@ -8,8 +8,7 @@
 #include <rand.h>
 #include <memory.h>
 #include <strings.h>
-#include "special_scenes.h"
-#include "about.h"
+#include "screens.h"
 #include "nodes.h"
 #include "graphics.h"
 #include "grid_menu.h"
@@ -44,6 +43,9 @@ enum GatePhase {
     GATE_PHASE_DONE
 };
 
+/* Runs the Gate unlock screen: initializes the 3D gate scene, uploads the "press ANY
+ * button" banner and 8x8 animated tile/strip sprites, and steps the tile-assembly and
+ * button-wait phases before returning. */
 void RunGateScreen(void)
 {
     short age[44];
@@ -350,9 +352,9 @@ static void AppendWideNumber(char *buf, int value, int pad)
 }
 
 char *gWideDigits[10] = {
-    (void *)&gWideDigit0, (void *)&gWideDigit1, (void *)&gWideDigit2, (void *)&gWideDigit3,
-    (void *)&gWideDigit4, (void *)&gWideDigit5, (void *)&gWideDigit6, (void *)&gWideDigit7,
-    (void *)&gWideDigit8, (void *)&gWideDigit9,
+    (char *)gWideDigit0, (char *)gWideDigit1, (char *)gWideDigit2, (char *)gWideDigit3,
+    (char *)gWideDigit4, (char *)gWideDigit5, (char *)gWideDigit6, (char *)gWideDigit7,
+    (char *)gWideDigit8, (char *)gWideDigit9,
 };
 static CardHeader gCardHeaderTemplate = {
     {

@@ -68,4 +68,30 @@ extern u_long gGateFlyingSlabTmd[182];
 extern u_long gGateLeftPlaneTmd[812];
 extern u_long gGateRightPlaneTmd[812];
 
+/* Band, media-cube, ring, vertical-bar, and level-label TMD models. */
+extern u_long gUnusedSlabTmd[86];
+extern u_long gTextBandTmd[970];
+extern u_long gLabelBandTmd[754];
+
+extern u_long gExitPieceTmd[86];
+extern u_long gExitPieceSelectedTmd[86];
+extern u_long gPlayPieceTmd[68];
+extern u_long gPlayPieceSelectedTmd[68];
+extern u_long gUnusedBandTmd[970];
+extern u_long gTextBandTetrahedronTmd[42];
+
+extern u_long gUnusedQuadTmd[28];
+extern u_long gRingTmd[970];
+
+extern u_long gVerticalBarsTmd[298];
+
+/* The scene units address the two-word TMD headers, not the full model extents. */
+struct TmdIdFlags {
+    u_long id;
+    u_long flags;
+};
+extern struct TmdIdFlags gEvenLevelLabelTmd;
+extern struct TmdIdFlags gOddLevelLabelTmd;
+extern u_long gPointTmd[2];
+
 #endif

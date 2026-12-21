@@ -19,13 +19,9 @@
 #include "pad.h"
 #include "sound.h"
 #include "text.h"
-#include "band_tmd.h"
-#include "level_label_tmd.h"
-#include "tim_data.h"
-#include "media_cube_tmd.h"
-#include "tim_data_5.h"
 #include "tmd_data_5.h"
-#include "media_cube.h"
+#include "tim_data.h"
+#include "tim_data_5.h"
 
 unsigned char gRingSettleSoundPending;
 int gLevelTravelDistance;
@@ -240,6 +236,9 @@ void BuildLevelModels(int group, int level, int firstYaw, int secondYaw)
 int gViewTiltedUp;
 int gViewTiltedDown;
 
+/* Advances the 3D grid scene animation state machine: accepts new scene commands
+ * (level ascent/descent, 90-degree heading turns, camera tilts, cell travel) when idle
+ * and drives the active transition step. */
 void UpdateGridScene(void)
 {
     unsigned int column;
@@ -864,6 +863,9 @@ void ProjectCellsToScreen(void)
 
 static char gLevelNumberFormat[8] = "%02d";
 
+/* Rebuilds visible level and cell models when gRebuildLevelModels is set, updates
+ * visibility flags (bit 31 of GsDOBJ2.attribute), and sorts the active 3-level window
+ * plus optional transitioning level into gOt[gActiveBuffer]. */
 void SortGridScene(void)
 {
     int levelCount = GetGridLevelCount();

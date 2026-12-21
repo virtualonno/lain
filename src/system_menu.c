@@ -9,16 +9,13 @@
 #include <libetc.h>
 #include <libgs.h>
 
-#include "about.h"
-#include "loading.h"
+#include "screens.h"
 #include "cd.h"
 #include "graphics.h"
 #include "grid_menu.h"
-#include "heap.h"
-#include "file_parts.h"
+#include "system.h"
 #include "lapks_player.h"
 #include "memcard.h"
-#include "napk.h"
 #include "pad.h"
 #include "sound.h"
 #include "system_menu.h"
@@ -175,6 +172,9 @@ short gVersionWidth;
 short gPermissionWidth;
 short gDeniedWidth;
 
+/* Initializes the 128-entry system-menu SpriteQuad pool (default neutral RGB 128 and
+ * Q12 1.0 scale): 49 mirrored background tiles [72..120], 49 foreground tiles [23..71],
+ * and the prompt/header UI quads [0..22]. */
 void InitMenuQuads(void)
 {
     volatile int i;
@@ -718,6 +718,9 @@ int StepConfirmClose(void)
     return 0;
 }
 
+/* Advances the system menu state machine (Load, Save, About, Change Site, Exit):
+ * dispatches pad navigation with 3D tile-flip transitions, enforces the 4-gate check
+ * before site change, and runs confirmation and memory-card sub-states. */
 int UpdateSystemMenu(void)
 {
     int result;
@@ -1578,7 +1581,7 @@ void LoadMenuTileImage(void)
 {
     RECT rect;
     TIM_IMAGE tim;
-    void *buffer;
+    u_char *buffer;
     int request;
     u_long *image;
 

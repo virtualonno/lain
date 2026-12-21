@@ -1,5 +1,5 @@
 /* The word and title tables: the strings a Node's words[] and titles[] index. */
-#include "string_tables.h"
+#include "text.h"
 
 char *gWords[417] = {
     "electric wire",

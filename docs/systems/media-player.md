@@ -104,11 +104,34 @@ units a frame about its vertical axis. While a word is focused or the caption mo
 ## XA tracks
 
 `StartXaTrack(channel)` sets the drive's filter to file number 1 and the track's channel (`CdlSetfilter`) and works
-out the sectors to play: from the first sector of the XA file to that plus 32 sectors for every 2,336 bytes of the
-channel's length (for tracks below 518, less 5,139.2 bytes first). `StartXaRead` sets the drive to double speed,
-real-time audio and the subheader filter (`CdlModeSpeed | CdlModeRT | CdlModeSF`) and starts reading
-(`RestartXaRead`, `CdlReadS`); for tracks below 518 it also turns the sound processor's interrupt on, for the level
-meter (below). The drive was already moved to the file's start by `SeekXaFile` (or `SeekCurrentXaFile` in `PlayIdleAudio`).
+out the sectors to play from `start`, the first sector of the XA file (`gDiscFiles[gXaFiles[gTrackXaFile - 1]].sector`),
+splitting at track 518 (`src/media_player.c`):
+
+- **Tracks below 518** (media-player XA tracks): double-precision arithmetic trims `5139.200000000001` bytes
+  (`2.2 × 2,336`, or `70.4` sectors) before scaling by `32.0 / 2336.0` and truncating to `int`:
+  `end = (int)((double)start + (length - 5139.200000000001) / 2336.0 * 32.0)`. `StartXaRead` also enables the SPU
+  interrupt (`SpuSetIRQ`) for the level meter.
+- **Tracks from 518 on** (voice-screen and disc-2 idle XA tracks): integer division precedes multiplication with no
+  trim: `end = start + (length / 2336 * 32)`, leaving the SPU interrupt off.
+
+Worked examples on either side of the track-518 boundary:
+
+- **Track 517 (`Tda092`, Site B / disc 2, below 518):** `xaFile = 19` (`gDisc2Files[53].sector = 246,123`),
+  `source = 23`, `length = 1,065,216` bytes (`456 × 2,336`). Double subtraction yields
+  `end = (int)(246123.0 + (1065216 - 5139.200000000001) / 2336.0 * 32.0) = (int)(246123.0 + 14521.6) = 260,644`
+  (71 sectors shorter than `246,123 + 456 × 32 = 260,715`), with `gProgressStep = (260644 - 246123) / 18 = 806`
+  sectors per bar step. On every fourth VBlank (`(VSync(-1) & 3) == 0`) where `CdSync` returns `CdlComplete`,
+  `PollXaPlayback` stops once `gXaSector > 260,644` or `gXaSector < 246,123 - 300` (`245,823`).
+- **Track 518 (`TaK001`, Site A / disc 1, from 518 on):** `xaFile = 9` (`gDisc1Files[63].sector = 192,623`),
+  `source = 11`, `length = 14,016` bytes (`6 × 2,336`). Integer division before multiplication yields
+  `end = 192623 + (14016 / 2336) * 32 = 192623 + 192 = 192,815`, with `gProgressStep = (192815 - 192623) / 18 = 10`
+  (on the sole XA track whose byte length is not a multiple of 2,336 — track 631, `TaK114`, `length = 75,000` —
+  integer division before multiplication drops the 248-byte remainder: `75000 / 2336 * 32 = 1,024` sectors rather than
+  `1,027`). `PollXaPlayback` stops once `gXaSector > 192,815` or `gXaSector < 192,623 - 300` (`192,323`).
+
+`StartXaRead` sets the drive to double speed, real-time audio and the subheader filter
+(`CdlModeSpeed | CdlModeRT | CdlModeSF`) and starts reading (`RestartXaRead`, `CdlReadS`). The drive was already
+moved to the file's start by `SeekXaFile` (or `SeekCurrentXaFile` in `PlayIdleAudio`).
 
 The audio needs no help from the game while it plays: the drive decodes the selected channel and sends it to the
 sound processor's CD input. The game only watches. `PollXaPlayback`, run from the vertical-blank callback
@@ -160,6 +183,32 @@ the voice screen, the same way) allocates `gDecodedAudio` (4 KB), sets two callb
 address is 0, the second 256 otherwise, each less its last 50) for the largest magnitude, and divides it by 4,681,
 giving 0 to 7. The interrupt is turned off and the callbacks cleared when the track ends or the player leaves.
 
+## Dual media pipelines
+
+```mermaid
+flowchart LR
+    subgraph STR_PIPE[".STR Movie Pipeline (gTrackXaFile == 0: tracks 0..56, 709..732, 735)"]
+        CD_STR["CD-ROM CdlRead2 (2x RT) → gStreamRing (32 sectors, 0x10000 B via StSetRing)"]
+        GET_FRM["ReadMovieFrame / GetMovieFrame (StGetNext) → MovieFrame header + progress (stop at length - 4)"]
+        NITR["UnpackNitrBsFrame (gNitrBsRunLevelCodes) → sMovieDecoder.runLevel[2] (2 × 0x28000 B)"]
+        MDEC["DecodeNextMovieFrame → DecDCTin (mode 2 16-bit / mode 3 24-bit) + DecDCTout → slice[2]"]
+        SLICE_CB["MDEC IRQ callback LoadDecodedSlice → LoadImage to VRAM draw buffer (or still at 320,240)"]
+        CD_STR --> GET_FRM --> NITR --> MDEC --> SLICE_CB
+    end
+
+    subgraph XA_PIPE[".XA Audio, VBlank Stop Clock, and SPU Level Meter (gTrackXaFile != 0)"]
+        START_XA["StartXaTrack: CdlSetfilter (file 1, chan) + end sector (below 518: double - 5139.2; ≥ 518: int / 2336 * 32) → CdlReadS"]
+        SPU_CD["CD hardware ADPCM decode → SPU CD audio mix (SpuSetCommonAttr)"]
+        VBLANK["HandleVSync (every 4th VBlank) → PollXaPlayback: CdSync + CdlGetlocP → gXaSector, gTrackProgress (0..18)"]
+        STOP_RULE["Stop when gXaSector above gXaEndSector or below gXaStartSector - 300 → pause, mute, MEDIA_RESULT_COMPLETE"]
+        SPU_IRQ["Tracks below 518: SPU IRQ (0x100 ↔ 0x200/0) → ReadDecodedAudio (SpuReadDecodedData → 4 KiB gDecodedAudio) → SwapSpuIrqAddr"]
+        METER["GetCdPeakLevel (inactive 256-sample half minus 50, max / 4,681 → 0..7) → 15-bar meter sMeterRows"]
+        START_XA --> SPU_CD
+        START_XA --> VBLANK --> STOP_RULE
+        SPU_CD --> SPU_IRQ --> METER
+    end
+```
+
 ## Movies
 
 A movie is an `.STR` file read by Sony's streaming library into a ring of 32 sectors (`gStreamRing`, `StSetRing`,
@@ -202,7 +251,7 @@ After 500 frames left alone (`gIdleFrames`), `RunGridMenu` calls `PlayIdleMedia`
 random, plays an idle movie (`PlayIdleMovie`) or an idle XA track (`PlayIdleAudio`, over the tile grid). Either
 ends at the track's end or when circle is pressed.
 
-- **The movie** is one of the tracks 709 to 730 on disc 1, or 724 to 731 on disc 2 (`rand()` scaled); once
+- **The movie** is one of the tracks 709 to 730 on disc 1, or 724 to 731 on disc 2 (scaled from `rand`); once
   `gP2NodesOpened` is 63, disc 2 has a one-in-three chance of 731 or 732 instead. It plays full screen, without the
   player's interface.
 - **The track** is one of ten from `gIdleTrackBase` (169 on disc 1, 699 on disc 2), shown with its images from

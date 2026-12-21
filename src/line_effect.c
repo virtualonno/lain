@@ -6,8 +6,8 @@
 #include <libgs.h>
 #include <rand.h>
 #include "graphics.h"
-#include "heap.h"
-#include "line_effect.h"
+#include "system.h"
+#include "grid_effects.h"
 
 #define TRAIL_COUNT 16
 #define TRAIL_HISTORY 256

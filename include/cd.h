@@ -18,4 +18,12 @@ int PollCdRequest(int handle);
 
 int RequestFilePartRead(int file, int part, FilePart *parts, void *destAddress);
 
+/* Disc archive part tables (sector offset and byte size per entry). */
+extern FilePart gLapksParts[59];
+extern FilePart gBinParts[44];
+extern FilePart gSndParts[4];
+extern FilePart gVoiceParts[639];
+extern FilePart gSiteAParts[790];
+extern FilePart gSiteBParts[558];
+
 #endif

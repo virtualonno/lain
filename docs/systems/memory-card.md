@@ -86,6 +86,28 @@ title is not checked beyond its page bytes, and nothing else in the save is rang
 To read, both callers call `PackCardSaveBlock` on the empty buffer first, only for its page count, and read over
 what it packed.
 
+```mermaid
+flowchart TD
+    subgraph BLOCK["CardSaveBlock (8 KiB = 1 card block; only first 28 × 128 B = 3,584 B transferred)"]
+        P03["Pages 0..3 (bytes 0..511, 512 B): CardHeader — SC magic, 0x13 (3-frame icon), Shift-JIS title at +4 (prefix + gLoadCount+1 + random stat), 16-color CLUT + 3 × 16×16 icon frames at +96"]
+        P426["Pages 4..26 (bytes 512..3455, 23 pages = 2,944 B): CardSaveData (2,912 B + zero pad) — signature 0x4C41494E (NIAL), name[20], loadCount, 9 shorts (disc, gates, P2, upgrades, endRoll, 2 cursors), nodes[716] (2,864 B at +558)"]
+        P27["Page 27 (bytes 3456..3583, 128 B): checksums[0..26] — 1 XOR check byte per 128 B page for pages 0..26 (bytes 3483..3583 zero)"]
+    end
+
+    subgraph NODE4["Per-Node 4-Byte Slice (Node +34..+37, repeated 716 times)"]
+        F_LO["Byte 0 (flags bits 16..23): bits 16..19 upgrade count | bits 20..23 NodeKind"]
+        F_HI["Byte 1 (flags bits 24..31): bit 24 shown | bit 25 initialShown | bit 26 opened | bit 27 endRoll | bits 28..31 threshold"]
+        UNL["Bytes 2..3: unlockedBy (u_short, 0xFFFF = none)"]
+    end
+
+    CHECK["UnpackCardSaveBlock: verify XOR of pages 0..26 against page 27 → verify signature == 0x4C41494E → restore globals + 716 node slices → gLoadCount++ (if below 9999), gShowAllTitles = 0"]
+
+    P03 -->|"XOR 4 pages → checksums[0..3]"| P27
+    P426 -->|"XOR 23 pages → checksums[4..26]"| P27
+    P426 --- NODE4
+    P27 --> CHECK
+```
+
 ## Save
 
 The system menu's Save item, once its confirm prompt is answered yes, runs the save steps in `gMemCardStep`

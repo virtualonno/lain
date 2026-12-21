@@ -5,15 +5,12 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include <libgs.h>
-#include "about.h"
-#include "loading.h"
+#include "screens.h"
 #include "cd.h"
 #include "graphics.h"
 #include "grid_menu.h"
-#include "heap.h"
-#include "file_parts.h"
+#include "system.h"
 #include "kana_entry.h"
-#include "napk.h"
 #include "pad.h"
 #include "sound.h"
 #include "text.h"
@@ -244,6 +241,9 @@ int RunP2Screen(void)
     return ClearImage(&rect, 0, 0, 0);
 }
 
+/* Asynchronous state machine that streams NAPK-compressed TIM textures from BIN.BIN
+ * (file 3), decompresses each part on the custom heap, and uploads pixels and CLUTs
+ * into fixed VRAM slots without stalling the loading animation. */
 int StepTimLoadSequence(int discardPart14)
 {
     TIM_IMAGE tim;

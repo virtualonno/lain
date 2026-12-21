@@ -1,6 +1,6 @@
 /* The part tables of the disc files LAPKS.BIN, BIN.BIN, SND.BIN, VOICE.BIN, SITEA.BIN (disc 1)
  * and SITEB.BIN (disc 2). */
-#include "file_parts.h"
+#include "cd.h"
 
 FilePart gLapksParts[59] = {
     { 0, 88748 },

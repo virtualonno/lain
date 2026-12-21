@@ -8,11 +8,9 @@
 
 #include "graphics.h"
 #include "grid_effects.h"
-#include "media_cube.h"
 #include "media_player.h"
 #include "text.h"
-#include "media_cube_tmd.h"
-#include "level_label_tmd.h"
+#include "tmd_data_5.h"
 #include "tim_data.h"
 
 enum CubePieceKind {

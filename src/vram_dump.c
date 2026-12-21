@@ -5,7 +5,7 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include <libsn.h>
-#include "heap.h"
+#include "system.h"
 #include "vram_dump.h"
 
 typedef struct {

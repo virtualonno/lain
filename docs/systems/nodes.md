@@ -53,9 +53,12 @@ picture. The media player and the voice screen are in [media-player.md](media-pl
 A Site is a stack of levels, each three rows of eight cells: 22 levels on Site A, 13 on Site B
 (`GetGridLevelCount`, by `gCurrentDisc`, 0 for Site A). `gGridCells[23][24]` holds one `GridCell` per cell of the
 current Site: the node in it (`nodeIndex`, -1 for none), the model type, the cell's model slot in the scene and its
-projected screen position. A node with row *r* (counted from 1) and column *c* goes to level (*r* - 1) / 3, cell
-*c* + 8 × ((*r* - 1) mod 3). Row numbers grow upward: the cursor's up moves to the next row, and past the third row
-of a level to the level above.
+projected screen position. In `Node.gridPos`, bits 3 to 14 store a 1-based on-disc row *r* (0 is off the grid) and
+bits 0 to 2 store column *c*; `BuildNodeGrid` (`src/grid_nodes.c`) decrements *r* to a 0-based grid row
+*r*₀ = *r* - 1 (`row--`) and maps it to level *r*₀ / 3, cell *c* + 8 × (*r*₀ mod 3). For example, `Cou001`
+(`gNodes[57]`, `gridPos = 0x005e`) has column `0x005e & 7 = 6` and 1-based on-disc row `0x005e >> 3 = 11`, which
+decrements to 0-based row `10` -> level `10 / 3 = 3`, cell `6 + 8 × (10 mod 3) = 14` (`gGridCells[3][14]`). Row
+numbers grow upward: the cursor's up moves to the next row, and past the third row of a level to the level above.
 
 `BuildNodeGrid` empties every level, then walks the table and places each node of the current Site whose row is not 0
 and that is visible, with the model type of its kind, plus 8 when it is opened. Site A has 453 nodes (rows up to 66),

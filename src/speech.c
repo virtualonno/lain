@@ -4,12 +4,10 @@
 #include <memory.h>
 #include <strings.h>
 #include <stdio.h>
-#include "file_parts.h"
 #include "cd.h"
-#include "heap.h"
-#include "loading.h"
+#include "system.h"
+#include "screens.h"
 #include "media_player.h"
-#include "napk.h"
 #include "speech.h"
 
 /* The lines of gVoicePartNames searched for a WAV name. */
@@ -17,8 +15,8 @@
 
 /* One WAV clip read from VOICE.BIN (file 7). headTrim and tailTrim are 1 or 0 until
    TrimSpeechClips turns them into byte counts cut from each end of length. */
-typedef struct {
-    void *data;
+typedef struct SpeechClip {
+    u_char *data;
     int headTrim;
     int tailTrim;
     short hasUnderscore;
@@ -94,7 +92,7 @@ static int LoadSpeechClip(char *name)
     unsigned short tailTrim;
     int j;
     int part;
-    void *data;
+    u_char *data;
     int len;
     char *line;
     int request;
@@ -208,7 +206,7 @@ short *BuildSpeechPcm(u_char *romaji, int *pcmByteCount, u_char *clipCount)
     char nameLine[16];
     char *nameBuffer = nameLine;
     char *format;
-    void *packedNames;
+    u_char *packedNames;
     int request;
     short i;
     short matchedSingle;
@@ -342,7 +340,7 @@ int FindVoicePart(char *name)
 
 void LoadVoicePartNames(void)
 {
-    void *buffer;
+    u_char *buffer;
     int request;
 
     buffer = AllocHeapBlock(gBinParts[20].size);

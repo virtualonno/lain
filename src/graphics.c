@@ -28,6 +28,8 @@ GsOT_TAG gOtTags1[16384];
 GsOT_TAG gSubOtTags[2][256];
 int gLinkedObjectCount;
 
+/* Configures 320x240 non-interlaced double buffering (y=0 and y=240), a 14-bit main
+ * 3D OT (16,384 buckets) and 8-bit 2D overlay sub-OT (256 buckets), and clears VRAM. */
 int InitGraphics(void)
 {
     RECT screen;
@@ -114,6 +116,9 @@ void StepLightFade(void)
     }
 }
 
+/* Reads the 4bpp (16-entry) or 8bpp (256-entry) BGR555 CLUT from VRAM via StoreImage,
+ * steps each 5-bit R/G/B channel by 1 toward the target TIM's CLUT while copying bit 15
+ * (STP), and uploads the updated palette back via LoadImage. */
 void StepClutFade(u_long *image, u_long *target)
 {
     GsIMAGE tim;
@@ -241,6 +246,8 @@ Model gLevelModels[21];
 double gWeightedBezierPoints[12][3];
 double gBezierPoints[99][3];
 
+/* Evaluates a degree-(n-1) Bernstein-weighted Bezier curve in double precision;
+ * expects control points pre-multiplied by binomial coefficients via WeightBezierPoints. */
 void EvalBezier(int n, double (*points)[3], double *out, double t)
 {
     double work[12][3];
@@ -298,6 +305,8 @@ void SortModel(Model *model, GsOT ot)
     }
 }
 
+/* Links the 8-bit overlay sub-OT in front of the 14-bit main OT, waits for VSync,
+ * resets GPU DMA queues, swaps display buffers, and kicks GsDrawOt. */
 void EndFrame(void)
 {
     DrawSync(0);
@@ -456,6 +465,8 @@ void UploadTim(u_long *tim)
     }
 }
 
+/* Maps a TMD buffer in place: skips the 32-bit TMD ID word (+1) for GsMapModelingData,
+ * skips flags (+2), and reads the object count (+3) and TMD_STRUCT table pointer (+4). */
 void SetModelTmd(u_long *tmd, Model *model)
 {
     unsigned int count;
@@ -510,6 +521,8 @@ void InitChildCoordinatePair(RotatedCoordinatePair *pair, GsCOORDINATE2 *parent)
     }
 }
 
+/* Projects a model's coordinate origin into 320x240 screen space using the current
+ * GTE projection distance (ReadGeomScreen), clamping Z==0 to 40 to prevent divide-by-0. */
 int ProjectModelToScreen(Model *model, DVECTOR *screen)
 {
     MATRIX localWorld;
@@ -672,27 +685,27 @@ GsSPRITE gClipFrameSprites[4] = {
     },
 };
 u_long *gCellTmds[16] = {
-    (void *)&gLainCellTmd, (void *)&gLainDarkCellTmd, (void *)&gToukoCellTmd, (void *)&gLabCellTmd,
-    (void *)&gSaiseikunCellTmd, (void *)&gTransferCellTmd, (void *)&gMovieCellTmd, (void *)&gPsychiatryCellTmd,
-    (void *)&gOpenedLainCellTmd, (void *)&gOpenedLainDarkCellTmd, (void *)&gOpenedToukoCellTmd, (void *)&gOpenedLabCellTmd,
-    (void *)&gOpenedSaiseikunCellTmd, (void *)&gOpenedTransferCellTmd, (void *)&gOpenedMovieCellTmd, (void *)&gOpenedPsychiatryCellTmd,
+    gLainCellTmd, gLainDarkCellTmd, gToukoCellTmd, gLabCellTmd,
+    gSaiseikunCellTmd, gTransferCellTmd, gMovieCellTmd, gPsychiatryCellTmd,
+    gOpenedLainCellTmd, gOpenedLainDarkCellTmd, gOpenedToukoCellTmd, gOpenedLabCellTmd,
+    gOpenedSaiseikunCellTmd, gOpenedTransferCellTmd, gOpenedMovieCellTmd, gOpenedPsychiatryCellTmd,
 };
 u_long *gCellTims[16] = {
-    (void *)gLainIconTim, (void *)gLainDarkIconTim, (void *)gToukoIconTim, (void *)gLabIconTim,
-    (void *)gSaiseikunIconTim, (void *)gTransferIconTim, (void *)gMovieIconTim, (void *)gPsychiatryIconTim,
-    (void *)gOpenedLainIconTim, (void *)gOpenedLainDarkIconTim, (void *)gOpenedToukoIconTim, (void *)gOpenedLabIconTim,
-    (void *)gOpenedSaiseikunIconTim, (void *)gOpenedTransferIconTim, (void *)gOpenedMovieIconTim, (void *)gOpenedPsychiatryIconTim,
+    gLainIconTim, gLainDarkIconTim, gToukoIconTim, gLabIconTim,
+    gSaiseikunIconTim, gTransferIconTim, gMovieIconTim, gPsychiatryIconTim,
+    gOpenedLainIconTim, gOpenedLainDarkIconTim, gOpenedToukoIconTim, gOpenedLabIconTim,
+    gOpenedSaiseikunIconTim, gOpenedTransferIconTim, gOpenedMovieIconTim, gOpenedPsychiatryIconTim,
 };
-u_long *gCellPieceTmds[4] = { (u_long *)&gCellPiece0Tmd, (u_long *)&gCellPiece1Tmd, (u_long *)&gCellPiece2Tmd, (u_long *)&gCellPiece3Tmd };
+u_long *gCellPieceTmds[4] = { gCellPiece0Tmd, gCellPiece1Tmd, gCellPiece2Tmd, gCellPiece3Tmd };
 u_long *gBurstPieceTmds[32] = {
-    (void *)&gBurstPiece00Tmd, (void *)&gBurstPiece01Tmd, (void *)&gBurstPiece02Tmd, (void *)&gBurstPiece03Tmd,
-    (void *)&gBurstPiece04Tmd, (void *)&gBurstPiece05Tmd, (void *)&gBurstPiece06Tmd, (void *)&gBurstPiece07Tmd,
-    (void *)&gBurstPiece08Tmd, (void *)&gBurstPiece09Tmd, (void *)&gBurstPiece10Tmd, (void *)&gBurstPiece11Tmd,
-    (void *)&gBurstPiece12Tmd, (void *)&gBurstPiece13Tmd, (void *)&gBurstPiece14Tmd, (void *)&gBurstPiece15Tmd,
-    (void *)&gBurstPiece16Tmd, (void *)&gBurstPiece17Tmd, (void *)&gBurstPiece18Tmd, (void *)&gBurstPiece19Tmd,
-    (void *)&gBurstPiece20Tmd, (void *)&gBurstPiece21Tmd, (void *)&gBurstPiece22Tmd, (void *)&gBurstPiece23Tmd,
-    (void *)&gBurstPiece24Tmd, (void *)&gBurstPiece25Tmd, (void *)&gBurstPiece26Tmd, (void *)&gBurstPiece27Tmd,
-    (void *)&gBurstPiece28Tmd, (void *)&gBurstPiece29Tmd, (void *)&gBurstPiece30Tmd, (void *)&gBurstPiece31Tmd,
+    gBurstPiece00Tmd, gBurstPiece01Tmd, gBurstPiece02Tmd, gBurstPiece03Tmd,
+    gBurstPiece04Tmd, gBurstPiece05Tmd, gBurstPiece06Tmd, gBurstPiece07Tmd,
+    gBurstPiece08Tmd, gBurstPiece09Tmd, gBurstPiece10Tmd, gBurstPiece11Tmd,
+    gBurstPiece12Tmd, gBurstPiece13Tmd, gBurstPiece14Tmd, gBurstPiece15Tmd,
+    gBurstPiece16Tmd, gBurstPiece17Tmd, gBurstPiece18Tmd, gBurstPiece19Tmd,
+    gBurstPiece20Tmd, gBurstPiece21Tmd, gBurstPiece22Tmd, gBurstPiece23Tmd,
+    gBurstPiece24Tmd, gBurstPiece25Tmd, gBurstPiece26Tmd, gBurstPiece27Tmd,
+    gBurstPiece28Tmd, gBurstPiece29Tmd, gBurstPiece30Tmd, gBurstPiece31Tmd,
 };
 GsRVIEW2 gFrontView = { 0, 0, -1750, 0, 0, 0, 0, 0 };
 GsRVIEW2 gTopView = { 0, -2700, 0, 0, 0, 0, 0, 0 };
@@ -814,8 +827,8 @@ SVECTOR gGateModelPositions[4] = {
     { 150, 0, 0, 0 },
 };
 u_long *gGateSlabTmds[5] = {
-    (void *)&gGateSlab0Tmd, (void *)&gGateSlab1Tmd, (void *)&gGateSlab2Tmd, (void *)&gGateSlab3Tmd,
-    (void *)&gGateFlyingSlabTmd,
+    gGateSlab0Tmd, gGateSlab1Tmd, gGateSlab2Tmd, gGateSlab3Tmd,
+    gGateFlyingSlabTmd,
 };
 
 int gPointDeltaMode;

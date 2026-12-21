@@ -6,7 +6,7 @@
 #include <libgpu.h>
 #include <libetc.h>
 #include <libgs.h>
-#include "disc_change.h"
+#include "screens.h"
 #include "disc_id.h"
 #include "sprite_quad.h"
 #include "graphics.h"

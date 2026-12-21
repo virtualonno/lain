@@ -11,12 +11,10 @@
 #include "grid_effects.h"
 #include "grid_nodes.h"
 #include "grid_scene.h"
-#include "media_cube.h"
 #include "clip.h"
 #include "pad.h"
 #include "sound.h"
-#include "ring_tmd.h"
-#include "vertical_bars.h"
+#include "tmd_data_5.h"
 #include "tim_data.h"
 
 int gRingMotion;

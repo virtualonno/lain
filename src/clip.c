@@ -1,6 +1,6 @@
 /* LAPKS.BIN clips: each frame's NITR-BS bitstream is unpacked, decoded by the MDEC a 16-pixel
  * column at a time, masked by the frame's LZSS-packed mask and loaded into VRAM. */
-#include "loading.h"
+#include "screens.h"
 #include "INIT.h"
 #include "DECODE.h"
 #include "clip.h"

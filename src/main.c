@@ -7,18 +7,15 @@
 #include <libgpu.h>
 #include <libsnd.h>
 
-#include "loading.h"
 #include "cd.h"
-#include "disc_change.h"
+#include "screens.h"
 #include "graphics.h"
 #include "grid_menu.h"
 #include "grid_nodes.h"
 #include "grid_scene.h"
-#include "heap.h"
-#include "host_log.h"
+#include "system.h"
 #include "kana_entry.h"
 #include "lapks_player.h"
-#include "main.h"
 #include "media_player.h"
 #include "memcard.h"
 #include "clip.h"

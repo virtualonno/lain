@@ -50,4 +50,8 @@ int SetCaptionStyle(int style);
 
 extern u_char *gFontPixels;
 
+/* Game vocabulary and node title string tables (src/string_tables.c). */
+extern char *gWords[417];
+extern char *gTitles[51];
+
 #endif

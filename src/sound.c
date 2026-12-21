@@ -3,10 +3,9 @@
  * voices 0..22; voice_screen.c plays on voice 23. */
 #include <sys/types.h>
 #include <libsnd.h>
-#include "loading.h"
+#include "screens.h"
 #include "cd.h"
-#include "heap.h"
-#include "file_parts.h"
+#include "system.h"
 #include "sound.h"
 
 static u_char sVabHeader[18976];

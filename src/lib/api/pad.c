@@ -10,7 +10,7 @@
 
 static long InitPadFlag = 0;
 static volatile struct Sio0Reg *volatile pad = (struct Sio0Reg *)SIO0_REG_BASE;
-static volatile struct IntrReg *volatile intr = (struct IntrReg *)INTR_STAT_ADDR;
+static volatile struct IntrReg *intr = (struct IntrReg *)INTR_STAT_ADDR;
 
 static struct IntrChainEntry padIntrEntry;
 
@@ -118,9 +118,7 @@ static long ClearPadControl(void)
 
 static long IsVBlankPending(void)
 {
-    volatile struct IntrReg *regs = intr;
-
-    if (!(regs->mask & INTR_MASK_VBLANK) || !(regs->stat & INTR_MASK_VBLANK)) {
+    if (!(intr->mask & INTR_MASK_VBLANK) || !(intr->stat & INTR_MASK_VBLANK)) {
         return 0;
     }
     return 1;

@@ -7,15 +7,13 @@
 #include <libgs.h>
 #include <rand.h>
 
-#include "about.h"
-#include "special_scenes.h"
+#include "screens.h"
 #include "graphics.h"
 #include "grid_menu.h"
 #include "grid_scene.h"
 #include "memcard.h"
 #include "grid_effects.h"
 #include "tmd_data_5.h"
-#include "level_label_tmd.h"
 #include "tim_data.h"
 
 SceneWaitFrames gWaitFrames;
