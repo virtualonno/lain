@@ -1,9 +1,9 @@
 # Lain
 
-A matching decompilation of **Serial Experiments Lain** (*シリアルエクスペリメンツレイン*, Pioneer LDC, 1998, PlayStation / PS1) in C and MIPS
+A matching decompilation and disassembly of **Serial Experiments Lain** (*シリアルエクスペリメンツレイン*, Pioneer LDC, 1998, PlayStation / PS1) in C and MIPS
 assembly. Both discs boot the same resident executable, built byte for byte from one source tree with Sony's
-PsyQ Runtime Library 4.3 toolchain; Sony's Runtime Library modules and the startup object are decompiled in the
-tree alongside the game's own code and NITR-BS decoder.
+PsyQ Runtime Library 4.3 toolchain; Sony's Runtime Library modules and the startup object are reconstructed in
+C and MIPS assembly in the tree alongside the game's own code and NITR-BS decoder.
 
 The full documentation is published as a static reference at [virtualonno.github.io/lain](https://virtualonno.github.io/lain/).
 
