@@ -1,4 +1,4 @@
-# What the program holds that play does not reach
+# Preservation findings
 
 A finding here is a fact about the shipped executable (`SLPS_016.03` / `SLPS_016.04`) or the two retail discs that play does not show or that contradicts what play suggests, proven directly from the decompiled source, its tables, and the retail disc images. Some of what follows was known to players or reported before this decompilation; every finding is stated here on the proof given, and where an earlier count differs, the proof shows why. Throughout, **no caller** means no call instruction, no address taken, and no table or callback reference in the linked executable, counted over the 321 compiled game routines (`0x80013138`–`0x8003E864`, listed in `config/lain/reports/SLPS_016.03.json` and ordered by `config/lain/SLPS.LNK`, distinct from the 19 `static inline` helpers whose bodies are expanded into their callers).
 

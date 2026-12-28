@@ -1,4 +1,4 @@
-# The screens the grid runs
+# Grid scenes and screen dispatch
 
 Besides the media player, the grid hands the screen to a few scenes of its own, each a loop that runs to its end and
 returns: the About screen from the system menu, the upgrade and gate screens when the player opens an upgrade or a

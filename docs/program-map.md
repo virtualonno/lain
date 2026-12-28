@@ -42,7 +42,7 @@ The game:
 - [The system menu](systems/system-menu.md): the tile menu the grid opens (Load, About, Change, Save, Exit), its
   prompt, the message window, the save and load steps.
 - [The memory card](systems/memory-card.md): the card calls, the save file, what is saved and how it is checked.
-- [The screens the grid runs](systems/scenes.md): About, the upgrade screen, the gate screen, the end roll's
+- [Grid scenes and screen dispatch](systems/scenes.md): About, the upgrade screen, the gate screen, the end roll's
   spheres, the continue prompt.
 
 ## End-to-end node-to-screen trace
