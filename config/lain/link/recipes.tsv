@@ -1,0 +1,3 @@
+scope	pattern	cc_ref	cc_os	cflags	as_ref	as_os	divide_checks	source_prefix	asflags	cxx_ref	cxx_os	cxx_flags	cxx_pp
+default	*	TOOL:CC1_4	TOOLOS:CC1_4	-O2 -G8	TOOL:AS_5	TOOLOS:AS_5	yes	no	-	-	-	-	-
+library	NITRBS	TOOL:CC1_4	TOOLOS:CC1_4	-O0 -G0	TOOL:AS_5	TOOLOS:AS_5	yes	no	-	-	-	-	-

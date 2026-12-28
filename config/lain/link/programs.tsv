@@ -1,0 +1,2 @@
+program	executable	exe_var	command_file	objects_in	headers_in	define	sha256	marker	build	link_id	commons_order	bucket_walk	out_subdir	library_define	format	load_address
+SLPS	SLPS_016.03	SLPS_EXE	config/lain/SLPS.LNK	src	include	-	33e8e8f8ae7eea1a94d392dc851f639090633bcfb037de164ac5c3a39ef02f95	Sony Computer Entertainment Inc. for Japan area	-	-	config/lain/commons.tsv	0	-	-	psx-exe	-
