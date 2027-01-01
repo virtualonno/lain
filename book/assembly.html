@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembly in the build | Serial Experiments Lain Technical Reference</title>
+<meta name="description" content="The 46 game objects in config/lain/SLPS.LNK come from 39 C files and seven assembly files. The seven assembly files contain data, not game instructions.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/lain/book/assembly.html">
+<meta property="og:url" content="https://virtualonno.github.io/lain/book/assembly.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Assembly in the build | Serial Experiments Lain Technical Reference">
+<meta property="og:description" content="The 46 game objects in config/lain/SLPS.LNK come from 39 C files and seven assembly files. The seven assembly files contain data, not game instructions.">
+<meta property="og:image" content="https://virtualonno.github.io/lain/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Assembly in the build | Serial Experiments Lain Technical Reference">
+<meta name="twitter:description" content="The 46 game objects in config/lain/SLPS.LNK come from 39 C files and seven assembly files. The seven assembly files contain data, not game instructions.">
+<meta name="twitter:image" content="https://virtualonno.github.io/lain/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Assembly in the build","description":"The 46 game objects in config/lain/SLPS.LNK come from 39 C files and seven assembly files. The seven assembly files contain data, not game instructions.","url":"https://virtualonno.github.io/lain/book/assembly.html","isPartOf":{"@type":"WebSite","name":"Serial Experiments Lain","url":"https://virtualonno.github.io/lain/"},"image":"https://virtualonno.github.io/lain/assets/social-preview.png","dateModified":"2027-01-01T08:11:11Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Serial Experiments Lain","item":"https://virtualonno.github.io/lain/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Assembly in the build","item":"https://virtualonno.github.io/lain/book/assembly.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix C. Assembly in the build</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix C</p>
+<h1 id="assembly-in-the-build">Assembly in the build</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;C.&quot;;">
+<p>The 46 game objects in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/SLPS.LNK"><code>config/lain/SLPS.LNK</code></a> come from 39 C files and seven assembly files. The seven
+assembly files contain data, not game instructions. Their placement and exported labels matter:</p>
+<ul>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_data.s"><code>src/kana_data.s</code></a> keeps the four romaji tables together in <code>.data</code>, between the kana and speech objects. They occupy 8, 8, 4 and 8 bytes. Compiling them as separate C arrays at <code>-G8</code> puts them in <code>.sdata</code> instead.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data.s"><code>src/tim_data.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data_3.s"><code>src/tim_data_3.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data_5.s"><code>src/tim_data_5.s</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data_6.s"><code>src/tim_data_6.s</code></a> export seven, one, two and two <code>Flags</code> aliases respectively. Each points four bytes past a TIM&#39;s magic word. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L441"><code>UploadTim</code></a> takes the beginning of a TIM; direct <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/libgs/gs_122.c#L10"><code>GsGetTimInfo</code></a> calls take the flags word. The aliases do not allocate storage.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data_4.s"><code>src/tim_data_4.s</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/level_label_tmd.s"><code>src/level_label_tmd.s</code></a> remain assembly data objects because their callers address 4-byte and 8-byte header externs under <code>-G8</code> (<code>extern u_long</code>, <code>extern struct TmdIdFlags</code>, <code>extern u_long[2]</code>). Defining full-size C arrays contradicts those header-sized externs and shifts <code>$gp</code>-relative addressing.</li>
+</ul>
+<p>The startup (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/obj/2MBYTE.s"><code>src/lib/obj/2MBYTE.s</code></a>) and NITR-BS decoder (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/nitrbs/DECODE.s"><code>src/lib/nitrbs/DECODE.s</code></a>) contain instructions.
+Of the 445 Sony library modules, 137 are in assembly. The reverb tables (<code>spu/S_RMP0.c</code>, <code>spu/S_RMP2.c</code>),
+GTE tables (<code>gte/sqrtbl.c</code>, <code>gte/cstbl.c</code>, <code>gte/sincos.c</code>) and graphics globals (<code>libgs/GLOBAL.c</code>) are
+C data definitions under <code>src/lib/</code>. See <a href="building.html">building.md</a> for the distinction between the
+library source checks and the public build using the kit&#39;s archives.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="names.html">&larr; B. Names</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="kept-constructs.html">D. Kept compiler constructs &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

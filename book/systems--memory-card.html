@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The memory card | Serial Experiments Lain Technical Reference</title>
+<meta name="description" content="The game keeps one save file, BISLPS-01603LAINdata, on the card in the first port.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/lain/book/systems--memory-card.html">
+<meta property="og:url" content="https://virtualonno.github.io/lain/book/systems--memory-card.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The memory card | Serial Experiments Lain Technical Reference">
+<meta property="og:description" content="The game keeps one save file, BISLPS-01603LAINdata, on the card in the first port.">
+<meta property="og:image" content="https://virtualonno.github.io/lain/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The memory card | Serial Experiments Lain Technical Reference">
+<meta name="twitter:description" content="The game keeps one save file, BISLPS-01603LAINdata, on the card in the first port.">
+<meta name="twitter:image" content="https://virtualonno.github.io/lain/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"The memory card","description":"The game keeps one save file, BISLPS-01603LAINdata, on the card in the first port.","url":"https://virtualonno.github.io/lain/book/systems--memory-card.html","isPartOf":{"@type":"WebSite","name":"Serial Experiments Lain","url":"https://virtualonno.github.io/lain/"},"image":"https://virtualonno.github.io/lain/assets/social-preview.png","dateModified":"2027-01-01T08:11:11Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Serial Experiments Lain","item":"https://virtualonno.github.io/lain/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"The memory card","item":"https://virtualonno.github.io/lain/book/systems--memory-card.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 15. The memory card</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 15</p>
+<h1 id="the-memory-card">The memory card</h1>
+</header>
+<section class="chapter-lead">
+<p>The game keeps one save file, <code>BISLPS-01603LAINdata</code>, on the card in the first port. Both discs write the same
+name, so a save made on either disc is found on the other. The calls to Sony&#39;s memory card library (<code>libmcrd</code>)
+and the packing and checking of the save are in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a>; the steps that drive them a frame at a time are
+in the system menu (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L724"><code>UpdateSystemMenu</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c"><code>src/system_menu.c</code></a>, <a href="systems--system-menu.html">system-menu.md</a>) and the start
+screen (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L99"><code>RunStartScreen</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c"><code>src/kana_entry.c</code></a>, <a href="systems--start-screen.html">start-screen.md</a>). The save&#39;s records are in
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/card.h"><code>include/card.h</code></a>; the byte layout of the file is also in <a href="formats.html">formats.md</a>.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a> also holds the gate screen (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L49"><code>RunGateScreen</code></a>, <a href="systems--scenes.html">scenes.md</a>) and the wide digits the save&#39;s
+title is written with.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#the-library-calls">The library calls</a></li>
+<li><a href="#what-is-saved">What is saved</a></li>
+<li><a href="#how-it-is-checked">How it is checked</a></li>
+<li><a href="#save">Save</a></li>
+<li><a href="#load">Load</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;15.&quot;;">
+<h2 id="the-library-calls">The library calls</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L243"><code>InitMemCard</code></a>, called once by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a>, starts the library (<code>MemCardInit(0)</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/mcrd/libmcrd.c#L71"><code>MemCardStart</code></a>). The other wrappers
+work on channel 0, and those that answer return the library&#39;s error code negated, so a caller switches on
+<code>-result</code> and the cases read as the error values of <code>libmcrd.h</code>: 1 <code>McErrCardNotExist</code>, 2 <code>McErrCardInvalid</code>,
+3 <code>McErrNewCard</code>, 4 <code>McErrNotFormat</code>, 5 <code>McErrFileNotExist</code> and 7 <code>McErrBlockFull</code>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Wrapper</th><th>Library call</th><th>Its answer</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L298"><code>AcceptMemCard</code></a></td><td><code>MemCardAccept(0)</code></td><td>polled</td></tr>
+<tr><td><code>OpenMemCardFile(forWrite)</code></td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/mcrd/libmcrd.c#L225"><code>MemCardOpen</code></a> of the save, mode 1 to read or 2 to write</td><td>returned</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L250"><code>CreateMemCardFile</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/mcrd/libmcrd.c#L599"><code>MemCardCreateFile</code></a> of the save, one block</td><td>returned</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L255"><code>FormatMemCard</code></a></td><td><code>MemCardFormat(0)</code></td><td>returned</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L303"><code>ReadMemCardFile</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L308"><code>WriteMemCardFile</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/mcrd/libmcrd.c#L264"><code>MemCardReadData</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/mcrd/libmcrd.c#L327"><code>MemCardWriteData</code></a> from offset 0</td><td>polled</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L265"><code>CloseMemCardFile</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/mcrd/libmcrd.c#L256"><code>MemCardClose</code></a></td><td>none</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L313"><code>PollMemCardSync</code></a></td><td><code>MemCardSync(1, ...)</code></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L313"><code>PollMemCardSync</code></a> returns 0 while the last polled call is still running, 1 when it finished without error, and
+otherwise the negated error. So the accept, the read and the write each take one step to start and then a step
+per frame polling until the answer is not 0; the open, create and format answer when they return. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L260"><code>UnformatMemCard</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L282"><code>AcceptMemCardAndWait</code></a> (an accept that
+spins on <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/mcrd/libmcrd.c#L566"><code>MemCardSync</code></a> until it finishes) are defined and called by nothing.</p>
+<h2 id="what-is-saved">What is saved</h2>
+<p>The save is a <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/card.h#L51"><code>CardSaveBlock</code></a>: 8 KB, one card block, a 512-byte <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/card.h#L8"><code>CardHeader</code></a> followed by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/card.h#L30"><code>CardSaveData</code></a>. Only its
+first 28 pages of 128 bytes (3,584 bytes) are written and read; the rest of the block is never touched.</p>
+<p>The header starts as a copy of <code>gCardHeaderTemplate</code>: the card file&#39;s &quot;SC&quot; mark, 0x13 (three icon frames), one
+block, and from byte 96 the icon&#39;s 16-colour palette and its three 16 by 16 frames. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L408"><code>PackCardSaveBlock</code></a> then writes
+the title over it from byte 4, in Shift-JIS:</p>
+<ul>
+<li>the prefix <code>gCardTitlePrefix</code>, 連続ゲイム小説［ｌａｉｎ］　第, or, once in 70 saves at random, <code>gCardTitlePrefixRare</code>, 連続ゲノム小説［ｌａｉｎ］　第;</li>
+<li>the number of the coming load (<code>gLoadCount</code> + 1) in full-width digits, then 回：;</li>
+<li>one of four counters (<code>enum CardTitleStat</code>) chosen at random: <code>CARD_STAT_TOKIMEKI</code> (0) ときめき度 N％ (<code>gTokimekiPercent</code>), <code>CARD_STAT_DOKUDENPA</code> (1) 毒電波 N つ (<code>gDokudenpaCount</code>, falling through to the next if it is 0), <code>CARD_STAT_HARUMAGE</code> (2) はるまげ度 N％ (<code>gHarumagePercent</code>) or <code>CARD_STAT_GAKKURI</code> (3) がっくり度 N％ (<code>gGakkuriPercent</code>).</li>
+</ul>
+<p>The four counters are counted by the grid menu during play and cleared each time the grid is entered
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1039"><code>RestoreGridCursor</code></a>, or <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L2122"><code>InitGridState</code></a> before a new game); they appear only in the title and are not saved.
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L327"><code>AppendWideNumber</code></a> writes the digits from <code>gWideDigits</code>: it caps the value at 9999 and tests each digit for zero
+alone, so a zero inside a number is dropped (the 101st load reads 第１１回) or, where the counters ask for padding,
+written as a full-width space, as leading zeros are (100％ reads １　０％).</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/card.h#L30"><code>CardSaveData</code></a> follows at byte 512:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Field</th><th>From</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>signature</code></td><td><code>CARD_SAVE_SIGNATURE</code></td><td>0x4C41494E, the bytes &quot;NIAL&quot;</td></tr>
+<tr><td><code>name</code></td><td><code>gPlayerName</code></td><td>the first 20 bytes of the romaji name (<a href="systems--start-screen.html">start-screen.md</a>)</td></tr>
+<tr><td><code>loadCount</code></td><td><code>gLoadCount</code></td><td></td></tr>
+<tr><td><code>currentDisc</code></td><td><code>gCurrentDisc</code></td><td>0 or 1, the site being played</td></tr>
+<tr><td><code>gatesOpened</code>, <code>p2NodesOpened</code>, <code>upgradesApplied</code>, <code>endRollCount</code></td><td>the globals of those names</td><td></td></tr>
+<tr><td><code>cursorColumn</code>, <code>cursorRow</code></td><td><code>gCursorColumn</code>, <code>gCursorRow</code></td><td>the grid cursor on the current disc</td></tr>
+<tr><td><code>otherDiscCursorColumn</code>, <code>otherDiscCursorRow</code></td><td>the other disc&#39;s cursor</td><td></td></tr>
+<tr><td><code>nodes[716]</code></td><td><code>gNodes</code></td><td>four bytes of each node</td></tr>
+</tbody>
+</table>
+</div>
+<p>The four bytes of a node are those at offset 34 of its <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/nodes.h#L26"><code>Node</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/nodes.h"><code>include/nodes.h</code></a>): the upper half of <code>flags</code>
+(its upgrade count, kind, shown and opened bits and end roll threshold) and <code>unlockedBy</code>. Nothing writes
+<code>unlockedBy</code> during play, so loading it puts back the values it already had.</p>
+<h2 id="how-it-is-checked">How it is checked</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L408"><code>PackCardSaveBlock</code></a> clears the block, fills it, and then gives each of the first 27 pages (the header&#39;s four and
+the 23 that <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/card.h#L30"><code>CardSaveData</code></a> spans) a check byte, the XOR of its 128 bytes, stored in order from byte 3,456, in the
+28th page. It returns 28, the page count, which the callers shift left by 7 for the byte count to transfer.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L511"><code>UnpackCardSaveBlock</code></a> recomputes the 27 check bytes and refuses the save (returns 0) at the first that differs,
+then refuses it unless the signature is right. A save it accepts is copied back into the name, the counts, the two
+cursors and the nodes; then <code>gLoadCount</code> is raised by one (while below 9999) and <code>gShowAllTitles</code> is cleared. The
+title is not checked beyond its page bytes, and nothing else in the save is range-checked.</p>
+<p>To read, both callers call <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L408"><code>PackCardSaveBlock</code></a> on the empty buffer first, only for its page count, and read over
+what it packed.</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 697.5 493.5" width="697.5" height="493.5" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<rect x="37.1" y="25.5" width="623.2" height="221" fill="none" stroke="#333333" stroke-width="0.85" stroke-dasharray="4,3"/>
+<rect x="43.1" y="18" width="439.4" height="17" fill="#ffffff" stroke="none"/>
+<text x="47.1" y="29" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10.5" font-style="italic" fill="#000000"><tspan x="47.1">CardSaveBlock (8 KiB = 1 card block; only first 28 × 128 B = 3,584 B transferred)</tspan></text>
+<rect x="14" y="278.5" width="344.9" height="201" fill="none" stroke="#333333" stroke-width="0.85" stroke-dasharray="4,3"/>
+<rect x="20" y="271" width="328.9" height="17" fill="#ffffff" stroke="none"/>
+<text x="24" y="282" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10.5" font-style="italic" fill="#000000"><tspan x="24">Per-Node 4-Byte Slice (Node +34..+37, repeated 716 times)</tspan></text>
+<path d="M 193 137 L 193 144.5 C 193 166.5 227.2 166.5 227.2 188.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 592.3 144.5 C 592.3 166.5 470.2 166.5 470.2 188.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 407.1 144.5 C 407.1 166.5 136.9 166.5 136.9 188.5 L 136.9 232.5 C 136.9 255.5 186.5 255.5 186.5 278.5" fill="none" stroke="#000000" stroke-width="0.9"/>
+<path d="M 348.7 232.5 C 348.7 255.5 532.2 255.5 532.2 278.5 L 532.2 342" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="53.1" y="63" width="279.9" height="74" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="193" y="81.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="193">Pages 0..3 (bytes 0..511, 512 B): CardHeader —</tspan><tspan x="193" dy="15">SC magic, 0x13 (3-frame icon), Shift-JIS title</tspan><tspan x="193" dy="15">at +4 (prefix + gLoadCount+1 + random stat),</tspan><tspan x="193" dy="15">16-color CLUT + 3 × 16×16 icon frames at +96</tspan></text>
+<rect x="355" y="55.5" width="289.4" height="89" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="499.7" y="73.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="499.7">Pages 4..26 (bytes 512..3455, 23 pages =</tspan><tspan x="499.7" dy="15">2,944 B): CardSaveData (2,912 B + zero pad)</tspan><tspan x="499.7" dy="15">— signature 0x4C41494E (NIAL), name[20],</tspan><tspan x="499.7" dy="15">loadCount, 9 shorts (disc, gates, P2, upgrades,</tspan><tspan x="499.7" dy="15">endRoll, 2 cursors), nodes[716] (2,864 B at +558)</tspan></text>
+<rect x="158.9" y="188.5" width="379.7" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="348.7" y="206.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="348.7">Page 27 (bytes 3456..3583, 128 B): checksums[0..26] — 1 XOR</tspan><tspan x="348.7" dy="15">check byte per 128 B page for pages 0..26 (bytes 3483..3583 zero)</tspan></text>
+<rect x="74.8" y="308.5" width="223.3" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="186.5" y="326.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="186.5">Byte 0 (flags bits 16..23): bits 16..19</tspan><tspan x="186.5" dy="15">upgrade count | bits 20..23 NodeKind</tspan></text>
+<rect x="69.8" y="364.5" width="233.2" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="186.5" y="382.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="186.5">Byte 1 (flags bits 24..31): bit 24 shown</tspan><tspan x="186.5" dy="15">| bit 25 initialShown | bit 26 opened |</tspan><tspan x="186.5" dy="15">bit 27 endRoll | bits 28..31 threshold</tspan></text>
+<rect x="39.5" y="435.5" width="293.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="186.5" y="454.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="186.5">Bytes 2..3: unlockedBy (u_short, 0xFFFF = none)</tspan></text>
+<rect x="380.9" y="342" width="302.6" height="74" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="532.2" y="360.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="532.2">UnpackCardSaveBlock: verify XOR of pages</tspan><tspan x="532.2" dy="15">0..26 against page 27 → verify signature ==</tspan><tspan x="532.2" dy="15">0x4C41494E → restore globals + 716 node slices →</tspan><tspan x="532.2" dy="15">gLoadCount++ (if below 9999), gShowAllTitles = 0</tspan></text>
+<rect x="161.8" y="151.5" width="96.8" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="210.1" y="163.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="210.1">XOR 4 pages →</tspan><tspan x="210.1" dy="13">checksums[0..3]</tspan></text>
+<rect x="479.8" y="151.5" width="102.9" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="531.3" y="163.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="531.3">XOR 23 pages →</tspan><tspan x="531.3" dy="13">checksums[4..26]</tspan></text>
+</svg>
+</div>
+</figure>
+<h2 id="save">Save</h2>
+<p>The system menu&#39;s Save item, once its confirm prompt is answered yes, runs the save steps in <code>gMemCardStep</code>
+(<code>enum MemCardSaveStep</code>). A failure plays sound 28, shows a message for 120 frames (<code>gMenuCounter</code>) and returns to
+<code>MENU_CHOOSE</code>; which <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/system_menu.h#L39"><code>MessageId</code></a> each answer shows is in <a href="systems--system-menu.html">system-menu.md</a>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Step</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>MEMCARD_SAVE_ACCEPT</code> (0), <code>MEMCARD_SAVE_POLL_ACCEPT</code> (1)</td><td>accept the card and poll; <code>McErrNewCard</code> restarts, <code>McErrNotFormat</code> goes to the format check</td></tr>
+<tr><td><code>MEMCARD_SAVE_OPEN</code> (2)</td><td>open the save for writing: <code>McErrNone</code> asks to overwrite, <code>McErrFileNotExist</code> creates it</td></tr>
+<tr><td><code>MEMCARD_SAVE_SHOW_OVERWRITE</code> (3), <code>MEMCARD_SAVE_CONFIRM_OVERWRITE</code> (4)</td><td>show the overwrite prompt while polling card presence; Start confirms, any other button cancels</td></tr>
+<tr><td><code>MEMCARD_SAVE_START_WRITE</code> (5), <code>MEMCARD_SAVE_POLL_WRITE</code> (6), <code>MEMCARD_SAVE_DONE</code> (7)</td><td>allocate the 24 KB <code>gMemCardBuffer</code>, pack and write 28 pages, free and close, then show saved for 120 frames</td></tr>
+<tr><td><code>MEMCARD_SAVE_WAIT_OVERWRITE_SYNC</code> (8), <code>MEMCARD_SAVE_RETRY_OVERWRITE_ACCEPT</code> (9)</td><td>finish a pending accept after Start, or wait 5 frames and re-accept after a non-success poll</td></tr>
+<tr><td><code>MEMCARD_SAVE_ERR_NO_CARD</code> (10), <code>MEMCARD_SAVE_ERR_INVALID</code> (20), <code>MEMCARD_SAVE_ERR_FULL</code> (50)</td><td>show no card, invalid card, or no free block for 120 frames</td></tr>
+<tr><td><code>MEMCARD_SAVE_SHOW_FORMAT</code> (30), <code>MEMCARD_SAVE_CONFIRM_FORMAT</code> (31), <code>MEMCARD_SAVE_FORMAT</code> (32)</td><td>ask to format (Start confirms, any other cancels), run <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L255"><code>FormatMemCard</code></a>, then create</td></tr>
+<tr><td><code>MEMCARD_SAVE_FORMAT_CHECK_INIT</code> (35), <code>MEMCARD_SAVE_FORMAT_CHECK_ACCEPT</code> (36), <code>MEMCARD_SAVE_FORMAT_CHECK_POLL</code> (37)</td><td>accept again until <code>McErrNotFormat</code> is answered five times before prompting</td></tr>
+<tr><td><code>MEMCARD_SAVE_WAIT_FORMAT_SYNC</code> (38), <code>MEMCARD_SAVE_RETRY_FORMAT_ACCEPT</code> (39)</td><td>finish a pending accept after Start on the format prompt, or wait 5 frames and re-accept</td></tr>
+<tr><td><code>MEMCARD_SAVE_CREATE</code> (40), <code>MEMCARD_SAVE_OPEN_CREATED</code> (41)</td><td>create the one-block save (<code>McErrBlockFull</code> fails), open it for writing and jump to <code>MEMCARD_SAVE_START_WRITE</code></td></tr>
+<tr><td><code>MEMCARD_SAVE_CANCEL_SYNC</code> (90)</td><td>wait for a pending accept to finish after cancel, close the file and return to <code>MENU_CHOOSE</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="load">Load</h2>
+<p>The system menu&#39;s Load item, once confirmed, and the start screen&#39;s load run the same steps (<code>enum MemCardLoadStep</code> in
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/memcard.h"><code>include/memcard.h</code></a>), each in its own copy (<code>gMemCardStep</code> and <code>gMenuCounter</code> in the system menu, <code>sub</code> and <code>waitCount</code>
+in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L99"><code>RunStartScreen</code></a>):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Step</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>MEMCARD_LOAD_ACCEPT</code> (0), <code>MEMCARD_LOAD_POLL_ACCEPT</code> (1)</td><td>accept the card and poll; <code>McErrNewCard</code> restarts, success jumps to <code>MEMCARD_LOAD_OPEN</code></td></tr>
+<tr><td><code>MEMCARD_LOAD_OPEN</code> (100), <code>MEMCARD_LOAD_START_READ</code> (101)</td><td>open the save for reading (<code>gMenuCounter = 10</code>), allocate the 24 KB buffer and start reading 28 pages</td></tr>
+<tr><td><code>MEMCARD_LOAD_POLL_READ</code> (2)</td><td>poll the read and unpack: accepted advances to <code>MEMCARD_LOAD_DONE</code>, refused to <code>MEMCARD_LOAD_ERR_CORRUPT</code>; <code>McErrCardNotExist</code> counts down from 10 and restarts from <code>MEMCARD_LOAD_ACCEPT</code> (never running out because open resets the count to 10)</td></tr>
+<tr><td><code>MEMCARD_LOAD_DONE</code> (3), <code>MEMCARD_LOAD_ERR_CORRUPT</code> (4)</td><td>show loaded (ending the load) or corrupt save, and free the buffer</td></tr>
+<tr><td><code>MEMCARD_LOAD_ERR_NO_CARD</code> (10), <code>MEMCARD_LOAD_ERR_INVALID</code> (20), <code>MEMCARD_LOAD_ERR_UNFORMATTED</code> (30), <code>MEMCARD_LOAD_ERR_NO_FILE</code> (40)</td><td>show the matching error message and return</td></tr>
+</tbody>
+</table>
+</div>
+<p>After a load from the system menu, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c#L724"><code>UpdateSystemMenu</code></a> returns <code>MENU_RESULT_LOAD</code> and the grid menu returns
+<code>GRID_MENU_EXIT_LOAD</code> to <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a>, which enters the grid again at the loaded cursor; if the disc in the drive is not the
+loaded <code>currentDisc</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_change.c#L144"><code>EnsureSiteDisc</code></a> asks for the other one first (<a href="systems--files.html">files.md</a>). After a load from the start
+screen, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c#L99"><code>RunStartScreen</code></a> ends and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a> goes on into the grid the same way.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--system-menu.html">&larr; 14. The system menu</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--scenes.html">16. Grid scenes and screen dispatch &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

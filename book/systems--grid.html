@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The grid | Serial Experiments Lain Technical Reference</title>
+<meta name="description" content="The site is a 3D scene: a see-through cylinder of cells, one level of it in view, with a rippling ring floating inside, two bands circling each level...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/lain/book/systems--grid.html">
+<meta property="og:url" content="https://virtualonno.github.io/lain/book/systems--grid.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The grid | Serial Experiments Lain Technical Reference">
+<meta property="og:description" content="The site is a 3D scene: a see-through cylinder of cells, one level of it in view, with a rippling ring floating inside, two bands circling each level...">
+<meta property="og:image" content="https://virtualonno.github.io/lain/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The grid | Serial Experiments Lain Technical Reference">
+<meta name="twitter:description" content="The site is a 3D scene: a see-through cylinder of cells, one level of it in view, with a rippling ring floating inside, two bands circling each level...">
+<meta name="twitter:image" content="https://virtualonno.github.io/lain/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"The grid","description":"The site is a 3D scene: a see-through cylinder of cells, one level of it in view, with a rippling ring floating inside, two bands circling each level...","url":"https://virtualonno.github.io/lain/book/systems--grid.html","isPartOf":{"@type":"WebSite","name":"Serial Experiments Lain","url":"https://virtualonno.github.io/lain/"},"image":"https://virtualonno.github.io/lain/assets/social-preview.png","dateModified":"2027-01-01T08:11:11Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Serial Experiments Lain","item":"https://virtualonno.github.io/lain/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"The grid","item":"https://virtualonno.github.io/lain/book/systems--grid.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 10. The grid</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 10</p>
+<h1 id="the-grid">The grid</h1>
+</header>
+<section class="chapter-lead">
+<p>The site is a 3D scene: a see-through cylinder of cells, one level of it in view, with a rippling ring floating
+inside, two bands circling each level with its number, a horizon and streaks of light behind, and Lain&#39;s clip in a
+frame over it all. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c"><code>src/grid_scene.c</code></a> builds and moves the cylinder and the camera; <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c"><code>src/grid_effects.c</code></a> owns the
+ring, its burst, the orbiting quad, the horizon and the streaks. The menu that drives it is in
+<a href="systems--grid-menu.html">grid-menu.md</a>; which node stands in which cell is in <a href="systems--nodes.html">nodes.md</a>. Models, TIM upload, the
+view and the ordering tables are in <a href="systems--graphics.html">graphics.md</a>.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#the-cylinder">The cylinder</a></li>
+<li><a href="#what-is-drawn-each-frame">What is drawn each frame</a></li>
+<li><a href="#the-camera">The camera</a></li>
+<li><a href="#scene-commands">Scene commands</a></li>
+<li><a href="#the-ring">The ring</a></li>
+<li><a href="#the-quad">The quad</a></li>
+<li><a href="#the-horizon-and-the-streaks">The horizon and the streaks</a></li>
+<li><a href="#the-data">The data</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;10.&quot;;">
+<h2 id="the-cylinder">The cylinder</h2>
+<p>Everything that turns with the grid hangs from one root model, <code>gModels[5]</code>, which in turn hangs from the view&#39;s
+root, <code>gModels[1]</code> (both carry <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/level_label_tmd.s#L14"><code>gPointTmd</code></a>, a model of one point). A level is three rows of eight cells. Cell <em>c</em>
+of a level stands at <code>gCellPositions[c]</code>: the eight columns on a circle of radius about 700 round the Y axis,
+columns 0 and 7 nearest the viewer, 3 and 4 at the far side, and the three rows at Y 99, -99 and -299 (negative Y
+is up). Each cell is turned 22.5 + 45 × column degrees about Y. Levels are 900 units apart: a cell of level <em>l</em>
+sits at its row&#39;s Y plus 100 less 900 × <em>l</em>, so level 0 is the lowest.</p>
+<p>Turning and moving levels never move the camera. A turn rotates the root by an eighth of a turn (its yaw, by 512
+units of 4096), and when it ends the yaw is set exactly from the heading, <code>gHeadingYawEighths[gGridHeading]</code> × 512
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/nodes.c"><code>src/nodes.c</code></a>; entries 8 to 15 are never read). A level move slides the root by 900 along Y.</p>
+<h2 id="what-is-drawn-each-frame">What is drawn each frame</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L242"><code>UpdateGridScene</code></a> runs once a frame, called by every state of the grid menu. It first starts the command the menu
+left in <code>gSceneCommand</code>, or steps the animation already running (<code>gSceneAnimation</code>), then steps the descent and the
+light fade, sorts the scene (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L869"><code>SortGridScene</code></a>), projects the cells to the screen (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L839"><code>ProjectCellsToScreen</code></a>), draws the
+orbiting quad and, in the ordinary front view, steps and sorts the ring. After it the menu draws Lain&#39;s clip
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L733"><code>DrawClipFrame</code></a>) and the horizon and streaks (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c#L787"><code>StepHorizonAndStreaks</code></a>).</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L869"><code>SortGridScene</code></a> draws three levels: the current one and its neighbours, or the bottom or top three at the ends.
+During a level move it also draws the level coming into view. For each level it sorts the models of the cells that
+hold a node (an empty cell is never drawn), then five level models (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L177"><code>BuildLevelModels</code></a>, <code>gLevelModels</code>):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Model</th><th>What it is</th></tr>
+</thead>
+<tbody>
+<tr><td><code>gTextBandTmd</code></td><td>the text band round the level, at <code>gTextBandPosition</code>, yaw fixed at -227</td></tr>
+<tr><td><code>gLabelBandTmd</code></td><td>the label band at <code>gLabelBandPosition</code>, turned 22 units further each frame</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/level_label_tmd.s#L6"><code>gEvenLevelLabelTmd</code></a> or <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/level_label_tmd.s#L10"><code>gOddLevelLabelTmd</code></a>, twice</td><td>the level&#39;s number, on opposite sides of the label band (yaw 0 and 2048), riding on it</td></tr>
+<tr><td><code>gTextBandTetrahedronTmd</code></td><td>a tetrahedron at the text band&#39;s position</td></tr>
+</tbody>
+</table>
+</div>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L177"><code>BuildLevelModels</code></a> takes a yaw for the text band but sets -227 over it. The models of the three levels are rebuilt
+when the level changes (<code>gRebuildLevelModels</code>), keeping each label band&#39;s angle.</p>
+<p>The cell models fill the start of <code>gCellModels</code>, four levels of 24 at most; slot 98 (<code>CELL_MODEL_CURSOR_HIGHLIGHT</code>)
+is the cursor highlight and slots 99 to 102 (<code>CELL_MODEL_FLIGHT</code> and its three split-piece slots) the flying cell
+and its pieces. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L839"><code>ProjectCellsToScreen</code></a> writes the screen position of each of the 72
+cells in view into its <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/grid_nodes.h#L5"><code>GridCell</code></a>, which is where the caption goes.</p>
+<h3 id="cells-and-the-cursor-highlight">Cells and the cursor highlight</h3>
+<p>A cell&#39;s model is its node&#39;s kind, opened or not (<code>gCellTmds</code>, <a href="systems--nodes.html">nodes.md</a>), each with its own icon
+texture (<code>gCellTims</code>). When the caption has come to rest, the cursor&#39;s cell is drawn as <code>gCursorHighlightTmd</code>
+instead (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L1168"><code>SortCursorHighlight</code></a>): the cell&#39;s icon pixels are copied into the highlight&#39;s texture in VRAM, and the
+highlight&#39;s palette fades toward the cell&#39;s own (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L122"><code>StepClutFade</code></a>); when the fade ends the highlight&#39;s TIM is
+uploaded again and it starts over.</p>
+<h3 id="level-numbers">Level numbers</h3>
+<p>Even and odd levels use different label models and textures, so two neighbouring levels never share one.
+<code>SetLevelNumberTexture(index)</code> prints <code>index</code> + 1 as two digits (<code>gLevelNumberFormat</code>, &quot;%02d&quot;) and copies each
+digit&#39;s glyph out of <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data.s#L39"><code>gLevelDigitsTim</code></a> into the tens and ones textures of the index&#39;s parity (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data.s#L45"><code>gEvenLevelTensTim</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data.s#L51"><code>gEvenLevelOnesTim</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data.s#L57"><code>gOddLevelTensTim</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data.s#L63"><code>gOddLevelOnesTim</code></a>) with <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/gpu/sys.c#L226"><code>MoveImage</code></a>. The level moves call it as they go.
+The Site&#39;s own caption texture, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data.s#L24"><code>gSiteALevelTim</code></a> or <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data.s#L28"><code>gSiteBLevelTim</code></a>, is uploaded by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L48"><code>InitGridScene</code></a> according to
+<code>gCurrentDisc</code>.</p>
+<h2 id="the-camera">The camera</h2>
+<p>The view (<code>gView</code>) has four modes in <code>gViewMode</code> (<code>enum ViewMode</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/graphics.h"><code>include/graphics.h</code></a>): <code>VIEW_FRONT</code> (1) the
+settled front view, <code>VIEW_TOP</code> (2) looking down from above, <code>VIEW_FRONT_RETURN</code> (3) the front preset and return
+path from above, and <code>VIEW_DESCENT</code> (4) the descent. The fixed views are <code>GsRVIEW2</code>s in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c"><code>src/graphics.c</code></a>:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>View</th><th>Eye (X, Y, Z)</th></tr>
+</thead>
+<tbody>
+<tr><td><code>gFrontView</code></td><td>0, 0, -1750</td></tr>
+<tr><td><code>gTopView</code></td><td>0, -2700, 0</td></tr>
+<tr><td><code>gHighTopView</code></td><td>0, -17000, 0</td></tr>
+</tbody>
+</table>
+</div>
+<p>A path (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L1065"><code>StartViewPath</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L1137"><code>StepViewPath</code></a>) moves the eye along a three-point Bezier curve in 50 steps, through
+<code>gFrontTopPathPoint</code> between the front and top views and through <code>gHighFrontPathPoint</code> on the descent. <code>VIEW_TOP</code>
+rises to the top view for the system menu, <code>VIEW_FRONT_RETURN</code> returns, and at its end the ring is rebuilt
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c#L51"><code>InitRing</code></a>) and <code>gViewMode</code> becomes <code>VIEW_FRONT</code> again.</p>
+<p><strong>The descent.</strong> <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L1776"><code>ResetGridSceneToCell</code></a>, used whenever the grid is set up for a cursor (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L2122"><code>InitGridState</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1039"><code>RestoreGridCursor</code></a>), rebuilds the scene (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L48"><code>InitGridScene</code></a>), puts the grid at the cursor&#39;s level and heading at
+once, and starts <code>VIEW_DESCENT</code>, from <code>gHighTopView</code> down to the front view. Vertical streaks rise past the eye on the way
+down. At the bottom the ring is built and <code>gViewMode</code> becomes <code>VIEW_FRONT</code>.</p>
+<p><strong>Tilting.</strong> <code>SCENE_CMD_TILT_UP</code> and <code>SCENE_CMD_TILT_DOWN</code> turn the view&#39;s root about X by 34 units in each of two frames, and move
+Lain&#39;s frame and the horizon by 21 lines a frame with it (<code>gTiltOffsetY</code>). <code>gViewTiltedUp</code> and <code>gViewTiltedDown</code>
+say which way the view is tilted.</p>
+<h2 id="scene-commands">Scene commands</h2>
+<p>The menu asks for an animation with <code>gSceneCommand</code>, and the scene tracks the active one in <code>gSceneAnimation</code>; both
+use <code>enum SceneCommand</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/pad.h"><code>include/pad.h</code></a>, <code>SCENE_CMD_NONE</code> = 0 when idle). The scene sets <code>gGridBusy</code> to 255 while
+an animation runs and clears both selectors and <code>gGridBusy</code> when it ends.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Command</th><th>Animation</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SCENE_CMD_TILT_UP</code> (10), <code>SCENE_CMD_TILT_DOWN</code> (11)</td><td>tilt up, tilt down, or back to level from the other tilt</td></tr>
+<tr><td><code>SCENE_CMD_TURN_LEFT</code> (12), <code>SCENE_CMD_TURN_RIGHT</code> (13)</td><td>turn one column: after 10 frames, 25 (or 26) steps of 19.34 units, each cut to a whole unit, sound 11 every seventh; then <code>gGridHeading</code> changes by one</td></tr>
+<tr><td><code>SCENE_CMD_LEVEL_UP</code> (15)</td><td>up a level: after 12 frames, 9 steps of 100, sounds 8 and 9; then <code>gGridLevel</code> + 1</td></tr>
+<tr><td><code>SCENE_CMD_LEVEL_DOWN</code> (16)</td><td>down a level: after 13 frames, 12 steps of 75, sounds 8, 9 and 10; then <code>gGridLevel</code> - 1</td></tr>
+<tr><td><code>SCENE_CMD_TRAVEL_TO_CURSOR</code> (22)</td><td>travel to the cursor&#39;s cell: 100 a frame through the levels, then turn until its column is <code>gGridHeading</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L663"><code>StepTravelToCursor</code></a>); during the descent, all at once</td></tr>
+<tr><td><code>SCENE_CMD_LEVEL_TRAVEL</code> (23)</td><td>travel for Jump To: the levels at 100 × the count a frame going up, 75 × the count going down (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L577"><code>StepLevelTravel</code></a>)</td></tr>
+<tr><td><code>SCENE_CMD_VIEW_TO_TOP</code> (24), <code>SCENE_CMD_VIEW_TO_FRONT</code> (25)</td><td>the view path up to the top view and back</td></tr>
+<tr><td><code>SCENE_CMD_CELL_FLIGHT</code> (26)</td><td>the cell flight</td></tr>
+<tr><td><code>SCENE_CMD_RING_BURST</code> (27)</td><td>the ring&#39;s burst</td></tr>
+<tr><td><code>SCENE_CMD_QUAD_EXPAND</code> (28)</td><td>the quad expands toward the viewer</td></tr>
+<tr><td><code>SCENE_CMD_FLASH_CLIP_FRAME</code> (29)</td><td>Lain&#39;s frame flashes</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>SCENE_CMD_TRAVEL_TO_CURSOR</code> turns column − <code>gGridHeading</code> steps in the direction that sign gives, never wrapping round the shorter
+way. It takes the column as the cell less 8 while the cell is 9 or more, so cells 8 and 16, column 0 of a level&#39;s
+second and third rows, count as column 8: from heading 0 the grid makes a whole turn to reach them.</p>
+<h3 id="the-cell-flight">The cell flight</h3>
+<p>When a node is chosen (<code>SCENE_CMD_CELL_FLIGHT</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L1219"><code>StartCellFlight</code></a>) its cell&#39;s model is hidden and a copy takes off from where it
+stood: <code>gCellModels[99]</code>, the empty cell&#39;s model reshaped to <code>gFlatCellPoints</code>, wearing the cursor highlight&#39;s pixels
+and palette (copied into <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data_5.s#L39"><code>gFlyingCellTim</code></a>&#39;s place in VRAM). It flies along a Bezier curve from the cell through
+<code>gFlightPathControls</code> to <code>gFlightPathEnds</code>, both indexed by Lain&#39;s clip set (<code>gFlightClipSet</code>, copied from
+<code>gLoadedOpenClipSet</code>, <code>enum NodeOpenClipSet</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/lapks_player.h"><code>include/lapks_player.h</code></a>), turned with the heading, in
+<code>gFlightStepCounts</code> steps (14, 14, 8, 4, 4), while its eight vertices morph into the cube <code>gCubeCellPoints</code> (<code>POINT_DELTA_CELL_FLIGHT</code>). The
+ending depends on the clip set:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Set</th><th>Ending</th></tr>
+</thead>
+<tbody>
+<tr><td><code>OPEN_CLIP_SPIN_AWAY</code> (0)</td><td>follows <code>gClipSet0FlightEndPath</code>, then spins away; sounds 12, 13, 14</td></tr>
+<tr><td><code>OPEN_CLIP_COLLAPSE_SPLIT</code> (1)</td><td>follows <code>gClipSet1FlightEndPath</code> and collapses toward a point; then splits into the four <code>gCellPieceTmds</code>, which fly apart under 20 sparks; sounds 12, 15, 16</td></tr>
+<tr><td><code>OPEN_CLIP_REFUSE_SPARK</code> (2)</td><td>its TIM is uploaded again and it spins under five sparks a frame, then vanishes for the last 6 frames; sounds 17, 31</td></tr>
+<tr><td><code>OPEN_CLIP_REFUSE_RETURN</code> (3)</td><td>flies back into its cell; sound 18 twice</td></tr>
+<tr><td><code>OPEN_CLIP_REFUSE_VANISH</code> (4)</td><td>vanishes after 26 frames; sounds 18 four times, 19, 31</td></tr>
+</tbody>
+</table>
+</div>
+<p>After <code>OPEN_CLIP_REFUSE_SPARK</code>, <code>OPEN_CLIP_REFUSE_RETURN</code> and <code>OPEN_CLIP_REFUSE_VANISH</code>, which open nothing, the cell is drawn in its place again. After <code>OPEN_CLIP_SPIN_AWAY</code> and <code>OPEN_CLIP_COLLAPSE_SPLIT</code> it stays hidden
+(<code>gCellFlying</code>) until the menu opens the node. The <code>OPEN_CLIP_REFUSE_VANISH</code> ending fills a point list and <code>gFlightEndCoords</code> from a
+matrix it never sets; nothing reads either.</p>
+<h3 id="lains-frame">Lain&#39;s frame</h3>
+<p>Lain&#39;s clip frames are drawn from a 320 by 480 area of VRAM at X 320 (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L1757"><code>InitClipFrameSprites</code></a> clears it) as four
+16-bit sprites (<code>gClipFrameSprites</code>), placed from the frame&#39;s own position and size (<code>gClipFrameInfo</code>) and offset
+by the tilt. <code>SCENE_CMD_FLASH_CLIP_FRAME</code> flashes them from 255 down by 10 a frame for 12 frames, then sets them back to 128 once
+<code>gTiltOffsetY</code> is not above 0, that is when the view is not tilted up.</p>
+<h2 id="the-ring">The ring</h2>
+<p><code>gRingTmd</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/ring_tmd.c"><code>src/ring_tmd.c</code></a>) is model 7, hung from the view&#39;s root, so it does not turn with the grid; it rests at
+<code>gRingRestPosition</code>, inside the cylinder in front of its centre. <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c#L51"><code>InitRing</code></a> places it 900 below its rest and sets
+it rising. Each frame in the front view <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c#L93"><code>StepRing</code></a>:</p>
+<ul>
+<li>rotates its texture (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data.s#L33"><code>gRingTim</code></a>) one column to the right in VRAM (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c#L487"><code>RotateRingTimColumnsRight</code></a>: three <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/gpu/sys.c#L226"><code>MoveImage</code></a>s through the area just right of the texture);</li>
+<li>moves it (<code>gRingMotion</code>, <code>enum RingMotion</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/grid_effects.h"><code>include/grid_effects.h</code></a>): <code>RING_MOTION_IDLE</code> (0) at rest; <code>RING_MOTION_LEVEL_UP</code> (1) or <code>RING_MOTION_LEVEL_DOWN</code> (2) with the grid during a level move, then <code>RING_MOTION_RISE_OVERSHOOT</code> (3) or <code>RING_MOTION_DROP_OVERSHOOT</code> (4) past its rest to <code>gRingRiseOvershoot</code> or <code>gRingDropOvershoot</code>, and <code>RING_MOTION_SETTLE_FROM_ABOVE</code> (5) or <code>RING_MOTION_SETTLE_FROM_BELOW</code> (6) back in steps of 10; <code>RING_MOTION_TURN_LEFT</code> (7) or <code>RING_MOTION_TURN_RIGHT</code> (8) sideways during a turn and <code>RING_MOTION_RETURN_FROM_LEFT</code> (9) or <code>RING_MOTION_RETURN_FROM_RIGHT</code> (10) back;</li>
+<li>rocks it (<code>gRingTilt</code>, <code>enum RingTilt</code>, <code>gRingTiltDegrees</code>): <code>RING_TILT_NONE</code> (0) level, <code>RING_TILT_PITCH_POS</code> (1) / <code>RING_TILT_PITCH_NEG</code> (2) about X after a level move, <code>RING_TILT_ROLL_NEG</code> (3) / <code>RING_TILT_ROLL_POS</code> (4) about Z after a turn, and <code>RING_TILT_SETTLE_PITCH</code> (5) / <code>RING_TILT_SETTLE_ROLL</code> (6) back to level;</li>
+<li>morphs its 64 points toward a shape (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c#L539"><code>StartPointMorph</code></a>, <code>enum PointDeltaMode</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/graphics.h"><code>include/graphics.h</code></a>: <code>POINT_DELTA_RING_FLAT</code> (1), <code>POINT_DELTA_RING_BENT_DOWN</code> (2), <code>POINT_DELTA_RING_BENT_UP</code> (3) or <code>POINT_DELTA_RING_DIP</code> (4); <code>gRingFlatPoints</code>, <code>gRingBentDownPoints</code>, <code>gRingBentUpPoints</code>, <code>gRingDipPoints</code>). A level move bends it and lets it flatten; about once a minute of vertical blanks, three times in four, a resting ring dips and recovers;</li>
+<li>writes its vertices into the TMD in place (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L585"><code>SetTmdVertex</code></a>), in pairs: vertex <em>i</em> and vertex <em>i</em> plus half the count get the same offset, chosen by <code>gRingRippleMode</code> (<code>enum RingRippleMode</code> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/grid_effects.h"><code>include/grid_effects.h</code></a>). In <code>RING_RIPPLE_WAVE</code> (0) the offset is added to Y and its amplitude grows back after a move (<code>gRingRippleShift</code> falls by one every 30 vertical blanks, to 4); <code>RING_RIPPLE_RESET</code> (1), set on level moves, falls into the default arm to write unrippled vertices and reset phase and shift; in <code>RING_RIPPLE_SCATTER</code> (2), after a turn, a random offset is added to all three axes. Both active modes read single bytes out of <code>gSineTable</code>, the low byte of an entry, so the offsets do not follow a sine.</li>
+</ul>
+<h3 id="the-burst">The burst</h3>
+<p><code>SCENE_CMD_RING_BURST</code>, for the system menu, replaces the ring with the 32 <code>gBurstPieceTmds</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c#L72"><code>InitPieceBurst</code></a>, models 8 to 39) at
+its rest position, driven by <code>gBurstState</code> (<code>enum BurstState</code>) and <code>gBurstPulse</code> (<code>enum BurstPulse</code>). Over 51
+frames the pieces rise (<code>BURST_RISE</code> (1)), pause (<code>BURST_WAIT_FIRST_PULSE</code> (2), <code>BURST_WAIT_SECOND_PULSE</code> (4)) and
+jump out 50 units along their own directions (11.25 degrees apart) and back twice (<code>BURST_FIRST_PULSE</code> (3),
+<code>BURST_SECOND_PULSE</code> (5), stepping <code>gBurstPulse</code> through <code>BURST_PULSE_HOLD</code> (0), <code>BURST_PULSE_OUT</code> (1),
+<code>BURST_PULSE_IN</code> (255)), pause (<code>BURST_WAIT_SCATTER</code> (6)), then fly outward at 100 a frame (<code>BURST_SCATTER</code> (7));
+at frame 51 sound 23 plays, the pieces are hidden, <code>gBurstState</code> returns to <code>BURST_IDLE</code> (0), and the ring is
+rebuilt. From frame 40 to 42 the code raises a tilt of the pieces toward 15 degrees, but its step,
+<code>(short)(gRingTiltDegrees + 0.5)</code>, never leaves 0, so the pieces stay level.</p>
+<h2 id="the-quad">The quad</h2>
+<p><code>gTexturedQuad</code> is a single semi-transparent <code>POLY_FT4</code> of <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data_3.s#L7"><code>gQuadTim</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data_3.s"><code>src/tim_data_3.s</code></a>). In <code>VIEW_FRONT</code>
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c#L590"><code>DrawOrbitingTexturedQuad</code></a> turns <code>gQuadOrbitPoint</code> about X and, twice as fast, about Z, two degrees a frame,
+centres the quad there on the screen with a random brightness between 128 and 255, and puts flat light 2 opposite
+it. <code>SCENE_CMD_QUAD_EXPAND</code>, before an idle media, sends it toward the middle of the screen over 20 frames (15 if it is in front
+of the centre), growing 4 a side each frame. Two of its corners take the half-width and half-height the other way
+round (the second corner&#39;s Y uses the half-width, the third corner&#39;s X the half-height), so the quad is drawn
+skewed unless they are equal.</p>
+<h2 id="the-horizon-and-the-streaks">The horizon and the streaks</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c#L734"><code>InitHorizonAndStreaks</code></a> lays ten copies of <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data.s#L7"><code>gHorizonTim</code></a> side by side at Y 88 (<code>gHorizonSprites</code>, sorted behind the
+scene) and prepares 100 <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/grid_effects.h#L12"><code>Streak</code></a>s, lines whose head moves from <code>start</code> toward <code>end</code> at <code>speed</code> with the tail
+<code>length</code> behind, coloured from <code>gStreakColors</code> at the head and fading to black. While the eye is below the top
+view&#39;s height, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c#L787"><code>StepHorizonAndStreaks</code></a> draws the horizon, moving it with a tilt and with the eye&#39;s height on a view
+path, runs 32 streaks diagonally toward the viewer on four paths, each restarting at a random height, speed and
+length when it passes its end, and spins the vertical bars (<code>gVerticalBarsTmd</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/vertical_bars.c"><code>src/vertical_bars.c</code></a>, model 6, 45
+units a frame). During the descent vertical streaks rise from Y 500 toward the eye&#39;s height: all 100 while the eye
+is above Y -2700, then 50 of them.</p>
+<h2 id="the-data">The data</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>File</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tmd_data_5.c"><code>src/tmd_data_5.c</code></a></td><td>the cell models, opened and not, the empty cell, the cursor highlight, the four cell pieces and the 32 burst pieces (and the end roll&#39;s and gate scene&#39;s models)</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/ring_tmd.c"><code>src/ring_tmd.c</code></a></td><td><code>gRingTmd</code>, and <code>gUnusedQuadTmd</code>, which nothing reads</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/band_tmd.c"><code>src/band_tmd.c</code></a></td><td><code>gTextBandTmd</code> and <code>gLabelBandTmd</code>, and <code>gUnusedSlabTmd</code>, which nothing reads</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/level_label_tmd.s"><code>src/level_label_tmd.s</code></a></td><td>the even and odd level labels, and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/level_label_tmd.s#L14"><code>gPointTmd</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data.s"><code>src/tim_data.s</code></a></td><td>the horizon, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data.s#L12"><code>gLifLogoTim</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data.s#L16"><code>gLifeInstinctFunctionTim</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data.s#L20"><code>gTextBandBarTim</code></a>, the Sites&#39; level captions, the ring texture and the level digits</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data_5.s"><code>src/tim_data_5.s</code></a></td><td>the cell icons, opened and not, the flying cell and the cursor highlight</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data_3.s"><code>src/tim_data_3.s</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/tim_data_3.s#L7"><code>gQuadTim</code></a></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/vertical_bars.c"><code>src/vertical_bars.c</code></a></td><td><code>gVerticalBarsTmd</code></td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_cube_tmd.c"><code>src/media_cube_tmd.c</code></a></td><td><code>gTextBandTetrahedronTmd</code> (with the media player&#39;s cube)</td></tr>
+</tbody>
+</table>
+</div>
+<p>The grid&#39;s setup uploads these textures (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L48"><code>InitGridScene</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c#L51"><code>InitRing</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c#L565"><code>InitTexturedQuad</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c#L734"><code>InitHorizonAndStreaks</code></a>).
+Two of the grid&#39;s TMDs are not constant: <code>gRingTmd</code> and <code>gEmptyCellTmd</code>, which the flying cell wears, have their
+vertices rewritten in place as they move.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--clips.html">&larr; 9. Clips</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--grid-menu.html">11. The grid menu &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

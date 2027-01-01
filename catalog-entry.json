@@ -1,0 +1,205 @@
+{
+  "schema": "monograph.catalog_entry.v1",
+  "public_repo": "virtualonno/lain",
+  "title": "Serial Experiments Lain",
+  "product": "Serial Experiments Lain",
+  "platform": "PlayStation (PS1/PSX)",
+  "kind": "matching decompilation and disassembly",
+  "description": "Serial Experiments Lain (PS1/PSX) 100% matching decompilation and disassembly: SLPS-01603 and SLPS-01604",
+  "homepage": "https://virtualonno.github.io/lain/",
+  "repo_url": "https://github.com/virtualonno/lain",
+  "social_image": "https://virtualonno.github.io/lain/assets/social-preview.png",
+  "sitemap_url": "https://virtualonno.github.io/lain/sitemap.xml",
+  "topics": [
+    "c",
+    "decomp",
+    "decompilation",
+    "disassembly",
+    "game-preservation",
+    "lain",
+    "matching-decompilation",
+    "matching-disassembly",
+    "mips",
+    "playstation",
+    "ps1",
+    "psx",
+    "psyq",
+    "reverse-engineering",
+    "serial-experiments-lain"
+  ],
+  "published_at": "2027-01-01T08:11:11Z",
+  "chapter_count": 21,
+  "findings_count": 48,
+  "dossiers": [],
+  "chapters": [
+    {
+      "part": "Reference",
+      "number": "1",
+      "title": "Program map",
+      "slug": "program-map",
+      "url": "https://virtualonno.github.io/lain/book/program-map.html"
+    },
+    {
+      "part": "Reference",
+      "number": "2",
+      "title": "The discs and their formats",
+      "slug": "formats",
+      "url": "https://virtualonno.github.io/lain/book/formats.html"
+    },
+    {
+      "part": "Systems",
+      "number": "3",
+      "title": "The frame",
+      "slug": "systems--frame",
+      "url": "https://virtualonno.github.io/lain/book/systems--frame.html"
+    },
+    {
+      "part": "Systems",
+      "number": "4",
+      "title": "Graphics",
+      "slug": "systems--graphics",
+      "url": "https://virtualonno.github.io/lain/book/systems--graphics.html"
+    },
+    {
+      "part": "Systems",
+      "number": "5",
+      "title": "Files and the discs",
+      "slug": "systems--files",
+      "url": "https://virtualonno.github.io/lain/book/systems--files.html"
+    },
+    {
+      "part": "Systems",
+      "number": "6",
+      "title": "Sound",
+      "slug": "systems--sound",
+      "url": "https://virtualonno.github.io/lain/book/systems--sound.html"
+    },
+    {
+      "part": "Systems",
+      "number": "7",
+      "title": "Speech and the voice screen",
+      "slug": "systems--speech",
+      "url": "https://virtualonno.github.io/lain/book/systems--speech.html"
+    },
+    {
+      "part": "Systems",
+      "number": "8",
+      "title": "The media player",
+      "slug": "systems--media-player",
+      "url": "https://virtualonno.github.io/lain/book/systems--media-player.html"
+    },
+    {
+      "part": "Systems",
+      "number": "9",
+      "title": "Clips",
+      "slug": "systems--clips",
+      "url": "https://virtualonno.github.io/lain/book/systems--clips.html"
+    },
+    {
+      "part": "Systems",
+      "number": "10",
+      "title": "The grid",
+      "slug": "systems--grid",
+      "url": "https://virtualonno.github.io/lain/book/systems--grid.html"
+    },
+    {
+      "part": "Systems",
+      "number": "11",
+      "title": "The grid menu",
+      "slug": "systems--grid-menu",
+      "url": "https://virtualonno.github.io/lain/book/systems--grid-menu.html"
+    },
+    {
+      "part": "Systems",
+      "number": "12",
+      "title": "Nodes",
+      "slug": "systems--nodes",
+      "url": "https://virtualonno.github.io/lain/book/systems--nodes.html"
+    },
+    {
+      "part": "Systems",
+      "number": "13",
+      "title": "The start screen and the name entry",
+      "slug": "systems--start-screen",
+      "url": "https://virtualonno.github.io/lain/book/systems--start-screen.html"
+    },
+    {
+      "part": "Systems",
+      "number": "14",
+      "title": "The system menu",
+      "slug": "systems--system-menu",
+      "url": "https://virtualonno.github.io/lain/book/systems--system-menu.html"
+    },
+    {
+      "part": "Systems",
+      "number": "15",
+      "title": "The memory card",
+      "slug": "systems--memory-card",
+      "url": "https://virtualonno.github.io/lain/book/systems--memory-card.html"
+    },
+    {
+      "part": "Systems",
+      "number": "16",
+      "title": "Grid scenes and screen dispatch",
+      "slug": "systems--scenes",
+      "url": "https://virtualonno.github.io/lain/book/systems--scenes.html"
+    },
+    {
+      "part": "Investigations and findings",
+      "number": "17",
+      "title": "Preservation findings",
+      "slug": "findings",
+      "url": "https://virtualonno.github.io/lain/book/findings.html"
+    },
+    {
+      "part": "Appendices",
+      "number": "A",
+      "title": "Building",
+      "slug": "building",
+      "url": "https://virtualonno.github.io/lain/book/building.html"
+    },
+    {
+      "part": "Appendices",
+      "number": "B",
+      "title": "Names",
+      "slug": "names",
+      "url": "https://virtualonno.github.io/lain/book/names.html"
+    },
+    {
+      "part": "Appendices",
+      "number": "C",
+      "title": "Assembly in the build",
+      "slug": "assembly",
+      "url": "https://virtualonno.github.io/lain/book/assembly.html"
+    },
+    {
+      "part": "Appendices",
+      "number": "D",
+      "title": "Kept compiler constructs",
+      "slug": "kept-constructs",
+      "url": "https://virtualonno.github.io/lain/book/kept-constructs.html"
+    }
+  ],
+  "verification_ledger": [
+    {
+      "axis": "Source matching",
+      "status": "verified",
+      "detail": "1,186 / 1,186 routines; 384,728 / 384,728 code bytes exact"
+    },
+    {
+      "axis": "Linked-image parity",
+      "status": "verified",
+      "detail": "1 / 1 executables; 618,496 / 618,496 bytes identical"
+    },
+    {
+      "axis": "Runtime parity",
+      "status": "verified",
+      "detail": "4 / 4 declared scenarios match retail in lockstep (6,450 steps compared)"
+    },
+    {
+      "axis": "Symbol naming",
+      "status": "partial",
+      "detail": "1,186 / 1,186 routines; 1,034 / 1,034 data; 138 / 150 types named"
+    }
+  ]
+}

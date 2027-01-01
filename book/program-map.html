@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program map | Serial Experiments Lain Technical Reference</title>
+<meta name="description" content="Serial Experiments Lain is one PlayStation executable, the same on both discs (SLPS_016.03 on disc 1, SLPS_016.04 on disc 2), that stays resident...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/lain/book/program-map.html">
+<meta property="og:url" content="https://virtualonno.github.io/lain/book/program-map.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Program map | Serial Experiments Lain Technical Reference">
+<meta property="og:description" content="Serial Experiments Lain is one PlayStation executable, the same on both discs (SLPS_016.03 on disc 1, SLPS_016.04 on disc 2), that stays resident...">
+<meta property="og:image" content="https://virtualonno.github.io/lain/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Program map | Serial Experiments Lain Technical Reference">
+<meta name="twitter:description" content="Serial Experiments Lain is one PlayStation executable, the same on both discs (SLPS_016.03 on disc 1, SLPS_016.04 on disc 2), that stays resident...">
+<meta name="twitter:image" content="https://virtualonno.github.io/lain/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Program map","description":"Serial Experiments Lain is one PlayStation executable, the same on both discs (SLPS_016.03 on disc 1, SLPS_016.04 on disc 2), that stays resident...","url":"https://virtualonno.github.io/lain/book/program-map.html","isPartOf":{"@type":"WebSite","name":"Serial Experiments Lain","url":"https://virtualonno.github.io/lain/"},"image":"https://virtualonno.github.io/lain/assets/social-preview.png","dateModified":"2027-01-01T08:11:11Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Serial Experiments Lain","item":"https://virtualonno.github.io/lain/"},{"@type":"ListItem","position":2,"name":"Reference"},{"@type":"ListItem","position":3,"name":"Program map","item":"https://virtualonno.github.io/lain/book/program-map.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 1. Program map</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 1</p>
+<h1 id="program-map">Program map</h1>
+</header>
+<section class="chapter-lead">
+<p>Serial Experiments Lain is one PlayStation executable, the same on both discs (<code>SLPS_016.03</code> on disc 1,
+<code>SLPS_016.04</code> on disc 2), that stays resident for the whole game: no code is loaded later, and every other file
+on the discs is data (<a href="formats.html">formats.md</a>). The player enters a name or loads a save, then moves through
+the grid: a cylinder of levels whose cells hold nodes, most of them a movie or an XA track for the media player
+or the voice screen, the rest an upgrade, a gate or a P2 screen. Disc 1 holds Site A and disc 2 Site B, and the program asks for the
+other disc when the player changes Site. Routine and global names are the source&#39;s; a unit is a file of <code>src/</code>.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#systems">Systems</a></li>
+<li><a href="#end-to-end-node-to-screen-trace">End-to-end node-to-screen trace</a></li>
+<li><a href="#where-to-find-things">Where to find things</a></li>
+<li><a href="#layout-in-memory">Layout in memory</a></li>
+<li><a href="#the-source-by-subsystem">The source by subsystem</a></li>
+<li><a href="#game-terms">Game terms</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;1.&quot;;">
+<h2 id="systems">Systems</h2>
+<p>Each document under <code>systems/</code> says how one part of the program works and which routines and records to read.</p>
+<p>The engine:</p>
+<ul>
+<li><a href="systems--frame.html">The frame</a>: boot, the outer loop between the start screen and the grid, how a frame is begun and shown, timing, the vertical-blank handler, the heap, the controllers and the pad event.</li>
+<li><a href="systems--graphics.html">Graphics</a>: the display buffers, ordering tables and packet areas, the model record, image upload and palette fades, the views and lights, text drawn into video memory, the video-memory dump.</li>
+<li><a href="systems--files.html">Files and the discs</a>: the file tables of the two discs, telling them apart and asking for the other, the read queue and its callbacks, archive parts, napk unpacking, the loading sequence, the P2 screen.</li>
+<li><a href="systems--sound.html">Sound</a>: the <code>SND.BIN</code> bank and its two sequences through LIBSND, sound effects, the grid and About music.</li>
+<li><a href="systems--speech.html">Speech</a>: the <code>VOICE.BIN</code> syllable archive, building and speaking the player&#39;s name, the voice screen.</li>
+<li><a href="systems--media-player.html">The media player</a>: a media node&#39;s tracks, the player screen and its Play/Exit cube, XA streaming, movies through the MDEC, idle media, the end roll.</li>
+<li><a href="systems--clips.html">Clips</a>: the <code>LAPKS.BIN</code> clips, their NITR-BS frames and masks and the decoder, the idle and sequence slots, which clip plays when.</li>
+</ul>
+<p>The game:</p>
+<ul>
+<li><a href="systems--grid.html">The grid</a>: the Site&#39;s 3D scene: cells on the cylinder, the camera, levels and travel, the ring, bands, level labels and effects, and how a frame of the grid is built and drawn.</li>
+<li><a href="systems--grid-menu.html">The grid menu</a>: <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a>&#39;s states: input, the cursor, turning, tilting, moving between levels, Jump To, opening a node and what follows, the idle clips.</li>
+<li><a href="systems--nodes.html">Nodes</a>: the node table field by field, placement on the grid, visibility and unlocking, the kinds of node and what each opens, the progress counters.</li>
+<li><a href="systems--start-screen.html">The start screen</a>: a new game or a save, its fading lines, and the kana name entry that spells the player&#39;s name.</li>
+<li><a href="systems--system-menu.html">The system menu</a>: the tile menu the grid opens (Load, About, Change, Save, Exit), its prompt, the message window, the save and load steps.</li>
+<li><a href="systems--memory-card.html">The memory card</a>: the card calls, the save file, what is saved and how it is checked.</li>
+<li><a href="systems--scenes.html">Grid scenes and screen dispatch</a>: About, the upgrade screen, the gate screen, the end roll&#39;s spheres, the continue prompt.</li>
+</ul>
+<h2 id="end-to-end-node-to-screen-trace">End-to-end node-to-screen trace</h2>
+<p>The grid is data driven by cooperating state machines rather than a script interpreter. On a new game,
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c#L72"><code>BuildNodeGrid</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c"><code>src/grid_nodes.c</code></a>) maps each visible <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/nodes.h#L26"><code>Node</code></a> in <code>gNodes</code> into its <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/grid_nodes.h#L5"><code>GridCell</code></a>. For example,
+<code>gNodes[57]</code> (<code>Cou001</code>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/nodes.c"><code>src/nodes.c</code></a>) carries <code>gridPos = 0x005e</code>: bit 15 is <code>0</code> (Site A), <code>0x005e &amp; 7 = 6</code>
+(column 6), and <code>0x005e &gt;&gt; 3 = 11</code> in 1-based on-disc row encoding (<code>0</code> marks an off-grid node); <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c#L72"><code>BuildNodeGrid</code></a>
+decrements that 1-based row (<code>row--</code>) to 0-based row <code>10</code>, placing <code>Cou001</code> at level <code>10 / 3 = 3</code>, cell
+<code>6 + 8 × (10 mod 3) = 14</code> (<code>gGridCells[3][14]</code>), paired with its kind&#39;s 3D cell model in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c"><code>src/grid_scene.c</code></a>. When
+the player confirms the cell under the cursor in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>), the menu queues a <code>LAPKS.BIN</code>
+opening clip (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c"><code>src/lapks_player.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c"><code>src/clip.c</code></a>) and hands <code>SCENE_CMD_CELL_FLIGHT</code> to <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L242"><code>UpdateGridScene</code></a>
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c"><code>src/grid_scene.c</code></a>). Once the flight finishes, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a> dispatches the node&#39;s <code>track</code> to <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L78"><code>RunMediaPlayer</code></a>
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>), which follows one of two media clocks: streamed <code>.STR</code> movies unpack NITR-BS frames from
+the 32-sector <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lib/cd/cdrom.c#L9"><code>StSetRing</code></a> buffer through the MDEC slice callback into VRAM (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L823"><code>DecodeNextMovieFrame</code></a> /
+<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L601"><code>LoadDecodedSlice</code></a>), whereas XA tracks (<code>gTrackXaFile != 0</code>, such as <code>Cou001</code> on <code>XA/LAIN01.XA</code>) configure
+<code>CdlSetfilter</code> / <code>CdlReadS</code> and advance sector progress from <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L761"><code>PollXaPlayback</code></a> inside the vertical-blank handler
+(<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L104"><code>HandleVSync</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c"><code>src/main.c</code></a>). Both paths converge on <code>MEDIA_RESULT_COMPLETE</code>, returning to <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a> to set
+<code>NODE_FLAG_OPENED</code> via <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c#L147"><code>MarkNodeOpened</code></a>, unlock any child nodes naming it in <code>unlockedBy</code> (such as <code>Cou002</code> and
+<code>Dia001</code> for <code>Cou001</code>), and rebuild the cell with its opened model.</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 618.4 680" width="618.4" height="680" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 304.7 58 L 304.7 90" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 304.7 134 L 304.7 166" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 304.7 225 L 304.7 257" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 304.7 316 L 304.7 348" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 209.4 382 C 209.4 404 203.8 404 203.8 426 L 203.8 427" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 203.8 471 C 203.8 493.5 14 493.5 14 516 L 14 575 C 14 591 190.7 591 190.7 607" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 400 382 C 400 404 459.1 404 459.1 426" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 459.1 472 C 459.1 494 186.3 494 186.3 516 L 186.3 523.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 186.3 567.5 L 186.3 575 C 186.3 591 304.7 591 304.7 607" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 459.1 472 C 459.1 494 476.9 494 476.9 516" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 476.9 575 C 476.9 591 418.6 591 418.6 607" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="141.6" y="14" width="326.2" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="304.7" y="32.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="304.7">gNodes[716] (src/nodes.c) — e.g. gNodes[57] Cou001:</tspan><tspan x="304.7" dy="15">gridPos 0x005e (Site A, col 6, 1-based row 11), track 57</tspan></text>
+<rect x="130.2" y="90" width="349" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="304.7" y="108.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="304.7">BuildNodeGrid (src/grid_nodes.c): row 11 → row--</tspan><tspan x="304.7" dy="15">(0-based row 10) → level 10/3 = 3, cell 6 + 8*(10 mod 3) = 14</tspan></text>
+<rect x="126.2" y="166" width="356.9" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="304.7" y="184.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="304.7">3D Cylinder Grid gGridCells[23][24] (Site A: 22 levels / Site</tspan><tspan x="304.7" dy="15">B: 13 levels; 3 rows × 8 cols per level) — UpdateGridScene</tspan><tspan x="304.7" dy="15">(src/grid_scene.c) binds gLabCellTmd (+8 if opened)</tspan></text>
+<rect x="116.3" y="257" width="376.7" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="304.7" y="275.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="304.7">RunGridMenu (src/grid_menu.c): Circle confirms</tspan><tspan x="304.7" dy="15">cell → PickCursorClipSet → LAPKS.BIN opening clip</tspan><tspan x="304.7" dy="15">(src/lapks_player.c, src/clip.c) + SCENE_CMD_CELL_FLIGHT</tspan></text>
+<polygon points="155.8,348 453.6,348 466.6,365 453.6,382 155.8,382 142.8,365" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="304.7" y="368.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="304.7">RunMediaPlayer (src/media_player.c): track ≥ 518?</tspan></text>
+<rect x="60.4" y="427" width="286.7" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="203.8" y="445.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="203.8">RunVoiceScreen (src/voice_screen.c):</tspan><tspan x="203.8" dy="15">VOICE.BIN name speech (below 639) + XA track</tspan></text>
+<polygon points="459.1,426 549,449 459.1,472 369.1,449" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="459.1" y="452.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="459.1">gTrackXaFile != 0?</tspan></text>
+<rect x="45" y="523.5" width="282.5" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="186.3" y="541.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="186.3">Movie (.STR): 32-sector StSetRing →</tspan><tspan x="186.3" dy="15">NITR-BS → MDEC LoadDecodedSlice → VRAM</tspan></text>
+<rect x="349.5" y="516" width="254.9" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="476.9" y="534.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="476.9">XA Audio (e.g. Cou001 on XA/LAIN01.XA):</tspan><tspan x="476.9" dy="15">CdlSetfilter + CdlReadS → HandleVSync</tspan><tspan x="476.9" dy="15">/ PollXaPlayback + SPU IRQ level meter</tspan></text>
+<rect x="126.7" y="607" width="356" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="304.7" y="625.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="304.7">MEDIA_RESULT_COMPLETE → MarkNodeOpened sets</tspan><tspan x="304.7" dy="15">NODE_FLAG_OPENED (bit 26), reveals unlockedBy children</tspan><tspan x="304.7" dy="15">(Cou002, Dia001), rebuilds cell with opened model (+8)</tspan></text>
+<rect x="164.4" y="395.5" width="84.4" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="206.6" y="407.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="206.6">Yes (518..698)</tspan></text>
+<rect x="396.5" y="395.5" width="66.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="429.5" y="407.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="429.5">No (0..517)</tspan></text>
+<rect x="291.7" y="485.5" width="61.9" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="322.7" y="497.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="322.7">No (0..56)</tspan></text>
+<rect x="428.9" y="485.5" width="78.3" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="468" y="497.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="468">Yes (57..517)</tspan></text>
+</svg>
+</div>
+</figure>
+<h2 id="where-to-find-things">Where to find things</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>To find</th><th>Look at</th></tr>
+</thead>
+<tbody>
+<tr><td>Boot and the outer loop</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c"><code>src/main.c</code></a>)</td></tr>
+<tr><td>A frame&#39;s beginning and end</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L284"><code>BeginFrame</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c#L310"><code>EndFrame</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/graphics.c"><code>src/graphics.c</code></a>)</td></tr>
+<tr><td>Controller input</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/pad.c#L62"><code>ReadPadEvent</code></a> and <code>gPadEvent</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/pad.c"><code>src/pad.c</code></a>), the codes in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/pad.h"><code>include/pad.h</code></a></td></tr>
+<tr><td>The grid menu, one state a frame</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a> and <code>gGridMenuState</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c"><code>src/grid_menu.c</code></a>)</td></tr>
+<tr><td>The grid&#39;s 3D scene</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c#L242"><code>UpdateGridScene</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_scene.c"><code>src/grid_scene.c</code></a>), its effects in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_effects.c"><code>src/grid_effects.c</code></a></td></tr>
+<tr><td>The nodes</td><td><code>gNodes</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/nodes.c"><code>src/nodes.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/nodes.h#L26"><code>Node</code></a> in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/nodes.h"><code>include/nodes.h</code></a>); placement in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_nodes.c"><code>src/grid_nodes.c</code></a></td></tr>
+<tr><td>Which disc the game wants, and asking for it</td><td><code>gCurrentDisc</code>; <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_change.c#L144"><code>EnsureSiteDisc</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/disc_change.c"><code>src/disc_change.c</code></a>)</td></tr>
+<tr><td>Reading from the disc</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L173"><code>RequestFilePartRead</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c#L328"><code>PollCdRequest</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/cd.c"><code>src/cd.c</code></a>), the part tables in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/file_parts.c"><code>src/file_parts.c</code></a></td></tr>
+<tr><td>Memory</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c#L31"><code>AllocHeapBlock</code></a> and <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c#L87"><code>FreeHeapBlock</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/heap.c"><code>src/heap.c</code></a>)</td></tr>
+<tr><td>Playing a media node</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c#L78"><code>RunMediaPlayer</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/media_player.c"><code>src/media_player.c</code></a>)</td></tr>
+<tr><td>The clips on the grid</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/lapks_player.c"><code>src/lapks_player.c</code></a> (slots and reads), <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c"><code>src/clip.c</code></a> (decoding)</td></tr>
+<tr><td>The player&#39;s name and its speech</td><td><code>gPlayerName</code> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/kana_entry.c"><code>src/kana_entry.c</code></a>); <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/speech.c"><code>src/speech.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/voice_screen.c"><code>src/voice_screen.c</code></a></td></tr>
+<tr><td>Saving and loading</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L408"><code>PackCardSaveBlock</code></a>, <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c#L511"><code>UnpackCardSaveBlock</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/memcard.c"><code>src/memcard.c</code></a>); the steps in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/system_menu.c"><code>src/system_menu.c</code></a></td></tr>
+<tr><td>Text on screen</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c#L151"><code>UploadTextToVram</code></a> (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/text.c"><code>src/text.c</code></a>); node titles and words in <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/string_tables.c"><code>src/string_tables.c</code></a></td></tr>
+<tr><td>Music and sound effects</td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/sound.c"><code>src/sound.c</code></a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="layout-in-memory">Layout in memory</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th></th><th>Address</th></tr>
+</thead>
+<tbody>
+<tr><td>Loaded at</td><td>0x80010000</td></tr>
+<tr><td>Code (<code>.text</code>)</td><td>0x80013074 to 0x80070F4C</td></tr>
+<tr><td>Sony&#39;s library code begins</td><td>0x8003E864</td></tr>
+<tr><td>Entry point (the startup)</td><td>0x8001307C</td></tr>
+<tr><td>Global pointer (<code>$gp</code>): small data begins</td><td>0x800A5EE4</td></tr>
+<tr><td>Uninitialized data</td><td>0x800A67D8 to 0x801FD498</td></tr>
+</tbody>
+</table>
+</div>
+<p>The executable loads at 0x80010000: read-only data first, then the startup (<code>2MBYTE.OBJ</code>, which clears the
+uninitialised data, sets up the stack and calls <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a>), the game&#39;s code from 0x80013138 to 0x8003E864, and
+Sony&#39;s library code after it. The game reads every file into heap blocks or its own static buffers; the heap is
+one 868,352-byte array, <code>sHeapArea</code> (<a href="systems--frame.html#the-heap">frame.md</a>).</p>
+<h2 id="the-source-by-subsystem">The source by subsystem</h2>
+<p>The units are linked in the order <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/config/lain/SLPS.LNK"><code>config/lain/SLPS.LNK</code></a> lists them, which reproduces the original&#39;s layout:
+<code>main.c</code> first and <code>loading.c</code> last, with Sony&#39;s libraries after them.</p>
+<h3 id="boot-and-the-frame">Boot and the frame</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>main.c</code></td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L27"><code>main</code></a>, the vertical-blank handler <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/main.c#L104"><code>HandleVSync</code></a>, and three boot helpers nothing calls</td></tr>
+<tr><td><code>heap.c</code></td><td>The game&#39;s heap: first-fit blocks behind tagged headers</td></tr>
+<tr><td><code>host_log.c</code></td><td>The host log&#39;s routines, all empty</td></tr>
+<tr><td><code>pad.c</code></td><td>LIBPAD&#39;s set-up and the per-frame read of the first controller into one pad event</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="graphics-and-text">Graphics and text</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>graphics.c</code></td><td>The display, the ordering tables and packet areas, a frame&#39;s start and end, the <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/include/graphics.h#L10"><code>Model</code></a> pools and helpers, TIM upload, views, lights, palette fades, Bezier curves, morphs; the grid&#39;s fixed views, paths and model tables</td></tr>
+<tr><td><code>text.c</code></td><td>The two font faces, text written into video memory, the cursor&#39;s caption</td></tr>
+<tr><td><code>string_tables.c</code></td><td>The titles and words that nodes index</td></tr>
+<tr><td><code>vram_dump.c</code></td><td>Writing a rectangle of video memory to the development host as a TIM; nothing calls it</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="files-and-the-discs">Files and the discs</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cd.c</code></td><td>The 24-slot read queue and its LIBCD callbacks</td></tr>
+<tr><td><code>file_parts.c</code></td><td>The part tables of <code>LAPKS.BIN</code>, <code>BIN.BIN</code>, <code>SND.BIN</code>, <code>VOICE.BIN</code>, <code>SITEA.BIN</code> and <code>SITEB.BIN</code></td></tr>
+<tr><td><code>napk.c</code></td><td>Unpacking napk data</td></tr>
+<tr><td><code>disc_id.c</code></td><td>Watching the drive&#39;s lid and telling the discs apart by <code>LAIN_1.INF</code> and <code>LAIN_2.INF</code></td></tr>
+<tr><td><code>disc_change.c</code></td><td>The disc-change screen and the switch of the file table</td></tr>
+<tr><td><code>loading.c</code></td><td>The shared images&#39; loading sequence, the loading animation, the P2 screen</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="the-grid">The grid</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>grid_menu.c</code></td><td><a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L1056"><code>RunGridMenu</code></a>&#39;s 30 states: input, the cursor, Jump To, opening each kind of node; the progress counters</td></tr>
+<tr><td><code>grid_scene.c</code></td><td>The 3D cylinder of levels: building its cells, the camera paths, the cursor highlight, cells in flight</td></tr>
+<tr><td><code>grid_effects.c</code></td><td>The ring and its burst, the orbiting quad, the horizon and its streaks</td></tr>
+<tr><td><code>grid_nodes.c</code></td><td>Placing the 716 nodes on the levels, their opened flags, nodes that share a word</td></tr>
+<tr><td><code>nodes.c</code></td><td>The node table <code>gNodes</code>, and the grid&#39;s heading table</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="media-sound-and-speech">Media, sound and speech</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>media_player.c</code></td><td>The media player: movies and XA tracks, the word ring, track images, the end roll; the disc file tables</td></tr>
+<tr><td><code>media_cube.c</code></td><td>The media player&#39;s Play/Exit cube</td></tr>
+<tr><td><code>clip.c</code></td><td>Decoding a <code>LAPKS.BIN</code> clip&#39;s frames through the MDEC, with their masks; the vertical-blank count</td></tr>
+<tr><td><code>lapks_player.c</code></td><td>The clip slots and their reads, and the heap&#39;s area</td></tr>
+<tr><td><code>sound.c</code></td><td>LIBSND: the bank, the two sequences, sound effects and music</td></tr>
+<tr><td><code>speech.c</code></td><td>Joining <code>VOICE.BIN</code> syllables into the player&#39;s spoken name</td></tr>
+<tr><td><code>voice_screen.c</code></td><td>The voice screen: the spoken name, the XA track and the track image&#39;s tiles</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="menus-and-screens">Menus and screens</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>kana_entry.c</code></td><td>The start screen and the kana name entry</td></tr>
+<tr><td><code>line_effect.c</code></td><td>The start screen&#39;s sixteen fading lines</td></tr>
+<tr><td><code>system_menu.c</code></td><td>The system menu, its prompt and message window, the save and load steps, the sprite-quad sorters other screens use</td></tr>
+<tr><td><code>memcard.c</code></td><td>The memory card calls, packing and unpacking the save; the gate screen</td></tr>
+<tr><td><code>about.c</code></td><td>The About screen, and loaders of <code>BIN.BIN</code> images other units use</td></tr>
+<tr><td><code>upgrade.c</code></td><td>The upgrade screen</td></tr>
+<tr><td><code>continue_prompt.c</code></td><td>The prompt after the end roll</td></tr>
+<tr><td><code>special_scenes.c</code></td><td>The spheres after the end roll and the gate scene</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="data">Data</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>tim_data.s</code>, <code>tim_data_3.s</code> to <code>tim_data_6.s</code></td><td>TIM images linked into the executable: the horizon, the ring, level labels and digits, cell icons, the cursor highlight, the cube&#39;s pieces, the gate&#39;s slabs and backdrop</td></tr>
+<tr><td><code>band_tmd.c</code>, <code>level_label_tmd.s</code>, <code>ring_tmd.c</code>, <code>vertical_bars.c</code>, <code>media_cube_tmd.c</code>, <code>tmd_data_5.c</code></td><td>TMD models linked into the executable: bands, level labels, the ring, the background bars, the cube&#39;s pieces, the cells and their pieces, the spheres, the gate scene&#39;s slabs</td></tr>
+<tr><td><code>kana_data.s</code></td><td>The kana-to-romaji tables</td></tr>
+</tbody>
+</table>
+</div>
+<p>Sony&#39;s Runtime Library is under <code>src/lib/</code>, one directory per library (<a href="building.html">building.md</a>).</p>
+<h2 id="game-terms">Game terms</h2>
+<p>The program&#39;s own words, used across the source and these documents:</p>
+<ul>
+<li><strong>Site:</strong> one disc&#39;s grid, Site A on disc 1 and Site B on disc 2 (<code>gCurrentDisc</code> 0 or 1).</li>
+<li><strong>Level:</strong> one layer of a Site, three rows of eight cells; Site A has 22, Site B 13 (<a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/grid_menu.c#L2112"><code>GetGridLevelCount</code></a>).</li>
+<li><strong>Node:</strong> one entry of <code>gNodes[716]</code>, placed on a cell, opened from the grid, its state saved.</li>
+<li><strong>Gate:</strong> one of the four kind-8 nodes; opening all four permits a Site change.</li>
+<li><strong>Clip:</strong> a short masked animation from <code>LAPKS.BIN</code>, decoded by <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/clip.c"><code>src/clip.c</code></a>. A <strong>movie</strong> is a streamed <code>.STR</code> file from <code>MOVIE/</code> or <code>MOVIE2/</code>.</li>
+<li><strong>Media player:</strong> the screen that plays a media node&#39;s movie or XA track.</li>
+<li><strong>Pad event:</strong> the one code <a class="src-ref" href="https://github.com/virtualonno/lain/blob/master/src/pad.c#L62"><code>ReadPadEvent</code></a> leaves in <code>gPadEvent</code> each frame.</li>
+<li><strong>Music:</strong> one of the two LIBSND sequences in <code>SND.BIN</code>.</li>
+</ul>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="../index.html">&larr; Title page</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="formats.html">2. The discs and their formats &rarr;</a>
+</footer>
+</main>
+</body>
+</html>
