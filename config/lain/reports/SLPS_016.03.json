@@ -2654,7 +2654,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "OBJ:2MBYTE stup0 (held in its extent, SLPS:80013128)",
+          "name": "OBJ:2MBYTE data_in_code (SLPS:80013128)",
           "size": 16
         }
       ],
